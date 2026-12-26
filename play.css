@@ -119,3 +119,18 @@
 #play .evolveButton:before{content:'✦';font-size:18px}
 #team.canEvolve:after{content:'✦';position:absolute;right:0;top:-7px;color:#fff492;text-shadow:0 1px 5px #132f28;font-size:18px}
 @media(max-height:460px){#dex #previewEvo,#dex #challenge{grid-column:2;margin-top:3px;min-height:37px;height:37px}#play #evoStage{width:min(100%,42dvh)}}
+/* Blend the edges of the original Blender panorama into the matching terrain. */
+#base{
+ -webkit-mask-image:linear-gradient(to right,transparent,#000 3.3%,#000 96.7%,transparent),linear-gradient(to bottom,transparent,#000 7%,#000 93%,transparent);
+ -webkit-mask-composite:source-in;
+ mask-image:linear-gradient(to right,transparent,#000 3.3%,#000 96.7%,transparent),linear-gradient(to bottom,transparent,#000 7%,#000 93%,transparent);
+ mask-composite:intersect;
+}
+.inside #terrain{display:none}
+#terrain{pointer-events:none}
+#place{max-width:calc(100vw - 221px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:365px){#place{font-size:14px;max-width:calc(100vw - 190px)}}
+.localTabs{grid-template-columns:1fr 1fr 1fr 1.55fr}
+#play .atlasLink{color:#ffe598;border-color:#ffe59870}
+.atlasStops{grid-template-columns:1fr 1fr}
+#play .atlasStops button:last-child:nth-child(even){grid-column:auto}

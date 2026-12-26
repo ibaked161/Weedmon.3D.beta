@@ -41,7 +41,7 @@ const Adventure=(()=>{
   if(!s||s.version!==1||typeof s.name!=='string'||s.name.length>28||!Array.isArray(s.team)||s.team.length<1||s.team.length>6||
     !Array.isArray(s.reserve)||![...s.team,...s.reserve].every(validMon)||!s.team[0].hp||
     ![s.gold,s.stones,s.super,s.potions,s.wins,s.quest].every(integer)||s.quest>2||
-    !Array.isArray(s.position)||s.position.length!==2||!s.position.every(integer)||
+    !Array.isArray(s.position)||s.position.length!==2||!s.position.every(n=>Number.isSafeInteger(n)&&Math.abs(n)<12000000)||
     !s.cooldown||typeof s.cooldown!=='object'||Array.isArray(s.cooldown)||!Object.values(s.cooldown).every(integer))return false;
   const b=s.battle;
   return b===null||!!(b&&validMon(b.enemy)&&b.enemy.hp&&integer(b.slot)&&integer(b.fails));

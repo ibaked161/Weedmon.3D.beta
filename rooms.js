@@ -22,36 +22,47 @@ function createRooms(state,save,visit,drawMon){
   return images[i];
  }
  function cancel(){pending=null}
+ let local=null;
+ function plan(h){
+  const home=MW.houses.indexOf(h);
+  return home>=0?home:({heal:0,shop:1,collector:5})[h.kind]??3;
+ }
  function outside(x,y){
   const u=(x-X)/S,v=(y-Y)/S;
-  const i=MW.houses.findIndex(h=>{
+  const h=MW.housesIn(Math.floor(u)-1,Math.floor(v/sy)-2,Math.ceil(u)+1,Math.ceil(v/sy)+7).find(h=>{
    const dx=Math.abs(u-h.x-h.w/2),dy=v-(h.y+h.h)*sy;
    return dx<h.w/2+.1&&dy>=-h.h*sy-2.22&&dy<.46;
   });
-  if(i<0)return false;
-  enter(i);return true;
+  if(!h)return false;
+  enter(h);return true;
  }
- function enter(i,auto=false){
-  const d=MW.houses[i].door;
+ function enter(which,auto=false){
+  const h=typeof which==='number'?MW.houses[which]:which;
+  if(h.kind==='arena'){message('Die Arena ist noch geschlossen.');return false}
+  const i=plan(h),d=h.door;
   if(go(d.x,d.y,auto)){
-   pending={id:i};load(i);if(!auto)message('Zum Haus · '+plans[i][0]);return true;
+   pending={id:i,h};load(i);if(!auto)message('Zum Haus · '+plans[i][0]);return true;
   }
   return false;
  }
  function restore(){
   const r=state.inside;
   if(!Array.isArray(r)||r.length!==3)return false;
-  const [i,x,y]=r,h=MW.houses[i];
-  if(!Number.isInteger(i)||!h||h.door.x!==Math.floor(hero.x)||h.door.y!==Math.floor(hero.y))return false;
-  pending={id:i,x,y};load(i);return true;
+  const [i,x,y]=r,u=Math.floor(hero.x),v=Math.floor(hero.y);
+  const h=MW.housesIn(u,v-1,u,v).find(h=>h.door.x===u&&h.door.y===v);
+  if(!h||h.kind==='arena'||i!==plan(h))return false;
+  pending={id:i,x,y,h};load(i);return true;
  }
  function arrive(){
   if(!pending)return false;
-  const i=pending.id,d=MW.houses[i].door;
+  const i=pending.id,d=pending.h.door;
   if(hero.x!==d.x+.5||hero.y!==d.y+.5){cancel();return false}
   if(!images[i]?.naturalWidth)return false;
   id=i;
-  const [label,name,x,y,gift]=plans[id];
+  const [label,defaultName,x,y,gift]=plans[id];
+  const town=MW.settlementAt(d.x,d.y);
+  local=town&&id!==5?town.npcs.find(n=>n.role===(id===0?'healer':id===1?'merchant':'villager')):null;
+  const name=local?.name||defaultName;
   person={name,x:x+.5,y:y+.5,gift};
   player={x:4.5,y:6.5,walk:0,dir:2};
   if(free(pending.x,pending.y)){player.x=pending.x+.5;player.y=pending.y+.5}
@@ -72,7 +83,7 @@ function createRooms(state,save,visit,drawMon){
  function leaveRoom(){
   id=-1;path=[];event=null;state.inside=null;
   indoor.hidden=true;document.body.classList.remove('inside');
-  $('place').textContent='Sonnenruh';canvas.setAttribute('aria-label','Sonnenruh mit '+species[partnerKind][0]+' erkunden');
+  $('place').textContent=locationName();canvas.setAttribute('aria-label',locationName()+' mit '+species[partnerKind][0]+' erkunden');
   hero.dir=0;follow.x=hero.x;follow.y=hero.y-.96;
   fox.x=hero.x;fox.y=hero.y+1;trail=[{x:fox.x,y:fox.y}];
   lastLight=-1;save();gameplay?.phone.onExit();
@@ -116,7 +127,7 @@ function createRooms(state,save,visit,drawMon){
   remember();
   if(complete==='talk'&&hasTarget()){
    player.dir=person.y<player.y?2:person.y>player.y?0:person.x<player.x?-1:1;
-   visit(id);updateActions();
+   visit(id,local);updateActions();
   }
  }
  function move(dt){

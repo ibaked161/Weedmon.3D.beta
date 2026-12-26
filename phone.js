@@ -7,12 +7,19 @@ function createPhone({s,save,screen,close,el,box,button,art,drawMon,health,vital
  const ruben={x:112,y:125,label:'Ruben'},bridge={x:141,y:127,label:'Silberflussbrücke'};
  places.push(ruben,bridge);
  const insideMap=(x,y)=>Number.isInteger(x)&&Number.isInteger(y)&&x>=96&&x<=151&&y>=112&&y<=142;
- const at=(x,y)=>places.find(d=>d.x===x&&d.y===y)||{x,y,label:'Wegpunkt'};
+ function at(x,y){
+  const stop=places.find(d=>d.x===x&&d.y===y);
+  if(stop)return stop;
+  if(MW.cell(x,y).object==='cave')return {x,y,label:'Höhleneingang',entrance:true};
+  const h=MW.settlementAt(x,y)?.houses.find(h=>h.door.x===x&&h.door.y===y&&h.kind!=='arena');
+  if(h)return {x,y,label:h.name||'Wohnhaus',house:h};
+  return regionalStops(Math.floor(hero.x),Math.floor(hero.y)).find(d=>d.x===x&&d.y===y)||{x,y,label:'Wegpunkt'};
+ }
  const owned=id=>id==='leafenn'||s.guide[id].caught>0||s.guide[id].evolved>0;
  const known=id=>owned(id)||s.guide[id].fought>0;
  const found=()=>A.ids.filter(known).length;
  let target=null,walking=false,afterExit=false;
- if(Array.isArray(s.waypoint)&&s.waypoint.length===2&&insideMap(...s.waypoint)&&MW.walk(...s.waypoint))target=at(...s.waypoint);
+ if(Array.isArray(s.waypoint)&&s.waypoint.length===2&&s.waypoint.every(Number.isSafeInteger)&&MW.walk(...s.waypoint))target=at(...s.waypoint);
  else delete s.waypoint;
  function page(title,parent=home,kicker='Mein Handy'){
   screen(kicker,title);
@@ -36,10 +43,14 @@ function createPhone({s,save,screen,close,el,box,button,art,drawMon,health,vital
   $('phone').setAttribute('aria-label',due?'Handy · Belohnung verfügbar':'Handy');
  }
  function home(){
-  page('Mein Handy',null,hero.x>134?'Silberfluss':'Sonnenruh');
+  page('Mein Handy',null,locationName());
   const card=box('phoneCard'),g=art(card,720);g.canvas.height=238;
   const bg=night>.5&&dark.naturalWidth?dark:day;
-  g.drawImage(bg,hero.x>134?2260:460,390,1360,450,0,0,720,238);
+  if(onSquare())g.drawImage(bg,hero.x>134?2260:460,390,1360,450,0,0,720,238);
+  else{
+   const tile=$('terrain'),h=Math.min(tile.height,tile.width/3);
+   g.drawImage(tile,0,(tile.height-h)/2,tile.width,h,0,0,720,238);
+  }
   const info=box('phoneUser',card),portrait=art(info,150),[sheet,row]=costume(look,0);
   portrait.drawImage(sheet,2,240*row+2,236,236,-49,-10,248,248);
   const copy=box('',info);el('b','',s.name||(look%2?'Trainerin':'Trainer'),copy);
@@ -49,7 +60,7 @@ function createPhone({s,save,screen,close,el,box,button,art,drawMon,health,vital
    const b=button('',fn,'app '+key,apps);b.id='app-'+key;
    icon(box('appIcon',b),key);el('b','',title,b);el('small','',desc,b);
   }
-  app('map','Karte',target?.label||'Ziel wählen',()=>map());
+  app('map','Karte',target?.label||'Weltkarte & Ziele',()=>map());
   app('guide','Bestiarium',found()+' / '+A.ids.length+' entdeckt',guide);
   app('bag','Tasche',s.potions+(s.potions===1?' Heiltrank':' Heiltränke'),()=>bag());
   app('tasks','Aufgaben',s.quest+' / 2 erledigt',()=>tasks());
@@ -99,8 +110,8 @@ function createPhone({s,save,screen,close,el,box,button,art,drawMon,health,vital
  function onExit(){if(afterExit)walk()}
  function arrived(){
   if(!target||hero.x!==target.x+.5||hero.y!==target.y+.5)return;
-  const label=target.label,entering=target.house!==undefined&&walking;
-  clear(false);if(!entering)message(label+' erreicht');
+  const label=target.label,entrance=target.entrance,entering=target.house!==undefined&&walking;
+  clear(false);if(!entering)message(entrance?'Tippe auf den Höhleneingang':label+' erreicht');
  }
  $('clearTrip').onclick=()=>clear(true);
  resume.onclick=()=>{if(walking)map(target);else walk()};
@@ -128,17 +139,26 @@ function createPhone({s,save,screen,close,el,box,button,art,drawMon,health,vital
   ctx.restore();
  }
  function plan(dest){
-  const from=next||hero;
-  const path=MW.path(Math.floor(from.x),Math.floor(from.y),dest.x,dest.y);
-  if(!path||path.some(p=>p.x<95||p.x>152||p.y<111||p.y>143))return null;
+  const path=pathTo(dest.x,dest.y);
+  if(!path)return null;
   return next?[{x:Math.floor(next.x),y:Math.floor(next.y)},...path]:path;
  }
+ function world(initial=target,parent=home){
+  drawAtlas({page,home:parent,el,box,button,art,initial,plan,navigate,hasWaypoint:!!target,
+   local:()=>localMap(null,parent),clear:()=>{clear(true);world(null,parent)}});
+ }
  function map(initial=target,parent=home){
+  if(!onSquare()||initial&&!insideMap(initial.x,initial.y))return world(initial,parent);
+  localMap(initial,parent);
+ }
+ function localMap(initial,parent){
   page('Karte',parent,'Sonnenruh · Silberfluss');
   let chosen=initial,view=initial?(initial.x<125?1:2):0;
   const views=[[93,62,'Alle'],[95,32,'Dorf'],[122,32,'Fluss']];
   const filters=box('mapFilters');
   const tabs=views.map((v,i)=>button(v[2],()=>{view=i;paint()},'',filters));
+  filters.classList.add('localTabs');
+  button('Weltkarte',()=>world(target,parent),'atlasLink',filters).id='worldMap';
   const g=art($('content'),960),c=g.canvas;c.id='areaMap';
   c.setAttribute('aria-label','Auf die Karte tippen oder unten ein Ziel wählen');
   const info=el('div','mapInfo');info.setAttribute('role','status');
@@ -267,9 +287,15 @@ function createPhone({s,save,screen,close,el,box,button,art,drawMon,health,vital
     },'dose',row,!m.hp||!missing||!s.potions);
    }
   }
-  button('Zum Heilhaus',()=>map(places[0],()=>bag()),'wide');
-  button('Zum Laden',()=>map(places[1],()=>bag()),'wide');
+  if(!MW.isCave(hero.x,hero.y)){
+   const h=MW.nearestHeal(Math.floor(hero.x),Math.floor(hero.y));
+   const town=MW.settlementAt(h.door.x,h.door.y);
+   for(const [i,title] of ['Zum Heilhaus','Zum Laden'].entries()){
+    const d=town?at(town.houses[i].door.x,town.houses[i].door.y):places[i];
+    button(title,()=>map(d,()=>bag()),'wide');
+   }
+  }
   if(notice)$('play').scrollTop=scroll;
  }
- return {draw,arrived,pause,onExit,badge};
+ return {draw,arrived,pause,onExit,badge,world,clear};
 }

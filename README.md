@@ -1,8 +1,27 @@
-# Weedmon – 3D-Beta in Sonnenruh
+# Weedmon – 3D-Beta mit offener Welt
 
 [Jetzt spielen](https://ibaked161.github.io/Weedmon.3D.beta/)
 
-Die ersten beiden Aufgaben aus [Weedmon](https://github.com/ibaked161/monster-world) sind in der bisherigen 3D-Ansicht spielbar. Das Gebiet reicht von Sonnenruh bis zur Silberflussbrücke. Weitere Regionen und Onlinefunktionen sind noch nicht umgesetzt.
+Sonnenruh ist der Startpunkt der prozeduralen Welt aus [Weedmon](https://github.com/ibaked161/monster-world). Du kannst in alle vier Himmelsrichtungen weiterlaufen. Die Kamera, die Steuerung per Fingertipp und die vorberechneten Blender-Grafiken bleiben erhalten.
+
+## Die Welt erkunden
+
+Öffne in Sonnenruh **Handy → Karte → Weltkarte**. Wähle zum Beispiel **Bärenburg → Loslaufen**. Du folgst der Straße über die Silberflussbrücke. Unterwegs kannst du anhalten und über „Weiter“ die Reise fortsetzen. Außerhalb des Startgebiets führt die untere Schaltfläche direkt zur Weltkarte.
+
+| Richtung ab Sonnenruh | Ziel | Ort |
+| --- | --- | --- |
+| Osten | Bärenburg | Stadt |
+| Westen | Kieselsee | Dorf |
+| Norden | Silberbrück | Stadt |
+| Süden | Felsberg | Dorf |
+
+Die **Region** zeigt größere Wege und umliegende Orte. **Umgebung** zeigt einzelne Felder. Du kannst einen eigenen Wegpunkt antippen. Die Karte folgt deinem Standort, sodass weitere Orte erscheinen. Bei sehr weiten Zielen oder unpassierbarem Gelände wähle Zwischenziele. In Siedlungen kannst du Häuser betreten, Mons heilen und Vorräte kaufen. Größere Städte haben außerdem einen Ankauf.
+
+Die zehn Biome sind Wiese, Wald, Tannenwald, Schneefeld, Wüste, Vulkanland, Sumpf, Blütenwiese, Bergland und See. Die sechs wilden Arten der Beta verteilen sich je nach Umgebung. Tippe auf ein Mon, um es herauszufordern.
+
+Die Weltkarte markiert einen nahen **Höhleneingang** mit einem Dreieck, wenn es in der Region einen gibt. Tippe nach der Ankunft auf den Eingang. Die Höhlenkarte zeigt die Treppen und auf der letzten Ebene die Schatztruhe. Tippe vor Ort auf die Treppe bzw. die Truhe. Jede Höhle gibt einmal 35 Taler.
+
+Die Beta enthält die beiden ersten Aufgaben und elf Formen. Arenakämpfe, Feldfähigkeiten für versteckte Truhen, weitere Abenteuer des Hauptspiels und Onlinefunktionen sind noch offen.
 
 ## Dein erster Ausflug
 
@@ -39,9 +58,9 @@ Tippe auf das Dach oder die Tür. Deine Figur läuft zum Eingang. Im Haus bewegs
 
 ## Handy
 
-Öffne **Handy** auf dem Dorfplatz oder in einem Haus.
+Öffne **Handy** draußen oder in einem Haus.
 
-- **Karte** zeigt die Umgebung und deinen Standort in Türkis. Wähle die Gesamtansicht, das Dorf oder den Fluss. Tippe auf die Karte oder auf einen der acht Orte und starte den Weg. Bei einem Haus geht die Figur automatisch hinein. Das funktioniert auch von einem anderen Haus aus. „Anhalten“ pausiert die Route, „Weiter“ setzt sie fort und „×“ entfernt das Ziel. Nach dem Neuladen kannst du deinen Weg fortsetzen.
+- **Karte** zeigt die Umgebung und deinen Standort in Türkis. In Sonnenruh kannst du zwischen der lokalen Übersicht, dem Dorf, dem Fluss und der Weltkarte wechseln. Tippe auf die Karte oder auf einen der acht Orte und starte den Weg. Bei einem Haus geht die Figur automatisch hinein. Das funktioniert auch von einem anderen Haus aus. „Anhalten“ pausiert die Route, „Weiter“ setzt sie fort und „×“ entfernt das Ziel. Nach dem Neuladen kannst du deinen Weg fortsetzen.
 - **Bestiarium** zeigt Laubfenn, deine entwickelten Formen und alle Arten, gegen die du schon gekämpft hast. Tippe auf einen Eintrag, um Werte, Attacken, Typvorteile und Fundorte zu sehen. Die Fundorte öffnen die Karte. Unter „Mons“ kannst du weiterhin alle elf Formen ansehen.
 - **Tasche** zeigt dein Geld, deine Steine und Heiltränke. Tippe bei einem verletzten Mon im Team oder in der Reserve auf die KP-Schaltfläche. Ein Trank heilt bis zu 25 KP. Bei 0 KP hilft Lina.
 - **Aufgaben** zeigt Rubens Aufträge und deinen Fortschritt. Ein goldener Punkt am Handy markiert eine verfügbare Belohnung. Du kannst sie hier oder bei Ruben einmal abholen.
@@ -50,7 +69,7 @@ Bei älteren Spielständen stammen die ersten Fangzahlen aus Team, Reserve und B
 
 ## Spielstand
 
-Die Beta nutzt im aktuellen Browser ausschließlich den lokalen Schlüssel `weedmon.3d.beta.sonnenruh.v1`. Das Hauptspiel bleibt unabhängig. Die Beta speichert unter anderem deine Figur, die Position im Haus, das Team und laufende Kämpfe. Bei vorhandenen Spielständen bleibt die bisherige Figur voreingestellt. Bei einer Warnung kann der aktuelle Fortschritt nur für diese Sitzung verfügbar sein. Beim Löschen der Websitedaten geht der lokale Stand verloren.
+Die Beta nutzt im aktuellen Browser ausschließlich den lokalen Schlüssel `weedmon.3d.beta.sonnenruh.v1`. Das Hauptspiel bleibt unabhängig. Die Beta speichert unter anderem deine Figur, die Position in der Welt und im Haus, den Wegpunkt, das Team und laufende Kämpfe. Bei vorhandenen Spielständen bleibt die bisherige Figur voreingestellt. Bei einer Warnung kann der aktuelle Fortschritt nur für diese Sitzung verfügbar sein. Beim Löschen der Websitedaten geht der lokale Stand verloren.
 
 ## Technik
 
@@ -59,8 +78,9 @@ Die 3D-Modelle und die Beleuchtung wurden in Blender vorberechnet. Die Darstellu
 - `world.js` und `preview.js` übernehmen Karte, Steuerung und Darstellung. Die ursprünglichen Figuren bleiben in `actors.webp` mit der Schattenebene `shade.webp`. Spielstände enthalten keine Grafikdaten.
 - `adventure.js` enthält die ausgewählten Regeln, Artenwerte und den Spielstand. `play.js` verbindet die Oberfläche mit der Szene, `play.css` gestaltet die Dialoge.
 - `evolution.js` zeichnet die Verwandlung. `evolutions.webp` enthält vier animierte Porträts und drei Laufzyklen für Hainfenn mit je acht Bildern.
-- `phone.js` enthält Karte, Wegpunkte, Bestiarium, Tasche und Aufgaben.
-- `rooms.js` verbindet die sechs Haustüren mit den Innenräumen. Nur beim Betreten wird das jeweilige Hintergrundbild geladen.
+- `landscape.js` setzt den Boden und die Schatten in Abschnitten von 8 × 8 Feldern zusammen. Der Cache hält maximal 40 dieser Bilder. Bäume und Gebäude werden gemeinsam mit den Figuren nach Tiefe sortiert. Die Grafiken liegen in `ground.webp`, `landscape.webp` und `dusk.webp`.
+- `phone.js` enthält Dorfplan, Wegpunkte, Bestiarium, Tasche und Aufgaben. `atlas.js` zeichnet die Region, die Umgebung und die Höhlen. Die Wegsuche prüft je Ziel höchstens 18.000 Felder und akzeptiert Ziele bis zu einer Summe von 700 Feldern in beiden Achsen.
+- `rooms.js` verbindet Häuser in Sonnenruh und den generierten Orten mit den sechs Innenraumvorlagen. Nur beim Betreten wird das jeweilige Hintergrundbild geladen.
 - `quelle/` enthält die Modell-, Szenen- und Hilfsdateien.
 - `node quelle/check.cjs` prüft Wege, Grafikdateien und die Trennung von Darstellung und Speicherung.
 - `node quelle/adventure.test.cjs` prüft Kampf, Fangen, Erfahrung, Aufgaben, Handel und Speicherfehler.
@@ -69,6 +89,8 @@ Die 3D-Modelle und die Beleuchtung wurden in Blender vorberechnet. Die Darstellu
 - `node quelle/phone.test.cjs` testet die vier Handy-Apps und das Fortsetzen einer angehaltenen Route nach dem Neuladen mit Playwright und Chromium.
 - `node quelle/evolution.test.cjs` prüft die vier Entwicklungsreihen, Spielstände, KP, EP und den Schutz des Begleiters beim Verkauf.
 - `node quelle/evolution.mobile.test.cjs` prüft den Levelaufstieg im Kampf, die Bestätigung, die Vorschau, die Reserve und das Neuladen mit Playwright und Chromium.
+- `node quelle/world.test.cjs` prüft die vier Verbindungen ab Sonnenruh, Hin- und Rückwege, Zugänge und die Speicherung negativer Koordinaten.
+- `node quelle/world.mobile.test.cjs` prüft Reisen, Einkaufen, Kämpfe, die drei Etagen einer Höhle und die Darstellung aller zehn Biome in Chromium.
 - Optional prüft `node quelle/preview.test.cjs` mit `@napi-rs/canvas` die Zeichenfunktionen im Hochformat, das Antippen, alle elf Porträts, die Bildränder der 56 neuen Einzelbilder und die Tour zur Brücke und zurück.
 - Die sechs zusätzlichen Mons stammen aus `quelle/mons.py`. Der Aufruf `blender -b -P mons.py` aus dem Ordner `quelle` erzeugt `/tmp/mons.png` mit acht Posen pro Reihe. Für die Webfassung im selben Ordner `magick /tmp/mons.png -blur 0x.47 -modulate 101,116,100 -quality 93 ../mons.webp` ausführen.
 
@@ -77,6 +99,11 @@ Die 3D-Modelle und die Beleuchtung wurden in Blender vorberechnet. Die Darstellu
 Aus `quelle/` mit Blender und ImageMagick ausführen. Die Kamera und die Grundformen verwenden dieselben Einstellungen wie die Außenwelt.
 
 ```sh
+blender -b -P landscape.py
+magick /tmp/landscape.png -blur 0x.42 -modulate 101,116,100 -quality 94 ../landscape.webp
+magick ../landscape.webp -resize 50% -fill '#132552' -colorize 60% -quality 87 ../dusk.webp
+blender -b -P ground.py
+magick /tmp/ground.png -blur 0x.42 -modulate 101,116,100 -quality 96 ../ground.webp
 blender -b -P evolutions.py
 magick /tmp/evolutions.png -blur 0x.42 -modulate 101,116,100 -quality 96 ../evolutions.webp
 blender -b -P actors.py -- --wardrobe

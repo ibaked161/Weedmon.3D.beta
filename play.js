@@ -5,13 +5,15 @@ gameplay=(()=>{
  A.prepare(s);look=s.look;
  function syncPartner(){
   partnerKind=s.guide.hainfenn.evolved?7:6;
-  canvas.setAttribute('aria-label','Sonnenruh mit '+species[partnerKind][0]+' erkunden');
+  canvas.setAttribute('aria-label','Die Welt mit '+species[partnerKind][0]+' erkunden');
  }
  syncPartner();
  const dialog=$('play'),content=$('content'),leave=$('leave');
  const index=m=>A.ids.indexOf(m.id),name=m=>species[index(m)][0];
  const [px,py]=s.position;
- if(px>=95&&px<=152&&py>=111&&py<=143&&MW.walk(px,py)){
+ if(!Array.isArray(s.treasure))s.treasure=[];
+ for(const slot of Object.keys(s.cooldown))if(s.cooldown[slot]<=Date.now())delete s.cooldown[slot];
+ if(MW.walk(px,py)){
   hero.x=follow.x=px+.5;hero.y=py+.5;follow.y=hero.y-.96;
   fox.x=hero.x-1.13;fox.y=hero.y+.08;trail=[{...fox}];
  }
@@ -29,7 +31,8 @@ gameplay=(()=>{
   if(s.battle)fight('Dein Kampf geht weiter.');
   else if(store.isNew)customize(true);
   else if(rooms.restore())return;
-  else message(s.quest===0&&!s.wins?'Tippe auf Ruben, ein Haus oder ein Mon':'Tippe auf ein Haus, ein Mon oder eine Figur',5000);
+  else if(!onSquare())message(MW.isCave(hero.x,hero.y)?'Tippe auf die Treppen oder öffne die Höhlenkarte':'Tippe auf den Boden zum Laufen oder öffne die Weltkarte',3600);
+  else message('Neue Orte unter Handy → Karte → Weltkarte',5000);
  }
  function close(){
   if(s.battle){A.turn(s,'run');save()}
@@ -108,7 +111,7 @@ gameplay=(()=>{
   };
  }
  function team(){
-  screen('Sonnenruh · '+s.wins+' Siege',s.name?s.name+' · Team':'Mein Team');
+  screen(locationName()+' · '+s.wins+' Siege',s.name?s.name+' · Team':'Mein Team');
   const q=box();el('b','',titles[s.quest],q);el('small','',objective(),q);
   el('small','',bag()+(s.super?' · '+s.super+' Supersteine':''));
   function members(list,reserve){
@@ -132,9 +135,9 @@ gameplay=(()=>{
   el('small','wide',$('unsaved').hidden?'Spielstand lokal auf diesem Gerät gespeichert.':'Speichern nicht möglich. Dein Fortschritt gilt nur für diese Sitzung.');
  }
  $('team').onclick=team;
- function talk(i,notice=''){
-  const n=MW.npcs[i];
-  screen(n.id==='ruben'?'Aufgabe · '+titles[s.quest]:n.id==='jost'?'Silberfluss':'Sonnenruh',n.name);
+ function talk(i,notice='',local=null){
+  const n=local||MW.npcs[i];
+  screen(local?local.home.label:n.id==='ruben'?'Aufgabe · '+titles[s.quest]:n.id==='jost'?'Silberfluss':'Sonnenruh',n.name);
   const row=box('box row portraitRow'),g=art(row);
   g.drawImage(actors,i*240+2,6*240+2,236,236,0,0,120,120);
   const lines={
@@ -145,7 +148,8 @@ gameplay=(()=>{
    elli:'Tippe auf „Mons“ und wische über das Bild. Dort kannst du dir auch die Entwicklungen ansehen.',
    jost:'Auf dem Weg zur Brücke triffst du Mooskrabb. Gegen seinen Steinpanzer helfen Wasser und Natur.'
   };
-  el('p','',lines[n.id],row);
+  const welcome=local?.role==='elder'?'Willkommen in '+local.home.name+'! Das Heilhaus hat ein rotes Dach, der Laden ein blaues.':'Von hier aus findest du weitere Orte über die Weltkarte im Handy.';
+  el('p','',local?(n.role==='healer'?lines.lina:n.role==='merchant'?lines.mira:welcome):lines[n.id],row);
   if(notice)el('p','status',notice);
   if(n.id==='ruben'&&s.quest<2){
    const q=box();el('b','',objective(),q);
@@ -155,15 +159,15 @@ gameplay=(()=>{
     button('Belohnung abholen',()=>{if(A.claim(s)){save();talk(i,'Erhalten · '+reward)}},'wide main');return;
    }
   }
-  if(n.id==='lina'){
+  if(n.role==='healer'){
    button('Team heilen',()=>{A.heal(s);save();close();message('Alle Weedmons sind wieder fit!')},'wide main');return;
   }
-  if(n.id==='mira'){
+  if(n.role==='merchant'){
    el('p','',s.gold+' Taler');
    for(const [key,label] of [['stones','Fangstein'],['super','Superstein'],['potions','Heiltrank']]){
     const r=box('box row'),price=A.prices[key];
     const info=box('',r);el('b','',label,info);el('small','',s[key]+' im Beutel',info);
-    button(price+' Taler',()=>{if(A.buy(s,key)){save();talk(i,label+' gekauft.')}},'main',r,s.gold<price||s[key]>=420);
+    button(price+' Taler',()=>{if(A.buy(s,key)){save();talk(i,label+' gekauft.',local)}},'main',r,s.gold<price||s[key]>=420);
    }
    return;
   }
@@ -184,7 +188,8 @@ gameplay=(()=>{
   ellipse(0,0,11,11,'#14352f');ellipse(0,0,9.5,9.5,done?'#adf7b7':'#ffe094');
   ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#15372c';ctx.font='bold 15px sans-serif';ctx.fillText(done?'✓':'!',0,1);ctx.restore();
  }
- const resting=m=>s.cooldown[wild.indexOf(m)]>Date.now();
+ const slotOf=m=>m.slot??wild.indexOf(m);
+ const resting=m=>s.cooldown[slotOf(m)]>Date.now();
  function challenge(m){
   const from=A.ids[selected],preview=$('previewEvo');
   preview.hidden=!A.lines[from]&&!A.previous[from];
@@ -193,7 +198,7 @@ gameplay=(()=>{
   if(!m)return;
   button.textContent='Gegen '+species[m.kind][0]+' kämpfen';
   button.onclick=()=>{
-   if(!A.start(s,wild.indexOf(m),m.kind))return;
+   if(!A.start(s,slotOf(m),m.kind))return;
    dex.close();save();fight('Schwäche dein Gegenüber, um die Fangchance zu erhöhen.');
   };
  }
@@ -210,7 +215,10 @@ gameplay=(()=>{
   const g=arena,a=s.team[0],e=s.battle.enemy;
   const bg=night>.5&&dark.naturalWidth?dark:day;
   // Use the same render for battles on the village square and by the bridge.
-  g.drawImage(bg,s.battle.slot>=6?2530:770,657,816,544,0,0,720,480);
+  if(s.battle.slot>=9&&$('terrain').width>1){
+   const terrain=$('terrain'),w=Math.min(terrain.width,terrain.height*1.5);
+   g.drawImage(terrain,(terrain.width-w)/2,(terrain.height-w/1.5)/2,w,w/1.5,0,0,720,480);
+  }else g.drawImage(bg,s.battle.slot>=6?2530:770,657,816,544,0,0,720,480);
   g.fillStyle='#062e2a36';g.fillRect(0,0,720,480);
   const kick=minimal?0:Math.max(0,1-(now-impact)/300);
   for(const [m,x,y,size,mirror] of [[e,528,168,287,false],[a,193,318,322,true]]){
@@ -315,7 +323,8 @@ gameplay=(()=>{
    }
   }
  }
- function visit(id){
+ function visit(id,local){
+  if(local){talk(id<2?id+1:3,'',local);return}
   if(id===0||id===1){talk(id+1);return}
   if(id===5){collector();return}
   if(id===3){
@@ -328,7 +337,33 @@ gameplay=(()=>{
   el('p','',A.gift(s,which)?(id===2?'Du hast 11 Taler gefunden!':'Du hast 2 Fangsteine gefunden!'):s.gifts.includes(which)?'Hier hast du schon alles eingesammelt.':'Du brauchst Platz für zwei Fangsteine.');
   save();button('Weiter',close,'wide main');
  }
+ function explore(d){
+  const x=Math.floor(d.x),y=Math.floor(d.y),c=d.c;
+  if(c.object==='obst'||c.secret){
+   message('Dieser Schatz ist durch ein Hindernis geschützt.');return;
+  }
+  go(x,y,false,()=>{
+   if(Math.hypot(hero.x-x-.5,hero.y-y-.5)>1.49)return;
+   if(c.object==='chest'){
+    if(s.treasure.includes(c.chest)){message('Diese Truhe ist leer.');return}
+    s.treasure.push(c.chest);s.gold+=35;save();message('Höhlenschatz · 35 Taler gefunden!');return;
+   }
+   let dest;
+   if(c.object==='cave')dest=MW.caveInfo(c.cave).spawn;
+   else{
+    const {entrance,L}=MW.caveFromPoint(x,y);
+    if(!entrance)return;
+    if(c.object==='exit')dest=entrance;
+    else if(c.object==='up')dest=MW.caveInfo(entrance,L-1).down;
+    else if(c.object==='down')dest=MW.caveInfo(entrance,L+1).spawn;
+   }
+   if(!dest||!MW.walk(dest.x,dest.y))return;
+   phone.clear(true);hero.x=follow.x=fox.x=dest.x+.5;hero.y=fox.y=dest.y+.5;
+   follow.y=hero.y-.96;trail=[{x:hero.x,y:hero.y}];save();
+   message(MW.isCave(dest.x,dest.y)?locationName()+' · Tippe auf die Treppen':locationName());
+  });
+ }
  rooms=createRooms(s,save,visit,drawMon);
  const phone=createPhone({s,save,screen,close,el,box,button,art,drawMon,health,vitals,name,objective,titles,resting});
- return {ready,save,challenge,hint,tapHint,resting,talk,animate,phone};
+ return {ready,save,explore,challenge,hint,tapHint,resting,talk,animate,phone};
 })();

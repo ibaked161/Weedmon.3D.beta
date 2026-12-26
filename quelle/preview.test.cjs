@@ -5,7 +5,7 @@ const read=f=>fs.readFileSync(__dirname+'/../'+f);
 const elements={},events={},decoded=[];
 const canvas=(w=1,h=1)=>createCanvas(w,h);
 for(const [,id] of read('index.html').toString().matchAll(/ id="([^"]+)"/g)){
- const el=elements[id]=['scene','portrait'].includes(id)?canvas(240,240):{};
+ const el=elements[id]=['scene','portrait','terrain'].includes(id)?canvas(240,240):{};
  Object.assign(el,{style:{setProperty(){}},classList:{add(){},remove(){}},append(){},setAttribute(){},
   addEventListener(name,fn){events[id+name]=fn},showModal(){this.open=true},close(){this.open=false;this.onclose()},hidden:id==='panel'});
 }
@@ -25,6 +25,7 @@ const context=vm.createContext({
  }
 });
 const run=code=>vm.runInContext(code,context);
+run(read('landscape.js').toString());
 run(read('preview.js').toString());
 function snapshot(name){
  if(!process.env.PREVIEW_DIR)return;
