@@ -34,8 +34,16 @@ heightImage.decode().then(()=>{
  for(let i=0;i<depths.length;i++)depths[i]=data[i*4];
  tmp.width=1;
 });
-const sprite=document.createElement('canvas');sprite.width=sprite.height=240;const ink=sprite.getContext('2d');const occluder=document.createElement('canvas');occluder.width=occluder.height=96;
-const mask=occluder.getContext('2d'),alpha=mask.createImageData(96,96);
+// Every partly hidden actor owns its scratch canvases. Safari may read a canvas that is
+// shared within one frame too late, and then cuts all actors with the last actor's mask.
+const scratch=new WeakMap(),alpha=new ImageData(96,96);
+function layers(m){
+ if(!scratch.has(m)){
+  const [occluder,sprite]=[96,240].map(size=>{const c=document.createElement('canvas');c.width=c.height=size;return c});
+  scratch.set(m,{occluder,sprite,mask:occluder.getContext('2d'),ink:sprite.getContext('2d'),painted:null});
+ }
+ return scratch.get(m);
+}
 // The orthographic height pass determines exactly which pieces of the scenery cover the moving sprites.
 function foregroundMask(m,x,y){
  if(!depths||land.outside(x,y/sy))return;
@@ -55,8 +63,11 @@ function foregroundMask(m,x,y){
   m.cover=visible?pixels:null;
  }
  if(!m.cover)return;
- for(let i=0;i<m.cover.length;i++)alpha.data[i*4+3]=m.cover[i];
- mask.putImageData(alpha,0,0);
+ const own=layers(m);
+ if(own.painted!==m.cover){
+  for(let i=0;i<m.cover.length;i++)alpha.data[i*4+3]=m.cover[i];
+  own.mask.putImageData(alpha,0,0);own.painted=m.cover;
+ }
  return [u/32+93-x,v/32+127*sy-14-y];
 }
 const base=$('base'),shadeLayer=$('evening');base.append(day,dark);dark.style.opacity=0;
@@ -360,11 +371,12 @@ function actor(m,t,ride){
  if(m.kind===0&&night>.05&&mode!==0)glow(.93,-1.03,.82,'rgba(255,131,32,'+night*.49+')');
  const cover=mounted&&ride.fly?null:foregroundMask(m,x,y-lift);
  if(cover){
-  ink.clearRect(0,0,240,240);ink.save();if(flip){ink.translate(240,0);ink.scale(-1,1)}
+  const {ink,sprite,occluder}=layers(m);
+  ink.globalCompositeOperation='source-over';ink.clearRect(0,0,240,240);ink.save();if(flip){ink.translate(240,0);ink.scale(-1,1)}
   ink.drawImage(sheet,col*cell+2,paintRow*cell+2,cell-4,cell-4,0,0,240,240);ink.restore();
 
-  if(cover){ink.globalCompositeOperation='destination-out';ink.drawImage(occluder,(cover[0]/size+.5)*240,(cover[1]/tall+feet)*240,720/size,720/tall)}
-  ink.globalCompositeOperation='source-over';ctx.drawImage(sprite,-size*.5,-tall*feet,size,tall)
+  ink.globalCompositeOperation='destination-out';ink.drawImage(occluder,(cover[0]/size+.5)*240,(cover[1]/tall+feet)*240,720/size,720/tall);
+  ctx.drawImage(sprite,-size*.5,-tall*feet,size,tall)
  }else{
   if(flip)ctx.scale(-1,1);
   ctx.drawImage(sheet,col*cell+2,paintRow*cell+2,cell-4,cell-4,-size*.5,-tall*feet,size,tall)
