@@ -40,11 +40,26 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
     partnerKind=k;fox.rest=9;const rest=companion();
     try{await walkSheet().decode()}catch{out.push('missing '+Adventure.ids[k]);continue}
     const img=walkSheet();fox.rest=0;fox.dir=2;const go=companion();
-    if(img.naturalWidth!==1920||img.naturalHeight!==720||go.sheet!==img||go.row!==2||rest.sheet===img||walks.size>3)out.push(Adventure.ids[k]);
+    if(img.naturalWidth!==1920||img.naturalHeight!==720||go.sheet!==img||go.row!==2||rest.sheet===img||walks.size>14)out.push(Adventure.ids[k]);
    }
    return out;
   });
   assert.deepEqual(walks,[]);
+  // Wild Mons walk in their own direction, pause in between and stay close to home.
+  const roam=await p.evaluate(()=>{
+   const seen=new Set(),out=[];
+   for(let t=0;t<40;t+=.1){
+    animateMons(t);
+    for(const [i,m] of wild.entries()){
+     if(Math.hypot(m.x-m.homeX,m.y-m.homeY)>1)out.push('far '+i);
+     if(!m.step)continue;
+     if(!MW.walk(Math.floor(m.homeX+m.step[0]),Math.floor(m.homeY+m.step[1])))out.push('blocked '+i);
+     seen.add(i+(m.moving?' walk':' rest'));
+    }
+   }
+   return [out,seen.size,wild.filter(m=>m.step).length];
+  });
+  assert.deepEqual(roam[0],[]);assert.equal(roam[1],roam[2]*2);assert(roam[2]>=7);
   if(process.env.PREVIEW_DIR)for(const [id,dir] of [['glutdrak',1],['blubbon',-1],['sturmfalke',1],['honigfuerstin',-1],['pilzmeister',1],['mx1705',-1]]){
    await p.evaluate(([id,dir])=>{requestAnimationFrame=()=>0;partnerKind=Adventure.ids.indexOf(id);hero.dir=fox.dir=dir;hero.x=111.5;hero.y=follow.y=126.9;fox.x=hero.x-1.25*dir;fox.y=hero.y;wild.forEach(m=>m.homeX=m.x=m.homeX+(m.homeX<1000?1000:0));draw(1)},[id,dir]);
    await p.waitForTimeout(60);await p.evaluate(()=>draw(1));
