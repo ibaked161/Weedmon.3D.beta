@@ -25,6 +25,14 @@ Je weiter du dich von Sonnenruh entfernst, desto stärker werden die wilden Mons
 
 Die Beta enthält die beiden ersten Aufgaben, 32 sammelbare Formen einschließlich der bisherigen Arena-Gegner und drei Feldfähigkeiten. Weitere Abenteuer des Hauptspiels und Onlinefunktionen sind noch offen.
 
+## Schnellreise zwischen Heilern
+
+**Sonnenruh** steht von Anfang an als Ziel bereit. Öffne **Handy → Schnellreise → Bärenburg → Zum Haus und hinein**, um erstmals zum Heilhaus in Bärenburg zu laufen. Jedes weitere Heilhaus schaltest du beim Betreten oder im Gespräch mit dem Heiler vor der Tür frei. Frühere Versionen haben diese Besuche noch nicht erfasst. Besuche die gewünschten Heilhäuser einmal mit der neuen Version.
+
+Sprich mit dem Heiler und tippe auf **Schnellreise → Reisen**. Im Heilhaus und direkt an der Tür eines bekannten Heilhauses kannst du die Reise auch im Handy starten. Du kommst kostenlos vor der Tür des Ziels an. Die alte Route endet und ein laufender Flug wird beendet. Wenn du unterwegs bist, zeigt dir das Handy den Weg zum nächsten Heilhaus. In Höhlen musst du zuerst zum Ausgang.
+
+Die kurze Animation entfällt, wenn du auf deinem Gerät „Bewegung reduzieren“ aktiviert hast. Beim Schließen der Seite während des Übergangs wird die Ankunft gespeichert.
+
 ## Versteckte Truhen
 
 Öffne **Handy → Schatzsuche**, wähle einen Fundort und tippe auf **Loslaufen**. In der Liste steht die Entfernung in Luftlinie. Die Karte zeigt die tatsächliche Strecke. Von Sonnenruh aus kannst du zuerst in den Südwald laufen. Nimm dafür Laubfenn oder Hainfenn ab Level 12 mit.
@@ -114,6 +122,7 @@ Tippe auf das Dach oder die Tür. Deine Figur läuft zum Eingang. Im Haus bewegs
 - **Bestiarium** zeigt Laubfenn, deine entwickelten Formen und alle wilden Arten, gegen die du schon gekämpft hast. Tippe auf einen Eintrag, um Werte, Attacken, Typvorteile und Fundorte zu sehen. Die Fundorte öffnen die Karte. Unter „Mons“ kannst du weiterhin alle 32 Formen ansehen.
 - **Tasche** zeigt dein Geld, deine Steine und Heiltränke. Tippe bei einem verletzten Mon im Team oder in der Reserve auf die KP-Schaltfläche. Ein Trank heilt bis zu 25 KP. Bei 0 KP hilft Lina.
 - **Schatzsuche** zeigt nahe Truhen, Hindernisse und passende Mons in deinem Team.
+- **Schnellreise** zeigt bekannte Heilhäuser und Wege zu neuen Zielen.
 - **Orden** zeigt deine gewonnenen Orden und führt dich zu Arenen in der Nähe.
 - **Aufgaben** zeigt Rubens Aufträge und deinen Fortschritt. Ein goldener Punkt am Handy markiert eine verfügbare Belohnung. Du kannst sie hier oder bei Ruben einmal abholen.
 
@@ -133,6 +142,9 @@ Die 3D-Modelle und die Beleuchtung wurden in Blender vorberechnet. Die Darstellu
 - `landscape.js` setzt den Boden und die Schatten in Abschnitten von 8 × 8 Feldern zusammen. Der Cache hält maximal 40 dieser Bilder. Bäume und Gebäude werden gemeinsam mit den Figuren nach Tiefe sortiert. Die Grafiken liegen in `ground.webp`, `landscape.webp` und `dusk.webp`.
 - `phone.js` enthält Dorfplan, Wegpunkte, Bestiarium, Tasche und Aufgaben. `atlas.js` zeichnet die Region, die Umgebung und die Höhlen. Die Wegsuche prüft je Ziel höchstens 18.000 Felder und akzeptiert Ziele bis zu einer Summe von 700 Feldern in beiden Achsen.
 - `rooms.js` verbindet Häuser in Sonnenruh und den generierten Orten mit den sieben Innenraumvorlagen. Nur beim Betreten wird das jeweilige Hintergrundbild geladen.
+- `fast-travel.js` ermittelt die Türen aus den gespeicherten Ortskennungen und steuert den Übergang zwischen Heilern.
+- `node quelle/fast-travel.test.cjs` prüft die Ortskennungen und die Kompatibilität mit älteren Spielständen.
+- `node quelle/fast-travel.mobile.test.cjs` prüft die ersten Reisen, die Rückkehr, das Neuladen und die Einstellung für reduzierte Bewegung in Chromium.
 - `field.js` prüft Feldfähigkeiten, berechnet den Truheninhalt und verbindet die Schatzsuche mit der Tasche. `landscape.js` zeichnet Hindernisse und Truhen aus `treasure.webp`.
 - `node quelle/field.test.cjs` prüft Team, Sperren, Belohnungen, Speicherstände und Gegenstände.
 - `node quelle/field.mobile.test.cjs` prüft per Touch die Route, alle drei Hindernisse, das Neuladen und die Verwendung der Beute in Chromium.

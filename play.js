@@ -3,6 +3,7 @@
 gameplay=(()=>{
  const A=Adventure,store=A.open(()=>window.localStorage),s=store.state;
  A.prepare(s);field.restore(s);land.restoreLoot(s.treasure);look=s.look;
+ const network=healerNetwork(s,MW);
  function syncPartner(){
   partnerKind=s.guide.hainfenn.evolved?7:6;
   canvas.setAttribute('aria-label','Die Welt mit '+species[partnerKind][0]+' erkunden');
@@ -18,8 +19,9 @@ gameplay=(()=>{
   $('team').classList.toggle('canEvolve',ready);
   $('team').setAttribute('aria-label',ready?'Team · Entwicklung möglich':'Team');
  }
- window.addEventListener('pagehide',save);
- document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
+ function suspend(){if(fast.active)fast.finish();else save()}
+ window.addEventListener('pagehide',suspend);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)suspend()});
  function ready(){
   save();
   if(s.battle?.arena){
@@ -163,7 +165,14 @@ gameplay=(()=>{
    }
   }
   if(n.role==='healer'){
-   button('Team heilen',()=>{A.heal(s);save();close();message('Alle Weedmons sind wieder fit!')},'wide main');return;
+   const here=network.place(n.home);
+   if(network.learn(n.home)){
+    save();el('p','status',here.name+' als Reiseziel freigeschaltet.');
+   }
+   button('Team heilen',()=>{A.heal(s);save();close();message('Alle Weedmons sind wieder fit!')},'wide main');
+   button('Schnellreise',()=>fast.menu(here,()=>talk(i,'',local)),'wide gymRoute',undefined,false,'Zu einem anderen Heiler  ›').id='fastTravel';
+   const others=s.healers.length-1;
+   el('p','guideHint',others?others+(others===1?' Reiseziel':' Reiseziele')+' · Kostenlose Reise':'Besuche ein weiteres Heilhaus, um die erste Verbindung freizuschalten.');return;
   }
   if(n.role==='merchant'){
    el('p','',s.gold+' Taler');
@@ -468,7 +477,8 @@ gameplay=(()=>{
   hero.x=follow.x=px+.5;hero.y=py+.5;follow.y=hero.y-.96;
   fox.x=hero.x-1.13;fox.y=hero.y+.08;trail=[{...fox}];
  }
- rooms=createRooms(s,save,visit,drawMon);
- const phone=createPhone({s,save,screen,close,el,box,button,art,drawMon,health,vitals,name,objective,titles,resting});
- return {travel,ready,save,explore,challenge,hint,tapHint,resting,talk,animate,phone};
+ rooms=createRooms(s,save,visit,drawMon,network);
+ const fast=createFastTravel({s,network,save,screen,close,button,el,box});
+ const phone=createPhone({s,fast,save,screen,close,el,box,button,art,drawMon,health,vitals,name,objective,titles,resting});
+ return {fast,travel,ready,save,explore,challenge,hint,tapHint,resting,talk,animate,phone};
 })();

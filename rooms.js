@@ -1,7 +1,7 @@
 'use strict';
 // Tile coordinates in the cutaway renders. The exterior position always
 // remains at the threshold, including when a room is restored after a reload.
-function createRooms(state,save,visit,drawMon){
+function createRooms(state,save,visit,drawMon,network){
  const plans=[
   ['Heilhaus','Lina',4,3],['Laden','Mira',4,3],
   ['Wohnhaus','Taler',5,5,'oak'],['Wohnhaus','Theo',3,4],
@@ -61,6 +61,7 @@ function createRooms(state,save,visit,drawMon){
   id=i;
   const [label,defaultName,x,y,gift]=plans[id];
   const town=MW.settlementAt(d.x,d.y);
+  const unlocked=id===0&&network.learn(town);
   local=id===6?town:town&&id!==5?town.npcs.find(n=>n.role===(id===0?'healer':id===1?'merchant':'villager')):null;
   const leader=id===6?Adventure.arenaFor(town,MW.hash):null;
   const name=leader?.leader||local?.name||defaultName;
@@ -72,7 +73,9 @@ function createRooms(state,save,visit,drawMon){
   $('place').textContent=label;
   canvas.setAttribute('aria-label',label+' erkunden. Zum Verlassen die Treppe antippen.');
   action.textContent=leader?'Mit '+name.split(' ').at(-1)+' reden':gift?'Einsammeln':'Mit '+name+' reden';
-  updateActions();remember();return true;
+  updateActions();remember();
+  if(unlocked)message('Schnellreise · '+town.name+' freigeschaltet');
+  return true;
  }
  function updateActions(){
   action.hidden=!hasTarget();
@@ -81,13 +84,16 @@ function createRooms(state,save,visit,drawMon){
  function remember(){
   state.inside=[id,Math.floor(player.x),Math.floor(player.y)];save();
  }
- function leaveRoom(){
-  id=-1;path=[];event=null;state.inside=null;
+ function resetOutside(){
+  cancel();id=-1;path=[];event=null;state.inside=null;
   indoor.hidden=true;document.body.classList.remove('inside');
   $('place').textContent=locationName();canvas.setAttribute('aria-label',locationName()+' mit '+species[partnerKind][0]+' erkunden');
   hero.dir=0;follow.x=hero.x;follow.y=hero.y-.96;
   fox.x=hero.x;fox.y=hero.y+1;trail=[{x:fox.x,y:fox.y}];
-  lastLight=-1;save();gameplay?.phone.onExit();
+  lastLight=-1;
+ }
+ function leaveRoom(){
+  resetOutside();save();gameplay?.phone.onExit();
  }
  function free(x,y){
   if(!Number.isInteger(x)||!Number.isInteger(y))return false;
@@ -210,5 +216,6 @@ function createRooms(state,save,visit,drawMon){
   const y=9.16+.047*sin(3*t);ctx.moveTo(4.72,y);ctx.lineTo(5,y+.2);ctx.lineTo(5.28,y);ctx.stroke();
   ctx.restore();
  }
- return {get active(){return id>=0},get moving(){return path.length>0},restore,cancel,arrive,outside,enter,exit,move,draw,tap,key};
+ function anchor(){return [left+(player.x+.5)*unit,top+(2.69+sy*player.y)*unit,unit]}
+ return {resetOutside,anchor,get active(){return id>=0},get moving(){return path.length>0},restore,cancel,arrive,outside,enter,exit,move,draw,tap,key};
 }

@@ -1,7 +1,7 @@
 'use strict';
 // The phone shares the team's dialog. The map projects the same orthographic
 // image as preview.js, including the vertical foreshortening of the ground.
-function createPhone({s,save,screen,close,el,box,button,art,drawMon,health,vitals,name,objective,titles,resting}){
+function createPhone({s,fast,save,screen,close,el,box,button,art,drawMon,health,vitals,name,objective,titles,resting}){
  const A=Adventure,back=$('appBack'),trip=$('trip'),resume=$('resume');
  const places=MW.houses.map((h,i)=>({...h.door,house:i,label:['Heilhaus','Laden','Westhaus','Bei Theo','Südhaus','Ankauf'][i]}));
  const ruben={x:112,y:125,label:'Ruben'},bridge={x:141,y:127,label:'Silberflussbrücke'};
@@ -26,6 +26,7 @@ function createPhone({s,save,screen,close,el,box,button,art,drawMon,health,vital
   back.hidden=!parent;back.onclick=parent;
  }
  const glyphs={
+  fast:'M5 6h14m-5-4 5 4-5 4M19 18H5m5-4-5 4 5 4',
   treasure:'M3 11V8a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v3M3 11v9h18v-9h-7m-4 0H3m7-2h4v5h-4zm-4-4v6m12-6v6',
   medals:'M7 3h10v6a5 5 0 0 1-10 0ZM7 5H3v2q0 5 5 5M17 5h4v2q0 5-5 5M12 14v5M7 21h10',
   map:'M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3ZM9 2v17M15 5v17',
@@ -70,6 +71,7 @@ function createPhone({s,save,screen,close,el,box,button,art,drawMon,health,vital
   app('tasks','Aufgaben',s.quest+' / 2 erledigt',()=>tasks());
   app('medals','Orden',s.badges.length+' gewonnen',medals);
   app('treasure','Schatzsuche',hunt.count()+' geöffnet',()=>hunt.list());
+  app('fast','Schnellreise',s.healers.length+(s.healers.length===1?' Heilhaus':' Heilhäuser'),()=>fast.menu(undefined,home));
   const task=button('',()=>tasks(),'wide phoneTask');
   const face=art(task);face.drawImage(actors,2,1442,236,236,-24,-17,168,168);
   const detail=box('',task);el('b','',titles[s.quest],detail);el('small','',objective(),detail);el('span','','›',task);
@@ -98,9 +100,12 @@ function createPhone({s,save,screen,close,el,box,button,art,drawMon,health,vital
   button('Ruben auf der Karte zeigen',()=>map(ruben,()=>tasks()));
  }
  function pause(){walking=false;afterExit=false}
+ function forgetRoute(){
+  pause();target=null;delete s.waypoint;trip.hidden=true;
+ }
  function clear(stop){
   if(stop&&walking){route=[];marker=null;tour=false;rooms.cancel()}
-  pause();target=null;delete s.waypoint;trip.hidden=true;save();
+  forgetRoute();save();
  }
  function walk(){
   if(!target)return;
@@ -308,5 +313,5 @@ function createPhone({s,save,screen,close,el,box,button,art,drawMon,health,vital
   }
   if(notice)$('play').scrollTop=scroll;
  }
- return {draw,arrived,pause,onExit,badge,world,clear,medals,inspect:hunt.inspect};
+ return {draw,arrived,pause,forgetRoute,onExit,badge,world,clear,medals,inspect:hunt.inspect};
 }

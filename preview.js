@@ -226,6 +226,7 @@ canvas.addEventListener('pointerdown',e=>{if(!$('panel').hidden){quiet();return}
  go(Math.floor(u),Math.floor(v/sy))});
 canvas.addEventListener('wheel',e=>{e.preventDefault();if(!rooms?.active)scale(Math.exp(-e.deltaY*.0015))},{passive:false});
 window.onkeydown=e=>{
+ if(gameplay?.fast.active){e.preventDefault();return}
  if($('play').open)return;
  if(dex.open){
   if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();showMon(selected+(e.key==='ArrowRight'?1:-1))}
@@ -362,6 +363,7 @@ let lastLight=-1;function draw(t){
 }
 document.addEventListener('visibilitychange',()=>{last=0;prev=performance.now();frames=0});function frame(now){
  requestAnimationFrame(frame);if(document.hidden)return;
+ if(gameplay?.fast.active){gameplay.fast.tick(now);return}
  if($('play').open){gameplay?.animate(now);return}
  if(dex.open){showPose(now);return}
  const busy=rooms?.moving||next||route.length||Math.abs(zoom-goalZoom)>.002||targetNight!==night;

@@ -172,3 +172,12 @@
 #play .lootGrid span{flex:1;font-size:14px}
 #play .lootGrid b{color:#ffdd85;font-size:17px}
 @media(max-height:630px){#play .prizeArt canvas{width:25%}#play .lootGrid canvas{width:39px;height:39px}}
+#warp{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:transparent;overflow:hidden;touch-action:none}
+#warp::backdrop{background:transparent}
+#warp canvas{cursor:wait}
+#play .fast{grid-column:1/-1;flex-direction:row;gap:12px;padding:7px 10px}
+.fast .appIcon{background:linear-gradient(145deg,#38dbc3,#257a86);width:38px;height:38px;border-radius:12px;margin:0}
+#play .fast small{margin:0 0 0 auto}
+#play .fastRow{gap:7px;padding:9px 10px}
+.fastRow div{min-width:0;overflow-wrap:anywhere}
+.fastRow button{flex:none}
