@@ -27,6 +27,7 @@ const context=vm.createContext({
 const run=code=>vm.runInContext(code,context);
 run(read('adventure.js').toString());
 run(read('arena.js').toString());
+run(read('field.js').toString());
 run(read('landscape.js').toString());
 run(read('preview.js').toString());
 function snapshot(name){

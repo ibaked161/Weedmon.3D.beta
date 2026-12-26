@@ -2,7 +2,7 @@
 // Adapt the existing preview to the adventure. No changes to the Blender passes.
 gameplay=(()=>{
  const A=Adventure,store=A.open(()=>window.localStorage),s=store.state;
- A.prepare(s);look=s.look;
+ A.prepare(s);field.restore(s);land.restoreLoot(s.treasure);look=s.look;
  function syncPartner(){
   partnerKind=s.guide.hainfenn.evolved?7:6;
   canvas.setAttribute('aria-label','Die Welt mit '+species[partnerKind][0]+' erkunden');
@@ -123,6 +123,7 @@ gameplay=(()=>{
     drawMon(art(row),m);
     const info=box('',row);el('b','',name(m),info);el('small','',vitals(m),info);health(m,info);
     el('small','',m.level===250?'Maximallevel':m.xp+' / '+A.threshold(m)+' EP',info);
+    if(field.friend(m))el('small','','Freundschaft · '+field.friend(m)+' / 255',info);
     if(skills(m.id).length)el('small','status',skills(m.id).map(k=>travelNames[k]).join(' · '),info);
     const line=A.lines[m.id];
     if(line&&!A.canEvolve(m))el('small','','Entwicklung ab Lv. '+line.level,info);
@@ -438,9 +439,7 @@ gameplay=(()=>{
  }
  function explore(d){
   const x=Math.floor(d.x),y=Math.floor(d.y),c=d.c;
-  if(c.object==='obst'||c.secret){
-   message('Dieser Schatz ist durch ein Hindernis geschützt.');return;
-  }
+  if(c.secret)return phone.inspect(c.secret);
   go(x,y,false,()=>{
    if(Math.hypot(hero.x-x-.5,hero.y-y-.5)>1.49)return;
    if(c.object==='chest'){
@@ -464,7 +463,6 @@ gameplay=(()=>{
  }
  const travel=createTravel({s,screen,button,box,el,art,name,drawMon,save,close,team});
  const [px,py]=travel.restore();
- if(!Array.isArray(s.treasure))s.treasure=[];
  for(const slot of Object.keys(s.cooldown))if(s.cooldown[slot]<=Date.now())delete s.cooldown[slot];
  if(MW.passable(px,py,travel.mode)){
   hero.x=follow.x=px+.5;hero.y=py+.5;follow.y=hero.y-.96;

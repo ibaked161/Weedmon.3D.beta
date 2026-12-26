@@ -17,7 +17,7 @@ function createLandscape(){
  const outside=(x,y)=>fringe(x,y)<2.1;
  let interactive=[],waterTiles=[],prev='',localMons=[],people=[];
  const nightKit=photo('dusk');
- const ready=Promise.all([kit.decode(),tiles.decode(),nightKit.decode()]);
+ const ready=Promise.all([treasureArt.decode(),kit.decode(),tiles.decode(),nightKit.decode()]);
  function material(c){
   if(c.t===1)return c.biome==='Höhle'?10:11;
   if(c.t===2)return c.biome==='Sumpf'||c.biome==='Höhle'?13:12;
@@ -45,7 +45,7 @@ function createLandscape(){
    scale=.93+r*.38;cx+=.21*(hash(x,y,74)-.5);cy+=.28*(hash(x,y,75)-.5);
   }else if(o==='tree')id=k<(c.biome==='Blütenwiese'?.7:.09)?2:k<.42?0:k<.72?1:3;
   else if(o==='pine')id=c.biome==='Schneefeld'?5:4;
-  else if(o==='obst')id=c.obst==='cut'?15:c.obst==='smash'?10:7;
+  else if(o==='obst'){id=40;scale=.91+r*.16}
   else if(o==='flower')id=k<.5?13:14;
   else if(o==='cave'||o==='chest'||o==='well'||id===22)scale=1;
   else if(c.t===4){
@@ -185,9 +185,49 @@ function createLandscape(){
   if(!MW.isCave(hero.x,hero.y))people=MW.npcsIn(Math.floor(l)-2,Math.floor(t)-2,Math.ceil(r)+2,Math.ceil(b)+2)
    .filter(n=>n.home).map(n=>({x:n.x+.5,y:n.y+.5,dir:0,index:n.role==='healer'?1:n.role==='merchant'?2:n.role==='elder'?0:3+(n.seed||0)%3,small:n.small,local:n}));
  }
+ let opened=new Set(),burst=null;
+ function restoreLoot(keys){opened=new Set(keys)}
+ function reveal(q){
+  // Obstacles and their cast shadows may span multiple cached patches.
+  for(const p of patches.values())p.img.width=1;
+  patches.clear();prev='';
+  if(!minimal)burst={q,start:performance.now()};
+ }
+ function openChest(q){opened.add('sec:'+q.id)}
+ function effects(){
+  if(!burst)return;
+  const {q,start}=burst,t=(performance.now()-start)/840;
+  if(t>1){burst=null;return}
+  const colors=field.rules[q.kind].colors;
+  ctx.save();ctx.globalAlpha=1-t*t;
+  for(let i=0;i<8;i++){
+   const a=i*Math.PI/4,b=Math.max(Math.abs(Math.cos(a)),Math.abs(Math.sin(a)));
+   for(let j=0;j<6;j++){
+    const u=j*2.39+i,r=t*(.46+.76*hash(i,j,731));
+    const x=q.x+.5+cos(a)/b+cos(u)*r,y=(q.y+.5+sin(a)/b)*sy-.36+sin(u)*r*.69;
+    const h=q.kind==='burn'?t*1.72:Math.sin(t*PI)*.74;
+    ellipse(x,y-h,.064,.115,colors[j%3],u+t*5);
+   }
+  }
+  ctx.restore();
+ }
  function draw(d){
   const x=d.x,y=d.y*sy,id=d.id;
   const fade=clamp((2.12-fringe(x,d.y))/.95,0,1);
+  if(d.c.secret){
+   const chest=id===20,empty=opened.has(d.c.chest);
+   const index=chest?(empty?5:4):field.rules[d.c.obst].icon+Math.floor(hash(Math.floor(x),Math.floor(d.y),56)*4);
+   const size=(chest?2.45:2.08)*d.scale;
+   ctx.save();ctx.globalAlpha=fade*(1-.28*night);
+   ctx.drawImage(treasureArt,index%8*192+2,Math.floor(index/8)*192+2,188,188,x-size*.5,y-size*.64,size,size);
+   if(chest&&!empty){
+    glow(x,y-1.11,.61,'#ffe784be');
+    for(let i=0;i<4;i++){
+     const a=i*PI/2;ellipse(x+.17*cos(a),y-1.11+.17*sin(a),.105,.043,'#fff5b4',a);
+    }
+   }
+   ctx.restore();return;
+  }
   const hides=(id<=8||d.c.house||id===19||id>=32||id>=10&&id<=12)&&Math.abs(hero.x-x)<(d.c.house?d.w*2.9:2.08)&&hero.y<d.y&&d.y-hero.y<(d.c.house?6.7:id<=8?5.4:2.9);
   ctx.save();ctx.globalAlpha=fade*(hides?(d.c.house?.38:.13):1);
   stamp(ctx,kit,d,x,y,1);
@@ -213,6 +253,6 @@ function createLandscape(){
  function hit(x,y){
   return interactive.find(d=>Math.abs(x-d.x)<(d.id===19?1.35:.63)&&y<=d.y*sy+.42&&y>=d.y*sy-(d.id===19?1.9:1.18));
  }
- return {ready,prepare,draw,ripples,hit,mapColor,outside,get count(){return patches.size},
+ return {ready,prepare,draw,reveal,restoreLoot,openChest,effects,ripples,hit,mapColor,outside,get count(){return patches.size},
   get objects(){return props},get mons(){return localMons},get people(){return people}};
 }

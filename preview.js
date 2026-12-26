@@ -4,6 +4,7 @@ const clamp=(x,a,b)=>Math.max(a,Math.min(x,b)),{sin,cos,PI}=Math,rand=i=>MW.hash
 const hero={x:111.5,y:126.5,dir:0,walk:0},fox={x:110.37,y:126.58,dir:0,walk:0},follow={x:111.5,y:125.54};
 let trail=[{...fox}],route=[],next=null,marker=null,tour=false,night=0,targetNight=0,mode=1,zoom=.8,goalZoom=.8,W,H,S,dpr,X,Y,last=0,prev=0,frames=0,autoScale=1.65,minimal=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const photo=(file,ext='webp')=>{const i=new Image();i.src=file+'.'+ext;return i},day=photo('town'),actors=photo('actors','webp?v=2'),mons=photo('mons','webp?v=2'),dark=photo('night');
+const field=createField(Adventure,MW),treasureArt=photo('treasure');
 const land=createLandscape();
 const heightImage=photo("height","png"),shade=photo("shade","webp?v=2");
 let depths,gameplay=null,rooms=null;
@@ -220,9 +221,8 @@ $('walk').onclick=()=>{
 canvas.addEventListener('pointerdown',e=>{if(!$('panel').hidden){quiet();return}if(!e.isPrimary||!S)return;
  if(rooms?.active){rooms.tap(e.clientX,e.clientY);return}
  const u=(e.clientX-X)/S,v=(e.clientY-Y)/S,d=land.hit(u,v);
- if(d&&gameplay&&d.c.object!=='obst'){gameplay.explore(d);return}
- if(inspectAt(e.clientX,e.clientY)||rooms?.outside(e.clientX,e.clientY))return;
  if(d&&gameplay){gameplay.explore(d);return}
+ if(inspectAt(e.clientX,e.clientY)||rooms?.outside(e.clientX,e.clientY))return;
  go(Math.floor(u),Math.floor(v/sy))});
 canvas.addEventListener('wheel',e=>{e.preventDefault();if(!rooms?.active)scale(Math.exp(-e.deltaY*.0015))},{passive:false});
 window.onkeydown=e=>{
@@ -355,7 +355,7 @@ let lastLight=-1;function draw(t){
  ctx.save();ctx.translate(X,Y);ctx.scale(S,S);water(t);land.ripples(t);ambience(t);animateMons(t);
  const ride=gameplay?.travel.frame(t);
  [...land.objects,...npcs,...land.people,...wild,...land.mons,hero,fox].sort((a,b)=>(ride?.fly&&a===hero?Infinity:a.y)-(ride?.fly&&b===hero?Infinity:b.y)).forEach(m=>m.decoration?land.draw(m):actor(m,t,ride));
- ctx.restore();
+ land.effects();ctx.restore();
  if(!minimal)dust(t);
  gameplay?.hint(t);
 

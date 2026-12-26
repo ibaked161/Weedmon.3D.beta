@@ -26,6 +26,7 @@ function createPhone({s,save,screen,close,el,box,button,art,drawMon,health,vital
   back.hidden=!parent;back.onclick=parent;
  }
  const glyphs={
+  treasure:'M3 11V8a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v3M3 11v9h18v-9h-7m-4 0H3m7-2h4v5h-4zm-4-4v6m12-6v6',
   medals:'M7 3h10v6a5 5 0 0 1-10 0ZM7 5H3v2q0 5 5 5M17 5h4v2q0 5-5 5M12 14v5M7 21h10',
   map:'M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3ZM9 2v17M15 5v17',
   guide:'M12 6Q7 2 2 4v15q5-2 10 2 5-4 10-2V4q-5-2-10 2Zm0 0v15M5 8l4 1M5 12l4 1M15 9l4-1M15 13l4-1',
@@ -43,6 +44,7 @@ function createPhone({s,save,screen,close,el,box,button,art,drawMon,health,vital
   $('phone').classList.toggle('reward',due);
   $('phone').setAttribute('aria-label',due?'Handy · Belohnung verfügbar':'Handy');
  }
+ const hunt=createHunt({s,page,world,save,close,art,button,box,el,name,drawMon,vitals,bag});
  const medals=arenaBook({s,page,box,el,art,button,map});
  function home(){
   page('Mein Handy',null,locationName());
@@ -66,7 +68,8 @@ function createPhone({s,save,screen,close,el,box,button,art,drawMon,health,vital
   app('guide','Bestiarium',found()+' / '+A.ids.length+' entdeckt',guide);
   app('bag','Tasche',s.potions+(s.potions===1?' Heiltrank':' Heiltränke'),()=>bag());
   app('tasks','Aufgaben',s.quest+' / 2 erledigt',()=>tasks());
-  app('medals','Orden',s.badges.length+' gewonnen · Arenen finden',medals);
+  app('medals','Orden',s.badges.length+' gewonnen',medals);
+  app('treasure','Schatzsuche',hunt.count()+' geöffnet',()=>hunt.list());
   const task=button('',()=>tasks(),'wide phoneTask');
   const face=art(task);face.drawImage(actors,2,1442,236,236,-24,-17,168,168);
   const detail=box('',task);el('b','',titles[s.quest],detail);el('small','',objective(),detail);el('span','','›',task);
@@ -113,8 +116,10 @@ function createPhone({s,save,screen,close,el,box,button,art,drawMon,health,vital
  function onExit(){if(afterExit)walk()}
  function arrived(){
   if(!target||hero.x!==target.x+.5||hero.y!==target.y+.5)return;
-  const label=target.label,entrance=target.entrance,entering=target.house!==undefined&&walking;
-  clear(false);if(!entering)message(entrance?'Tippe auf den Höhleneingang':label+' erreicht');
+  const secret=target.secret,label=target.label,entrance=target.entrance,entering=target.house!==undefined&&walking;
+  clear(false);
+  if(secret){message('Tippe auf '+(field.cleared(s,secret)?'die Truhe':'das Hindernis')+'.');return}
+  if(!entering)message(entrance?'Tippe auf den Höhleneingang':label+' erreicht');
  }
  $('clearTrip').onclick=()=>clear(true);
  resume.onclick=()=>{if(walking)map(target);else walk()};
@@ -279,6 +284,7 @@ function createPhone({s,save,screen,close,el,box,button,art,drawMon,health,vital
   }
   el('p','guideHint','Steine kannst du im Kampf werfen. Ein Heiltrank stellt bis zu 25 KP wieder her.');
   const status=el('div','status',notice||(!s.potions?'Keine Heiltränke mehr. Mira verkauft Nachschub.':''));status.setAttribute('role','status');
+  hunt.inventory();
   for(const [label,list] of [['Team',s.team],['Reserve',s.reserve]]){
    if(!list.length)continue;
    el('div','caption',label);
@@ -302,5 +308,5 @@ function createPhone({s,save,screen,close,el,box,button,art,drawMon,health,vital
   }
   if(notice)$('play').scrollTop=scroll;
  }
- return {draw,arrived,pause,onExit,badge,world,clear,medals};
+ return {draw,arrived,pause,onExit,badge,world,clear,medals,inspect:hunt.inspect};
 }

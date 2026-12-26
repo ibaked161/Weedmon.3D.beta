@@ -23,7 +23,21 @@ Die Weltkarte markiert einen nahen **Höhleneingang** mit einem Dreieck, wenn es
 
 Je weiter du dich von Sonnenruh entfernst, desto stärker werden die wilden Mons. In Höhlen richtet sich ihre Stärke nach dem Eingang und steigt um drei Level. Auf dem Kampfknopf siehst du vor der Begegnung das Level der wilden Mons in der offenen Welt.
 
-Die Beta enthält die beiden ersten Aufgaben, 32 sammelbare Formen einschließlich der bisherigen Arena-Gegner. Feldfähigkeiten für versteckte Truhen, weitere Abenteuer des Hauptspiels und Onlinefunktionen sind noch offen.
+Die Beta enthält die beiden ersten Aufgaben, 32 sammelbare Formen einschließlich der bisherigen Arena-Gegner und drei Feldfähigkeiten. Weitere Abenteuer des Hauptspiels und Onlinefunktionen sind noch offen.
+
+## Versteckte Truhen
+
+Öffne **Handy → Schatzsuche**, wähle einen Fundort und tippe auf **Loslaufen**. In der Liste steht die Entfernung in Luftlinie. Die Karte zeigt die tatsächliche Strecke. Von Sonnenruh aus kannst du zuerst in den Südwald laufen. Nimm dafür Laubfenn oder Hainfenn ab Level 12 mit.
+
+| Hindernis | Feldfähigkeit | Passende Typen ab Level 12 |
+| --- | --- | --- |
+| Dickicht | Zerschneiden | Natur oder Insekt |
+| Rissiger Fels | Zertrümmern | Stein oder Eis |
+| Dornenranken | Verbrennen | Feuer oder Elektro |
+
+Tippe am Ziel auf das Hindernis. Von allen passenden Mons mit mindestens einem KP im Team hilft dir das mit dem höchsten Level. Bestätige die Feldfähigkeit und tippe anschließend auf die Truhe. Auch beim Fliegen musst du das Hindernis zuerst entfernen. Der Weg bleibt frei, wenn du den Browser schließt. Jede Truhe gibt nur einmal Beute.
+
+Du findest Taler, drei Fangsteine und zwei weitere Belohnungen, die auch gleich ausfallen können. Unter **Handy → Tasche → Schatzfunde** kannst du Gegenstände an Mons im Team und in der Reserve vergeben. Ein Supertrank füllt alle KP auf, ein Beleber weckt ein erschöpftes Mon mit halben KP und ein Sternbonbon gibt ein Level samt vollständiger Heilung. Ein Freundschaftskeks gibt 40 Freundschaftspunkte bis zum Maximum von 255. Die Beta zeigt den Wert im Team an. Weitere Freundschaftsboni sind noch offen. Supersteine benutzt du in wilden Kämpfen. Pro Gegenstand fasst die Tasche bis zu 420 Stück.
 
 ## Dein erster Orden
 
@@ -99,6 +113,7 @@ Tippe auf das Dach oder die Tür. Deine Figur läuft zum Eingang. Im Haus bewegs
 - **Karte** zeigt die Umgebung und deinen Standort in Türkis. In Sonnenruh kannst du zwischen der lokalen Übersicht, dem Dorf, dem Fluss und der Weltkarte wechseln. Tippe auf die Karte oder auf einen der acht Orte und starte den Weg. Bei einem Haus geht die Figur automatisch hinein. Das funktioniert auch von einem anderen Haus aus. „Anhalten“ pausiert die Route, „Weiter“ setzt sie fort und „×“ entfernt das Ziel. Nach dem Neuladen kannst du deinen Weg fortsetzen.
 - **Bestiarium** zeigt Laubfenn, deine entwickelten Formen und alle wilden Arten, gegen die du schon gekämpft hast. Tippe auf einen Eintrag, um Werte, Attacken, Typvorteile und Fundorte zu sehen. Die Fundorte öffnen die Karte. Unter „Mons“ kannst du weiterhin alle 32 Formen ansehen.
 - **Tasche** zeigt dein Geld, deine Steine und Heiltränke. Tippe bei einem verletzten Mon im Team oder in der Reserve auf die KP-Schaltfläche. Ein Trank heilt bis zu 25 KP. Bei 0 KP hilft Lina.
+- **Schatzsuche** zeigt nahe Truhen, Hindernisse und passende Mons in deinem Team.
 - **Orden** zeigt deine gewonnenen Orden und führt dich zu Arenen in der Nähe.
 - **Aufgaben** zeigt Rubens Aufträge und deinen Fortschritt. Ein goldener Punkt am Handy markiert eine verfügbare Belohnung. Du kannst sie hier oder bei Ruben einmal abholen.
 
@@ -118,6 +133,9 @@ Die 3D-Modelle und die Beleuchtung wurden in Blender vorberechnet. Die Darstellu
 - `landscape.js` setzt den Boden und die Schatten in Abschnitten von 8 × 8 Feldern zusammen. Der Cache hält maximal 40 dieser Bilder. Bäume und Gebäude werden gemeinsam mit den Figuren nach Tiefe sortiert. Die Grafiken liegen in `ground.webp`, `landscape.webp` und `dusk.webp`.
 - `phone.js` enthält Dorfplan, Wegpunkte, Bestiarium, Tasche und Aufgaben. `atlas.js` zeichnet die Region, die Umgebung und die Höhlen. Die Wegsuche prüft je Ziel höchstens 18.000 Felder und akzeptiert Ziele bis zu einer Summe von 700 Feldern in beiden Achsen.
 - `rooms.js` verbindet Häuser in Sonnenruh und den generierten Orten mit den sieben Innenraumvorlagen. Nur beim Betreten wird das jeweilige Hintergrundbild geladen.
+- `field.js` prüft Feldfähigkeiten, berechnet den Truheninhalt und verbindet die Schatzsuche mit der Tasche. `landscape.js` zeichnet Hindernisse und Truhen aus `treasure.webp`.
+- `node quelle/field.test.cjs` prüft Team, Sperren, Belohnungen, Speicherstände und Gegenstände.
+- `node quelle/field.mobile.test.cjs` prüft per Touch die Route, alle drei Hindernisse, das Neuladen und die Verwendung der Beute in Chromium.
 - `arena.js` zeichnet Orden und verwaltet die gemeinsamen Grafikdateien für wilde Mons und Arena-Teams.
 - `travel.js` wählt das Reittier, prüft die Freischaltung und lädt die Bilder für das ausgewählte Reittier sowie den aktiven Schwimmer. Die gerenderten Bilder enthalten Sattel, Figur und Mon in vier Outfits und drei Blickrichtungen mit je acht Posen. Die vierte Blickrichtung entsteht durch Spiegeln.
 - `node quelle/wildlife.test.cjs` prüft die Verteilung der Arten, alle 23 Fänge und alte Spielstände.
@@ -144,6 +162,8 @@ Die 3D-Modelle und die Beleuchtung wurden in Blender vorberechnet. Die Darstellu
 Aus `quelle/` mit Blender und ImageMagick ausführen. Die Kamera und die Grundformen verwenden dieselben Einstellungen wie die Außenwelt.
 
 ```sh
+blender -b -P treasure.py
+magick /tmp/treasure.png -blur 0x.42 -modulate 101,116,100 -quality 94 ../treasure.webp
 blender -b -P young.py
 magick /tmp/young.png -blur 0x.42 -modulate 101,116,100 -quality 94 ../young.webp
 for i in 0 1 2 3 4 5 6; do

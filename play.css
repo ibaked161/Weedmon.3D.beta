@@ -134,9 +134,7 @@
 #play .atlasLink{color:#ffe598;border-color:#ffe59870}
 .atlasStops{grid-template-columns:1fr 1fr}
 #play .atlasStops button:last-child:nth-child(even){grid-column:auto}
-#play .medals{grid-column:1/-1;flex-direction:row;gap:12px;padding:8px 10px}
-.medals .appIcon{background:linear-gradient(145deg,#ffd761,#ad4c0d);width:38px;height:38px;border-radius:12px;margin:0}
-#play .medals small{margin:0}
+.medals .appIcon{background:linear-gradient(145deg,#ffd761,#ad4c0d)}
 #play .gymRoute{justify-content:space-between;text-align:left}
 #play .gymRoute small{color:#ffe49d}
 #play .captain,#play .medalRow{justify-content:flex-start;gap:12px}
@@ -158,3 +156,19 @@
 #play #riders{margin:0 0 6px}
 @media(max-width:520px){#mount{left:10px;top:calc(max(env(safe-area-inset-top),18px) + 108px)}}
 @media(max-height:460px){#mount{top:114px}}
+.treasure .appIcon{background:linear-gradient(145deg,#fda475,#bb3d47)}
+#play .findSpot{padding:7px 10px 7px 3px;text-align:left;gap:6px}
+#play .findSpot>div{flex:1}
+#play .findSpot small{margin-top:4px;font-size:12px;line-height:1.26}
+#play .findSpot span,.fieldScene span{color:#ffdc81;font-size:24px}
+#play .findSpot .readySkill{color:#8cf3bf;opacity:1}
+#play .fieldScene{display:flex;align-items:center;justify-content:center;gap:3px;padding:8px 0;margin:6px 0 15px;border-radius:17px;background:radial-gradient(ellipse at 50% 70%,#41815488,#0c2529)}
+#play .fieldScene canvas{width:26%;height:auto}
+#play .prizeArt{background:radial-gradient(ellipse at center,#fbbe4066,#1b3d34 73%)}
+#play .prizeArt canvas{width:36%}
+.lootGrid{display:grid;gap:5px}
+#play .lootGrid .box{padding:1px 14px 1px 4px;margin:0;gap:7px}
+#play .lootGrid canvas{width:45px;height:45px}
+#play .lootGrid span{flex:1;font-size:14px}
+#play .lootGrid b{color:#ffdd85;font-size:17px}
+@media(max-height:630px){#play .prizeArt canvas{width:25%}#play .lootGrid canvas{width:39px;height:39px}}

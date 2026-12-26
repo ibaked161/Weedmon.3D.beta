@@ -2,6 +2,6 @@ const assert=require('node:assert/strict'),w=require('../world'),fs=require('fs'
 for(const [ax,ay,bx,by] of [[111,126,141,127],[141,127,111,126]]){
 const a=w.path(ax,ay,bx,by);assert(a.length>0&&a.every(t=>w.walk(t.x,t.y)));assert.deepEqual(a.at(-1),{x:bx,y:by});
 }
-for(const file of ['young.webp',...Array.from({length:7},(_,i)=>'mount'+i+'.webp'),'room6.webp','leaders.webp','rivals0.webp','rivals1.webp','rivals2.webp','shade.webp','town.webp','night.webp','height.png','actors.webp','mons.webp','wardrobe.webp','evolutions.webp','dusk.webp','landscape.webp','ground.webp',...w.houses.map((_,i)=>'room'+i+'.webp')])assert(fs.statSync(__dirname+'/../'+file).size>50000)
+for(const file of ['treasure.webp','young.webp',...Array.from({length:7},(_,i)=>'mount'+i+'.webp'),'room6.webp','leaders.webp','rivals0.webp','rivals1.webp','rivals2.webp','shade.webp','town.webp','night.webp','height.png','actors.webp','mons.webp','wardrobe.webp','evolutions.webp','dusk.webp','landscape.webp','ground.webp',...w.houses.map((_,i)=>'room'+i+'.webp')])assert(fs.statSync(__dirname+'/../'+file).size>50000)
 assert(!/localStorage|fetch\(|supabase|indexedDB/.test(fs.readFileSync(__dirname+'/../preview.js','utf8')))
 console.log('Wege, Animations- und Lichtdateien geprüft. Die Darstellung selbst greift auf keinen Spielstand zu.')
