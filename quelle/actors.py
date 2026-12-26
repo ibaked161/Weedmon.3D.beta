@@ -1,16 +1,29 @@
 exec(open('model.py').read())
 data=json.load(open('scene.json'))
 setup(0,0,24,21,80,'actors')
-sc.cycles.samples=6
+sc.cycles.samples=10
 sun.rotation_euler=Vector((.65,.5,-1)).to_track_quat('-Z','Y').to_euler()
 sky.inputs[1].default_value=1.18
 def pos(i,j,a):
  global origin,turn
  origin=((i-3.5)*3,((j-3)*3+.69)/.77,0);turn=a
+# Proportions are changed in model space before the top-down projection.
+base_add=add
+pose=None
+def add(v,f,c,s=False):
+ if pose:
+  pivot,bob=pose
+  if pivot is None:
+   v=[(x*.94,y*.94,z*1.29) for x,y,z in v]
+  else:
+   # Scale cap, hair, beard and face together, with the neck anchored to the collar.
+   v=[(.62*x,.62*(.99*y-.139*(z-pivot)),1.706+1.29*bob+.62*(.139*y+.99*(z-pivot))) for x,y,z in v]
+ base_add(v,f,c,s)
 def character(step,style=None):
+ global pose
  skin,hair,shirt,pants,trim=('f6b985','462539','078779','25304a','ffaf26') if not style else [style[k] for k in ['skin','hair','shirt','pants','trim']]
  boot='492431';dark='221932';gold='ffc148'
- stride=sin(step);bob=.097*abs(stride)
+ stride=sin(step);bob=.06*abs(stride);pose=(None,bob)
  for h in [-1,1]:
   k=h*stride;lift=max(0,h*cos(step))*.16 if abs(stride)>.01 else 0
   p=(.162*h,0,.62+bob);knee=(h*.167,k*.18+.054,.38+lift);foot=(h*.18,k*.34,.13+lift)
@@ -18,7 +31,7 @@ def character(step,style=None):
   ball(*knee,.126,.13,.13,pants,10);ball(foot[0],foot[1]+.067,foot[2],.163,.223,.142,boot,14)
   pole(foot[0],foot[1],foot[2],.152,.142,'7f4132',.149,14)
   pole(foot[0],foot[1],foot[2]+.115,.044,.154,'cd8048',None,14)
- origin0=origin
+
  z=.83+bob
  ball(0,0,z,.388,.297,.44,shirt,18)
  pole(0,0,z-.28,.12,.366,shirt,.33,18)
@@ -30,16 +43,18 @@ def character(step,style=None):
   pipe((h*.278,0,z+.19),elbow,.144,shirt,.15,14);ball(*elbow,.15,.15,.15,shirt,12)
   pipe(elbow,palm,.141,shirt,.11,14);pipe(Vector(palm).lerp(Vector(elbow),.31),palm,.138,trim,.117,14)
   ball(*palm,.115,.129,.125,skin,14)
+  ball(h*.235,.256,z+.125,.054,.03,.048,gold,10)
   pipe((h*.223,.21,z+.273),(h*.211,.246,z-.05),.047,'73382b')
  ball(0,0,z+.276,.435,.387,.148,trim,18)
  for h in [-1,1]:
   pipe((0,-.34,z+.28),(h*.35,-.65-abs(stride)*.3,z+.155+h*.11),.135,trim,.045)
- z+=.773
+ pole(0,0,z+.296,.14,.133,skin)
+ z+=.773;pose=(z,bob)
  ball(0,.012,z,.532,.475,.509,skin,24)
  ball(0,-.132,z+.087,.593,.503,.542,hair,24)
  for h in [-1,1]:
   ball(.494*h,.05,z-.035,.113,.1,.152,skin,12)
-  ball(.448*h,.228,z+.097,.095,.134,.218,hair,14,h*.04 if False else True,h*.19)
+  ball(.448*h,.228,z+.097,.095,.134,.218,hair,14,True,h*.19)
   ball(.202*h,.45,z+.023,.077,.055,.12,dark,16)
   ball(.202*h-.017,.495,z+.073,.027,.02,.036,'!fffbe6',10)
   ball(.331*h,.358,z-.073,.07,.029,.035,'f39471',10)
@@ -56,6 +71,7 @@ def character(step,style=None):
   ball(0,-.074,z+.77,.085,.085,.047,trim,12)
   box(0,.479,z+.569,.177,.054,.172,trim,0,.785)
  if style and style.get('beard'):ball(0,.287,z-.251,.392,.216,.32,hair,18)
+ pose=None
 def fox(step):
  stride=sin(step);bob=abs(stride)*.109
  for h in [-1,1]:

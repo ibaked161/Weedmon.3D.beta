@@ -5,6 +5,26 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;width:100%;height:100%;background:#162e2c;color:#fff;overflow:hidden;font-family:ui-rounded,"Avenir Next",system-ui,sans-serif;user-select:none;touch-action:none}canvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair}button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0;min-width:42px;height:44px;display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:28px;transition:background .16s,transform .15s;font-weight:650;font-size:14px}button:hover{background:#ffffff20}button:active{transform:scale(.92)}button:focus-visible{outline:2px solid #fff4bf}button[aria-pressed=true]{color:#193633;background:#ffdd85;box-shadow:0 2px 6px #0002,inset 0 1px #fff8}svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}.glass{background:#102b2adf;box-shadow:0 4px 15px #091a292e,inset 0 1px #ffffff18;border:1px solid #faf9d643;border-radius:32px}.top{position:absolute;top:max(env(safe-area-inset-top),18px);left:18px;right:18px;display:flex;align-items:center;justify-content:space-between;pointer-events:none}.top>*{pointer-events:all}.place{display:flex;align-items:center;padding:6px 19px 6px 7px;gap:10px}.mark{width:43px;height:43px;border-radius:50%;background:radial-gradient(at 25% 15%,#62bb76,#135641);border:1.5px solid #f4d18c;display:grid;place-items:center}.mark svg{width:33px;height:33px}.place strong{font-size:19px;display:block;font-weight:750;letter-spacing:-.6px}.place small{font-size:10px;font-weight:750;color:#f9dd9e;letter-spacing:1.75px;display:block}.toolbar,.zoom{display:flex;padding:4px;align-items:center;gap:3px}.toolbar{position:absolute;left:50%;transform:translateX(-50%);bottom:max(19px,env(safe-area-inset-bottom));white-space:nowrap}.toolbar button{padding:0 15px}.line{height:22px;width:1px;background:#ffffff42;margin:0 3px}.tip{position:absolute;left:50%;bottom:calc(max(19px,env(safe-area-inset-bottom)) + 66px);transform:translateX(-50%);text-align:center;pointer-events:none;white-space:nowrap;padding:9px 16px;font-size:14px;font-weight:560;transition:opacity .4s}.hide{opacity:0;pointer-events:none}.tip svg{vertical-align:middle;margin-right:6px;width:17px;height:17px}.load{position:absolute;inset:0;background:#16332f;display:grid;place-items:center;transition:opacity .4s}.zoom{gap:0}.zoom button{height:39px}.zoom svg{width:19px}.zoom .line{height:17px}#panel{position:absolute;right:18px;top:calc(max(env(safe-area-inset-top),18px) + 65px);width:min(310px,90vw);border-radius:20px;padding:17px 18px;font-size:14px}#panel p{line-height:1.5;color:#d5e5dc;margin:7px 0 16px}#panel b{font-size:17px}#panel button{padding:0 13px}#panel [role=group]{display:flex;justify-content:space-between}#fps{display:block;color:#ffdf91;margin-top:12px;font-variant-numeric:tabular-nums}button:disabled{opacity:.42}
 @media(max-width:520px){.top{left:10px;right:10px}.place{padding:5px 13px 5px 5px;gap:7px}.place strong{font-size:17px}.place small{font-size:9px;letter-spacing:1px}.mark{width:38px;height:38px}.zoom button{min-width:37px}.toolbar button{padding:0 11px}.toolbar{gap:1px}.tip{font-size:13px}}@media(max-width:365px){.toolbar button{padding:0 8px;font-size:13px}.toolbar svg{width:18px}.zoom .line{display:none}.zoom button{min-width:33px}}@media(max-height:460px){.top{top:8px}.toolbar{bottom:8px}.tip{display:none}}
 #base{position:absolute;inset:0 auto auto 0;width:3968px;height:1792px;transform-origin:0 0;will-change:transform;pointer-events:none}#base img{position:absolute;inset:0;width:100%;height:100%;display:block}#evening,#sun,#edges{pointer-events:none;position:absolute;inset:0}#sun{background:linear-gradient(120deg,#ffec9c57,transparent 42%)}#edges{background:radial-gradient(ellipse farthest-corner,transparent 42%,#0e201c58)}#evening{background:#0c154c39;opacity:0}
+#browse{position:absolute;right:18px;top:calc(max(env(safe-area-inset-top),18px) + 63px);color:#ffdf92;padding:0 15px}
+#panel:not([hidden])~#browse{display:none}
+#dex{background:#102d2b;color:#fff;border:1px solid #fff4bf54;border-radius:26px;box-shadow:0 18px 50px #001c1a66;padding:0;width:min(350px,92vw);text-align:center;max-height:96dvh}
+#dex::backdrop{background:#08191cb3}
+.card{padding:12px 16px 21px;background:radial-gradient(ellipse at 50% 35%,#336256,transparent 62%)}
+.cardTop,.selector{display:flex;align-items:center;justify-content:space-between}
+#type{font-size:13px;border-radius:25px;padding:5px 13px;background:var(--accent);color:#153b32}
+#counter{margin-left:auto;font-size:13px;letter-spacing:1px;margin-right:8px;color:#d4e4d8}
+.stage{display:grid;place-items:center;position:relative}
+.stage:before{content:"";position:absolute;bottom:7%;width:55%;height:13%;background:radial-gradient(ellipse,#04171788,transparent 68%)}
+#portrait{position:relative;cursor:grab;height:min(248px,61vw,45dvh);width:auto;aspect-ratio:1;touch-action:none}
+#monName{font-size:24px;margin:0;color:#ffefc3;letter-spacing:-.7px}
+#dex button{width:44px;background:#ffffff13;border:1px solid #ffffff24}
+#dex button:hover{background:#ffffff33}
+#description{font-size:15px;line-height:1.45;min-height:4.35em;margin:10px 9px 0;color:#d8e9de;text-wrap:balance}
+@media(max-width:520px){#browse{right:10px;top:calc(max(env(safe-area-inset-top),18px) + 57px)}}
+@media(max-height:460px) and (min-width:500px){
+ #browse{top:64px}#dex{width:min(580px,94vw)}.card{display:grid;grid-template-columns:42% 58%;align-items:center;padding:10px 14px}
+ .stage{grid-row:1/4;grid-column:1}#portrait{width:100%;height:auto}.cardTop,.selector,#description{grid-column:2}
+}
 </style></head>
 <body>
 <div id="base" aria-hidden="true"></div><canvas id="scene" aria-label="Sonnenruh mit Laubfenn erkunden. Zum Laufen ein Ziel antippen."></canvas><div id="evening"></div><div id="sun"></div><div id="edges"></div>
@@ -13,8 +33,17 @@
 <div class="glass zoom"><button id="minus" aria-label="Herauszoomen"><svg viewBox="0 0 24 24"><path d="M5 12H19"/></svg></button><button id="plus" aria-label="Heranzoomen"><svg viewBox="0 0 24 24"><path d="M5 12H19M12 5V19"/></svg></button><i class="line"></i><button id="tune" aria-label="Grafikoptionen" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M3 7H7M12 7H21M3 17H13M18 17H21"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg></button></div>
 </header>
 <div id="panel" class="glass" hidden><b>Grafikvorschau</b><p>Erkunde das Dorf und die Brücke. Dein Spielstand bleibt unberührt.</p><div role="group" aria-label="Darstellungsmodus"><button data-mode="0">Sparsam</button><button data-mode="1" aria-pressed="true">Auto</button><button data-mode="2">Fein</button></div><span id="fps"></span></div>
-<div id="tip" class="glass tip" role="status">Zum Laufen auf einen Weg tippen</div>
+<button id="browse" class="glass" aria-haspopup="dialog" aria-controls="dex"><svg viewBox="0 0 24 24" fill="currentColor" style="fill:currentColor;stroke:none" aria-hidden="true"><ellipse cx="4" cy="10" rx="2.1" ry="3"/><ellipse cx="9" cy="6" rx="2.25" ry="3.3"/><ellipse cx="15" cy="6" rx="2.25" ry="3.3"/><ellipse cx="20" cy="10" rx="2.1" ry="3"/><path d="M5 18Q5 16 9 12Q12 9 15 12Q19 16 19 18C19 23 14 20 12 20S5 23 5 18"/></svg>Mons</button>
+<dialog id="dex" aria-labelledby="monName">
+ <div class="card">
+  <div class="cardTop"><strong id="type"></strong><span id="counter"></span><button id="close" aria-label="Schließen"><svg viewBox="0 0 24 24"><path d="M6 6L18 18M6 18L18 6"/></svg></button></div>
+  <div class="stage"><canvas id="portrait" width="240" height="240" aria-hidden="true"></canvas></div>
+  <div class="selector"><button id="back" aria-label="Vorheriges Mon"><svg viewBox="0 0 24 24"><path d="M15 5L8 12L15 19"/></svg></button><h2 id="monName" aria-live="polite"></h2><button id="forward" aria-label="Nächstes Mon"><svg viewBox="0 0 24 24"><path d="M9 5L16 12L9 19"/></svg></button></div>
+  <p id="description"></p>
+ </div>
+</dialog>
+<div id="tip" class="glass tip" role="status">Tippe auf einen Weg oder ein Mon</div>
 <nav class="toolbar glass" aria-label="Vorschau"><button id="day" aria-pressed="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.3"/><path d="M12 2V4M12 20V22M2 12H4M20 12H22M5 5L6.5 6.5M17.5 17.5L19 19M5 19L6.5 17.5M17.5 6.5L19 5"/></svg>Tag</button><button id="night" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M21 13A9 9 0 1 1 11 3A8 8 0 0 0 21 13Z"/><path d="M17 3V8M14.5 5.5H19.5"/></svg>Nacht</button><i class="line"></i><button id="walk"><svg viewBox="0 0 24 24"><circle cx="5" cy="6" r="3"/><circle cx="19" cy="18" r="3"/><path d="M8 6H17Q21 6 21 9Q21 12 17 12H7Q3 12 3 15Q3 18 7 18H16"/></svg><span id="route">Zur Brücke</span></button></nav>
 <div class="load" id="load">Sonnenruh wird geladen …</div>
-<script src="world.js"></script><script src="preview.js"></script>
+<script src="world.js"></script><script src="preview.js?v=2"></script>
 </body></html>
