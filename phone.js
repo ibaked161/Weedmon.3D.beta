@@ -19,7 +19,7 @@ function createPhone({s,save,screen,close,el,box,button,art,drawMon,health,vital
  const known=id=>owned(id)||s.guide[id].fought>0;
  const found=()=>A.ids.filter(known).length;
  let target=null,walking=false,afterExit=false;
- if(Array.isArray(s.waypoint)&&s.waypoint.length===2&&s.waypoint.every(Number.isSafeInteger)&&MW.walk(...s.waypoint))target=at(...s.waypoint);
+ if(Array.isArray(s.waypoint)&&s.waypoint.length===2&&s.waypoint.every(Number.isSafeInteger)&&MW.passable(...s.waypoint,s.ride==='fly'?'fly':s.team.some(m=>m.hp&&skills(m.id).includes('swim'))?'swim':'walk'))target=at(...s.waypoint);
  else delete s.waypoint;
  function page(title,parent=home,kicker='Mein Handy'){
   screen(kicker,title);
@@ -251,17 +251,19 @@ function createPhone({s,save,screen,close,el,box,button,art,drawMon,health,vital
   const types=fn=>[...new Set(A.ids.filter(other=>fn({id:other})).map(other=>A.stats[other][0]))].join(', ')||'–';
   el('small','','Stark gegen '+types(other=>A.factor(m,other)>1),stats);
   el('small','','Anfällig für '+types(other=>A.factor(other,m)>1),stats);
+  if(skills(id).length)el('small','',skills(id).map(k=>travelNames[k]).join(' · '),stats);
   const line=A.lines[id],base=A.previous[id];
   if(line){
    if(known(line.into))button('Ab Level '+line.level+' → '+name({id:line.into}),()=>detail(line.into),'wide');
    else el('p','guideHint','Entwicklung ab Level '+line.level);
   }
-  if(base){
-   el('p','guideHint','Entwickelt aus '+name({id:base})+' · '+entry.evolved+'× entwickelt');
-   button('Zur Grundform',()=>detail(base),'wide');return;
+  if(base&&known(base)){
+   el('p','guideHint','Entwickelt aus '+name({id:base})+' · '+(entry.evolved||0)+'× entwickelt');
+   button('Zur Grundform',()=>detail(base),'wide');if(!A.areas(id).length)return;
   }
   if(id==='leafenn'){el('p','guideHint','Dein erstes Mon in Sonnenruh.');return}
   el('div','caption','Fundorte');
+  el('p','guideHint',A.areas(id).join(' · '));
   for(const spawn of wild.filter(w=>w.kind===k)){
    const x=Math.floor(spawn.homeX),y=Math.floor(spawn.homeY);
    const area=x<120?'Sonnenplatz':x<130?'Dorfweg':x<137?'Flussufer':'Silberflussbrücke';

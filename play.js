@@ -10,14 +10,8 @@ gameplay=(()=>{
  syncPartner();
  const dialog=$('play'),content=$('content'),leave=$('leave');
  const index=m=>A.ids.indexOf(m.id),name=m=>A.rivals[m.id]?.[0]||species[index(m)][0];
- const [px,py]=s.position;
- if(!Array.isArray(s.treasure))s.treasure=[];
- for(const slot of Object.keys(s.cooldown))if(s.cooldown[slot]<=Date.now())delete s.cooldown[slot];
- if(MW.walk(px,py)){
-  hero.x=follow.x=px+.5;hero.y=py+.5;follow.y=hero.y-.96;
-  fox.x=hero.x-1.13;fox.y=hero.y+.08;trail=[{...fox}];
- }
  function save(){
+  travel.remember();
   s.position=[Math.floor(hero.x),Math.floor(hero.y)];
   $('unsaved').hidden=store.save();phone.badge();
   const ready=s.team.some(A.canEvolve)||s.reserve.some(A.canEvolve);
@@ -69,8 +63,7 @@ gameplay=(()=>{
   const c=el('canvas','','',parent);c.width=c.height=size;return c.getContext('2d');
  }
  function drawMon(g,m,col=0,x=0,y=0,size=120,mirror=false){
-  if(A.rivals[m.id])ArenaArt.draw(g,A.rivals[m.id],col,x,y,size,mirror);
-  else paintMon(g,index(m),col,x,y,size,mirror);
+  paintMon(g,index(m),col,x,y,size,mirror);
  }
  function health(m,parent){
   const bar=box('hp',parent),ratio=m.hp/A.max(m);
@@ -121,6 +114,7 @@ gameplay=(()=>{
   screen(locationName()+' · '+s.wins+' Siege',s.name?s.name+' · Team':'Mein Team');
   const q=box();el('b','',titles[s.quest],q);el('small','',objective(),q);
   el('small','',bag()+(s.super?' · '+s.super+' Supersteine':''));
+  button('Reittiere',()=>travel.show(),'wide gymRoute',undefined,false,'Reiten · Schwimmen · Fliegen  ›').id='riders';
   function members(list,reserve){
    if(!list.length)return;
    el('div','caption',reserve?'Reserve · '+list.length:'Team · '+list.length+' / 6');
@@ -129,6 +123,7 @@ gameplay=(()=>{
     drawMon(art(row),m);
     const info=box('',row);el('b','',name(m),info);el('small','',vitals(m),info);health(m,info);
     el('small','',m.level===250?'Maximallevel':m.xp+' / '+A.threshold(m)+' EP',info);
+    if(skills(m.id).length)el('small','status',skills(m.id).map(k=>travelNames[k]).join(' · '),info);
     const line=A.lines[m.id];
     if(line&&!A.canEvolve(m))el('small','','Entwicklung ab Lv. '+line.level,info);
     if(main)el('span','status','Aktiv',row);
@@ -202,6 +197,8 @@ gameplay=(()=>{
   preview.hidden=!A.lines[from]&&!A.previous[from];
   preview.onclick=()=>{dex.close();showEvolution(A.previous[from]||from,true,()=>{close();showMon(selected,m)})};
   const button=$('challenge');button.hidden=!m;button.onclick=null;
+  const moves=skills(from).map(k=>travelNames[k]);
+  if(moves.length)$('description').textContent+=' · '+moves.join(' / ');
   if(!m)return;
   let level=null;
   if(m.slot!=null){
@@ -465,7 +462,15 @@ gameplay=(()=>{
    message(MW.isCave(dest.x,dest.y)?locationName()+' · Tippe auf die Treppen':locationName());
   });
  }
+ const travel=createTravel({s,screen,button,box,el,art,name,drawMon,save,close,team});
+ const [px,py]=travel.restore();
+ if(!Array.isArray(s.treasure))s.treasure=[];
+ for(const slot of Object.keys(s.cooldown))if(s.cooldown[slot]<=Date.now())delete s.cooldown[slot];
+ if(MW.passable(px,py,travel.mode)){
+  hero.x=follow.x=px+.5;hero.y=py+.5;follow.y=hero.y-.96;
+  fox.x=hero.x-1.13;fox.y=hero.y+.08;trail=[{...fox}];
+ }
  rooms=createRooms(s,save,visit,drawMon);
  const phone=createPhone({s,save,screen,close,el,box,button,art,drawMon,health,vitals,name,objective,titles,resting});
- return {ready,save,explore,challenge,hint,tapHint,resting,talk,animate,phone};
+ return {travel,ready,save,explore,challenge,hint,tapHint,resting,talk,animate,phone};
 })();

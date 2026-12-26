@@ -26,7 +26,7 @@
  #browse{top:64px}#dex{width:min(580px,94vw)}.card{display:grid;grid-template-columns:42% 58%;align-items:center;padding:10px 14px}
  .stage{grid-row:1/4;grid-column:1}#portrait{width:100%;height:auto}.cardTop,.selector,#description{grid-column:2}
 }
-</style><link rel="stylesheet" href="play.css?v=8"></head>
+</style><link rel="stylesheet" href="play.css?v=9"></head>
 <body>
 <canvas id="terrain" aria-hidden="true"></canvas><div id="base" aria-hidden="true"></div><canvas id="scene" aria-label="Sonnenruh mit Laubfenn erkunden. Zum Laufen ein Ziel antippen."></canvas><div id="evening"></div><div id="sun"></div><div id="edges"></div>
 <header class="top">
@@ -35,6 +35,7 @@
 </header>
 <div id="panel" class="glass" hidden><b>Grafik</b><p>Die 3D-Beta hat einen eigenen lokalen Spielstand.</p><div role="group" aria-label="Darstellungsmodus"><button data-mode="0">Sparsam</button><button data-mode="1" aria-pressed="true">Auto</button><button data-mode="2">Fein</button></div><span id="fps"></span></div>
 <button id="browse" class="glass" aria-haspopup="dialog" aria-controls="dex"><svg viewBox="0 0 24 24" fill="currentColor" style="fill:currentColor;stroke:none" aria-hidden="true"><ellipse cx="4" cy="10" rx="2.1" ry="3"/><ellipse cx="9" cy="6" rx="2.25" ry="3.3"/><ellipse cx="15" cy="6" rx="2.25" ry="3.3"/><ellipse cx="20" cy="10" rx="2.1" ry="3"/><path d="M5 18Q5 16 9 12Q12 9 15 12Q19 16 19 18C19 23 14 20 12 20S5 23 5 18"/></svg>Mons</button>
+<button id="mount" class="glass" hidden aria-label="Reittiere" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true" style="fill:currentColor;stroke:none"><ellipse cx="4" cy="10" rx="2.3" ry="3.1"/><ellipse cx="9" cy="5.6" rx="2.4" ry="3.3"/><ellipse cx="15" cy="5.6" rx="2.4" ry="3.3"/><ellipse cx="20" cy="10" rx="2.3" ry="3.1"/><path d="M5 18Q5 16 9 12Q12 9 15 12Q19 16 19 18Q19 22 15 21Q12 20 9 21Q5 22 5 18"/></svg></button>
 <button id="team" class="glass" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8v-2a7 5 0 0 1 14 0v2M4 10Q4 6 8 6h8q4 0 4 4v9q0 3-3 3H7q-3 0-3-3Z"/><path d="M8 18v-4h8v4M10 10h4"/></svg>Team</button>
 <button id="phone" class="glass" aria-haspopup="dialog" aria-controls="play"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M10 5h4M11 19h2"/></svg>Handy</button>
 <div id="trip" class="glass" hidden><button id="resume"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 21 21 12 17 3 21Z" fill="#ffdb86"/></svg><span></span></button><button id="clearTrip" aria-label="Wegpunkt entfernen">×</button></div>
@@ -58,5 +59,5 @@
  <button id="exitHouse"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3H4v18h7M9 12h12m-5-5 5 5-5 5"/></svg>Raus</button>
 </nav>
 <div class="load" id="load">Weedmon wird geladen …</div>
-<script src="world.js"></script><script src="landscape.js?v=1"></script><script src="adventure.js?v=8"></script><script src="arena.js?v=1"></script><script src="preview.js?v=8"></script><script src="rooms.js?v=8"></script><script src="atlas.js?v=2"></script><script src="phone.js?v=8"></script><script src="evolution.js?v=1"></script><script src="play.js?v=8"></script>
+<script src="world.js"></script><script src="landscape.js?v=9"></script><script src="adventure.js?v=9"></script><script src="arena.js?v=9"></script><script src="preview.js?v=9"></script><script src="rooms.js?v=9"></script><script src="atlas.js?v=9"></script><script src="phone.js?v=9"></script><script src="evolution.js?v=9"></script><script src="travel.js?v=1"></script><script src="play.js?v=9"></script>
 </body></html>

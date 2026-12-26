@@ -5,6 +5,8 @@ const Adventure=(()=>{
  const key='weedmon.3d.beta.sonnenruh.v1';
  const ids=['glutdrak','blubbi','honigwirr','pilzknirps','mooskrabb','minzhopp','leafenn','hainfenn','blubbon','honigfuerstin','pilzmeister'];
  const lines={
+  flockenrobbe:{into:'gletscherrobbe',level:13},zitterigel:{into:'donnerigel',level:12},
+  glutling:{into:'glutdrak',level:9},mx1746:{into:'mx1747',level:14},mx1704:{into:'mx1705',level:14},
   leafenn:{into:'hainfenn',level:9},blubbi:{into:'blubbon',level:9},
   honigwirr:{into:'honigfuerstin',level:11},pilzknirps:{into:'pilzmeister',level:11}
  };
@@ -23,7 +25,7 @@ const Adventure=(()=>{
   honigfuerstin:['Insekt',5,7,4,'Goldstich',15],
   pilzmeister:['Natur',9,5,6,'Sporenwolke',15]
  };
- // Opponents from the original roster have separate sheets and cannot be caught.
+ // Shared models for arena battles, encounters and the field guide.
  // [name, sheet, row, type, HP, attack, defense, move, power]
  const rivals={
   mx1428:['Erzwisp',0,0,'Stein',8,6,5,'Kristallstoß',16],
@@ -46,7 +48,34 @@ const Adventure=(()=>{
   teichkroet:['Teichkröt',2,5,'Wasser',7,5,4,'Zungenpeitsche',13],
   hornkaefer:['Hornkäfer',2,6,'Insekt',6,6,6,'Hornstoß',14]
  };
- for(const [id,row] of Object.entries(rivals))stats[id]=row.slice(3);
+ const extra={...rivals,
+  mx1746:['Basaltir',3,0,'Stein',10,9,5,'Kristallstoß',16],
+  mx1704:['Jadeos',3,1,'Stein',11,5,5,'Kristallstoß',14]
+ };
+ ids.push(...Object.keys(extra));
+ for(const [id,row] of Object.entries(extra))stats[id]=row.slice(3);
+ // Keep the six original wild slots in Sonnenruh. Glutdrak can also evolve from Glutling.
+ const habitats={
+  Wiese:['minzhopp','blubbi','honigwirr','wolkenschaf','zitterigel','glutferkel','sturmfalke'],
+  Wald:['pilzknirps','honigwirr','minzhopp','daemmerflaum','hornkaefer','zitterigel'],
+  Tannenwald:['pilzknirps','daemmerflaum','hornkaefer','flockenrobbe','wolkenschaf','mx1704'],
+  Schneefeld:['flockenrobbe','pingeis','wolkenschaf','sturmling','sturmfalke'],
+  Wüste:['glutling','mx0319','mooskrabb','mx1746','mx1428'],
+  Vulkanland:['glutdrak','glutferkel','glutling','mx1428','mx1746'],
+  Sumpf:['teichkroet','pilzknirps','blubbi','mx1704','hornkaefer'],
+  Blütenwiese:['honigwirr','minzhopp','wolkenschaf','hornkaefer','zitterigel','teichkroet'],
+  Bergland:['mx0975','mx0391','sturmfalke','sturmling','mx1746','mx0319'],
+  See:['blubbi','teichkroet','flockenrobbe','pingeis','sturmling'],
+  Höhle:['mx0391','mx0975','mx1704','mx1428','mooskrabb','mx1746','daemmerflaum']
+ };
+ const pools=Object.fromEntries(Object.entries(habitats).map(([k,v])=>[k,v.map(id=>ids.indexOf(id))]));
+ const wildKinds=new Set(Object.values(pools).flat());
+ function wildKind(area,roll){
+  const pool=pools[area]||pools.Wiese;
+  return pool[Math.floor(roll*pool.length)];
+ }
+ function areas(id){return Object.keys(habitats).filter(area=>habitats[area].includes(id))}
+
  const types=['Natur','Feuer','Wasser','Insekt','Stein','Luft','Elektro','Eis'];
  const leaders=['Wilma','Bosse','Juna','Ferro','Kaja','Lasse','Smilla','Rune'];
  const strong={Feuer:['Natur','Insekt','Eis'],Wasser:['Feuer','Stein'],Natur:['Wasser','Stein'],Stein:['Luft','Feuer','Eis'],Luft:['Insekt','Natur'],Insekt:['Natur'],Elektro:['Wasser','Luft'],Eis:['Natur','Luft']};
@@ -132,9 +161,9 @@ const Adventure=(()=>{
   if(!refresh&&s.guide&&ids.every(id=>s.guide[id]))return s.guide;
   const guide=Object.fromEntries(ids.map(id=>[id,{fought:0,defeated:0,caught:0}]));
   for(const m of [...s.team,...s.reserve,...(s.exhibits||[])]){
-   const base=previous[m.id]||m.id;
+   const base=m.id==='glutdrak'&&!m.evolvedFrom?m.id:previous[m.id]||m.id;
    if(!partner(base))guide[base].caught++;
-   if(previous[m.id])guide[m.id].evolved=(guide[m.id].evolved||0)+1;
+   if(base!==m.id)guide[m.id].evolved=(guide[m.id].evolved||0)+1;
   }
   if(s.battle&&!s.battle.arena)guide[s.battle.enemy.id].fought++;
   // Preserve every old entry individually when extending the roster.
@@ -164,6 +193,7 @@ const Adventure=(()=>{
  function evolve(s,m){
   if(s.battle||!canEvolve(m)||(!s.team.includes(m)&&!s.reserve.includes(m)))return null;
   const from=m.id,into=lines[from].into,ratio=m.hp/max(m),entry=journal(s)[into];
+  if(into==='glutdrak')m.evolvedFrom=from;
   m.id=into;
   m.hp=ratio?Math.max(1,Math.round(ratio*max(m))):0;
   entry.evolved=(entry.evolved||0)+1;
@@ -190,9 +220,9 @@ const Adventure=(()=>{
   return Math.min(250,base+Math.floor(variation*3)+(cave?3:0));
  }
  function start(s,slot,kind,now=Date.now(),level=null){
-  if((level!==null&&(!integer(level)||level<2||level>250))||s.battle||!integer(slot)||!integer(kind)||kind>=6||s.cooldown[slot]>now)return false;
+  if((level!==null&&(!integer(level)||level<2||level>250))||s.battle||!integer(slot)||!wildKinds.has(kind)||s.cooldown[slot]>now)return false;
   journal(s)[ids[kind]].fought++;
-  s.battle={slot,enemy:mon(ids[kind],level??([4,2,2,2,3,2][kind]+(slot>=6?1:0))),fails:0};
+  s.battle={slot,enemy:mon(ids[kind],level??(([4,2,2,2,3,2][kind]??2)+(slot>=6?1:0))),fails:0};
   return true;
  }
  function odds(b,superstone=false){
@@ -295,6 +325,6 @@ const Adventure=(()=>{
   }
   return r;
  }
- return {wildLevel,arenaFor,startArena,rivals,types,ids,stats,lines,previous,partner,canEvolve,evolve,prices,key,prepare,gift,price,sell,usePotion,max,threshold,fresh,open,start,odds,factor,turn,progress,claim,buy,lead,heal,valid};
+ return {extra,areas,wildKind,wildLevel,arenaFor,startArena,rivals,types,ids,stats,lines,previous,partner,canEvolve,evolve,prices,key,prepare,gift,price,sell,usePotion,max,threshold,fresh,open,start,odds,factor,turn,progress,claim,buy,lead,heal,valid};
 })();
 if(typeof module!=='undefined')module.exports=Adventure;

@@ -1,0 +1,34 @@
+'use strict';
+const assert=require('node:assert/strict'),A=require('../adventure'),W=require('../world');
+const kinds=new Set();
+for(const area of W.BIOMES){
+ const found=new Set();
+ for(let i=0;i<100;i++){
+  const k=A.wildKind(area,i/100);
+  assert(A.areas(A.ids[k]).includes(area));
+  assert.equal(A.wildKind(area,i/100),k);
+  kinds.add(k);found.add(k);
+ }
+ assert(found.size>=5);
+}
+assert.equal(kinds.size,23);
+assert.equal(A.ids.length,32);assert.equal(new Set(A.ids).size,32);
+assert.equal(Object.keys(A.lines).length,9);
+for(const [kind,id] of A.ids.entries()){
+ const s=A.fresh();A.prepare(s);
+ assert.equal(A.start(s,102,kind,0,9),kinds.has(kind));
+ if(!kinds.has(kind)){
+  assert(id==='leafenn'||A.previous[id]);continue;
+ }
+ assert.equal(s.battle.enemy.id,id);
+ assert(A.valid(s));
+ const b=JSON.parse(JSON.stringify(s));A.prepare(b);
+ assert.equal(A.turn(b,'stones',()=>0).result,'catch');
+ assert.equal(b.team[1].id,id);assert(A.valid(b));
+ A.prepare(b);assert.deepEqual(b.guide[id],{fought:1,caught:1,defeated:0});
+ assert(!A.start(b,102,kind));
+}
+const old=A.fresh();old.team.push({id:'glutdrak',level:4,hp:31,xp:4});
+A.prepare(old);assert.equal(old.guide.glutdrak.caught,1);assert.equal(old.guide.glutling.caught,0);
+assert(!A.start(old,1,-1));assert(!A.start(old,1,32));
+console.log('32 forms, 23 wild species, 11 habitats, captures and original Glutdrak saves OK');

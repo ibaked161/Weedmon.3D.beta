@@ -25,6 +25,8 @@ const context=vm.createContext({
  }
 });
 const run=code=>vm.runInContext(code,context);
+run(read('adventure.js').toString());
+run(read('arena.js').toString());
 run(read('landscape.js').toString());
 run(read('preview.js').toString());
 function snapshot(name){
@@ -64,7 +66,7 @@ function snapshot(name){
   assert.equal(elements.dex.open,true);assert.equal(run('selected'),id);elements.close.onclick();
  }
  elements.browse.onclick();
- assert.equal(run('species.length'),11);for(let i=0;i<11;i++){
+ assert.equal(run('species.length'),32);for(let i=0;i<32;i++){
   const p=elements.portrait.getContext('2d').getImageData(0,0,240,240).data;
   assert(p.some(x=>x>0));elements.forward.onclick();
  }
@@ -76,5 +78,5 @@ function snapshot(name){
  elements.walk.onclick();run('for(let i=0;i<400;i++)move(.05);draw(10)');
  assert.equal(run('hero.x'),111.5);
  run('minimal=true;mode=0;resize();draw(0)');
- console.log('Mobile canvas, taps, 11 portraits, night, bridge, return and reduced motion OK');
+ console.log('Mobile canvas, taps, 32 portraits, night, bridge, return and reduced motion OK');
 })().catch(err=>{console.error(err);process.exitCode=1});

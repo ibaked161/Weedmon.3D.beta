@@ -1,6 +1,5 @@
 'use strict';
-// Arena assets stay off the initial loading path. One match uses at most
-// two of the three opponent sheets. A saved match uses the same lineup.
+// Share the monster sheets between wild encounters and arenas.
 const ArenaArt=(()=>{
  const sources=new Map();
  function image(file){
@@ -11,6 +10,7 @@ const ArenaArt=(()=>{
   }
   return sources.get(file);
  }
+ function sheet(page){return image(page===3?'young':'rivals'+page)}
  function load(a){
   const files=new Set(['room6','leaders']);
   for(const id of a.team){
@@ -20,7 +20,7 @@ const ArenaArt=(()=>{
   return Promise.all([...files].map(file=>image(file).decode()));
  }
  function draw(g,spec,col,x,y,size,mirror){
-  const [,page,row]=spec,img=image('rivals'+page);
+  const [,page,row]=spec,img=sheet(page);
   g.save();g.translate(x+size/2,y+size/2);if(mirror)g.scale(-1,1);
   g.drawImage(img,col*240+2,row*240+2,236,236,-size*.5,-size*.5,size,size);
   g.restore();
@@ -56,7 +56,7 @@ const ArenaArt=(()=>{
   g.fillStyle='#ffffffdf';g.fill(new Path2D('M-34 -54 L-31 -43 L-20 -40 L-31 -37 L-34 -26 L-37 -37 L-48 -40 L-37 -43Z'));
   g.restore();
  }
- return {image,load,draw,medal};
+ return {image,sheet,load,draw,medal};
 })();
 
 function arenaBook({s,page,box,el,art,button,map}){

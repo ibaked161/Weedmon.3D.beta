@@ -17,13 +17,13 @@ Sonnenruh ist der Startpunkt der prozeduralen Welt aus [Weedmon](https://github.
 
 Die **Region** zeigt größere Wege und umliegende Orte. **Umgebung** zeigt einzelne Felder. Du kannst einen eigenen Wegpunkt antippen. Die Karte folgt deinem Standort, sodass weitere Orte erscheinen. Bei sehr weiten Zielen oder unpassierbarem Gelände wähle Zwischenziele. In Siedlungen kannst du Häuser betreten, Mons heilen und Vorräte kaufen. Größere Städte haben außerdem einen Ankauf.
 
-Die zehn Biome sind Wiese, Wald, Tannenwald, Schneefeld, Wüste, Vulkanland, Sumpf, Blütenwiese, Bergland und See. Die sechs wilden Arten der Beta verteilen sich je nach Umgebung. Tippe auf ein Mon, um es herauszufordern.
+Die zehn Biome sind Wiese, Wald, Tannenwald, Schneefeld, Wüste, Vulkanland, Sumpf, Blütenwiese, Bergland und See. Die 23 wilden Arten verteilen sich je nach Umgebung und in Höhlen. Die sechs bekannten Arten in Sonnenruh und an der Brücke bleiben an ihren Plätzen. Tippe auf ein Mon, um es herauszufordern.
 
 Die Weltkarte markiert einen nahen **Höhleneingang** mit einem Dreieck, wenn es in der Region einen gibt. Tippe nach der Ankunft auf den Eingang. Die Höhlenkarte zeigt die Treppen und auf der letzten Ebene die Schatztruhe. Tippe vor Ort auf die Treppe bzw. die Truhe. Jede Höhle gibt einmal 35 Taler.
 
 Je weiter du dich von Sonnenruh entfernst, desto stärker werden die wilden Mons. In Höhlen richtet sich ihre Stärke nach dem Eingang und steigt um drei Level. Auf dem Kampfknopf siehst du vor der Begegnung das Level der wilden Mons in der offenen Welt.
 
-Die Beta enthält die beiden ersten Aufgaben, elf spielbare Formen und 19 zusätzliche Arena-Gegner. Feldfähigkeiten für versteckte Truhen, weitere Abenteuer des Hauptspiels und Onlinefunktionen sind noch offen.
+Die Beta enthält die beiden ersten Aufgaben, 32 sammelbare Formen einschließlich der bisherigen Arena-Gegner. Feldfähigkeiten für versteckte Truhen, weitere Abenteuer des Hauptspiels und Onlinefunktionen sind noch offen.
 
 ## Dein erster Orden
 
@@ -34,7 +34,7 @@ Die Beta enthält die beiden ersten Aufgaben, elf spielbare Formen und 19 zusät
 | Silberbrück | Juna | Erzwacht (14), Opalkolossis (16), Jadeoson (18) | 614 |
 | Bärenburg | Smilla | Erzwisp (16), Granitwachtis (18), Basaltiron (20) | 670 |
 
-Beide Teams stammen aus dem Hauptspiel. In weiteren Städten trittst du gegen ein Dreierteam aus den verfügbaren 3D-Modellen des jeweiligen Typs an. Es gibt acht Arena-Typen. Die 19 zusätzlichen Gegner kannst du bisher nur in der Arena sehen.
+Beide Teams stammen aus dem Hauptspiel. In weiteren Städten trittst du gegen ein Dreierteam aus den verfügbaren 3D-Modellen des jeweiligen Typs an. Es gibt acht Arena-Typen. Die Mons der Arenaleitung kannst du im Arenakampf nicht fangen. In freier Wildbahn kannst du sie oder ihre Grundformen finden.
 
 Ein Wechsel oder ein Heiltrank kostet dich einen Zug. Fangsteine sind gesperrt. Wenn dein gesamtes Team erschöpft ist, wird es geheilt. Beim Neuladen setzt du den laufenden Kampf im selben Browser fort.
 
@@ -48,7 +48,21 @@ Jeder besiegte Gegner gibt doppelte EP und Taler gegenüber einem wilden Mon auf
 4. Hole nach drei Siegen deine Belohnung bei Ruben ab. Für „Sammelfieber“ zählen vier verschiedene Arten einschließlich Laubfenn.
 5. Unter **Team** kannst du unter **Figur & Name ändern** deine Figur, dein Outfit und deinen Namen anpassen, deinen Fortschritt ansehen und den ersten Kämpfer wechseln. Ab dem siebten Mon landen Fänge in der Reserve. Auf der Karte folgt dir dein Starter, auch wenn ein anderes Mon zuerst kämpft.
 
-Tippe auf einen Weg zum Laufen oder nutze „Zur Brücke“. Tag, Nacht, Zoom und Grafikmodus bleiben umschaltbar. Unter „Mons“ kannst du alle elf Porträts durchblättern. Besiegte und gefangene Mons tauchen nach 45 Sekunden wieder auf.
+Tippe auf einen Weg zum Laufen oder nutze „Zur Brücke“. Tag, Nacht, Zoom und Grafikmodus bleiben umschaltbar. Unter „Mons“ kannst du alle 32 Porträts durchblättern. Besiegte und gefangene Mons tauchen nach 45 Sekunden wieder auf.
+
+## Reiten, Schwimmen und Fliegen
+
+Fange **Glutdrak** auf dem Platz in Sonnenruh. Öffne **Team → Reittiere** oder tippe auf die Pfote unter dem Teamknopf und wähle **Reiten**. Ein Mon braucht dafür mindestens einen KP und einen Platz im Team. Mons aus der Reserve kannst du ins Team tauschen.
+
+| Fortbewegung | Weedmons | Tempo |
+| --- | --- | --- |
+| Reiten | Hainfenn, Glutdrak, Opalkolossis | 1,8× |
+| Schwimmen | Blubbon, Gletscherrobbe | 1,4× |
+| Fliegen ab vier Orden | Sturmfalke, Glutdrak | 2,4× |
+
+Mit einem Schwimmer im Team kannst du direkt aufs Wasser oder ans andere Ufer tippen. Dein Schwimmer übernimmt automatisch, auch wenn du reitest. Bei mehreren Schwimmern wählst du deinen Favoriten unter **Reittiere**. Über einem Hindernis kannst du nicht landen. Flieg dafür über einen freien Weg oder eine Wiese. In Höhlen ist Fliegen gesperrt. Die Beta speichert die Auswahl und die letzte sichere Position. Sollte unterwegs das letzte passende Mon ausfallen, kommst du auf sicheren Boden zurück.
+
+Sturmfalke kommt unter anderem auf Wiesen vor, Flockenrobbe im Schneefeld und am See, Opalkolossis im Bergland und in Höhlen. Das Bestiarium zeigt die Lebensräume und Reisefähigkeiten entdeckter Mons an.
 
 ## Entwicklungen
 
@@ -58,6 +72,11 @@ Tippe auf einen Weg zum Laufen oder nutze „Zur Brücke“. Tag, Nacht, Zoom un
 | Blubbi | 9 | Blubbon | Flutwelle |
 | Honigwirr | 11 | Honigfürstin | Goldstich |
 | Pilzknirps | 11 | Pilzmeister | Sporenwolke |
+| Glutling | 9 | Glutdrak | Glutwelle |
+| Zitterigel | 12 | Donnerigel | Donnerrolle |
+| Flockenrobbe | 13 | Gletscherrobbe | Eiszahn |
+| Basaltir | 14 | Basaltiron | Kristallstoß |
+| Jadeos | 14 | Jadeoson | Kristallstoß |
 
 Unter **Mons → Entwicklung ansehen** kannst du dir die Verwandlung einer Grundform oder ihrer Entwicklung jederzeit ansehen. Die Vorschau verändert weder den Spielstand noch das Bestiarium.
 
@@ -78,7 +97,7 @@ Tippe auf das Dach oder die Tür. Deine Figur läuft zum Eingang. Im Haus bewegs
 Öffne **Handy** draußen oder in einem Haus.
 
 - **Karte** zeigt die Umgebung und deinen Standort in Türkis. In Sonnenruh kannst du zwischen der lokalen Übersicht, dem Dorf, dem Fluss und der Weltkarte wechseln. Tippe auf die Karte oder auf einen der acht Orte und starte den Weg. Bei einem Haus geht die Figur automatisch hinein. Das funktioniert auch von einem anderen Haus aus. „Anhalten“ pausiert die Route, „Weiter“ setzt sie fort und „×“ entfernt das Ziel. Nach dem Neuladen kannst du deinen Weg fortsetzen.
-- **Bestiarium** zeigt Laubfenn, deine entwickelten Formen und alle wilden Arten, gegen die du schon gekämpft hast. Tippe auf einen Eintrag, um Werte, Attacken, Typvorteile und Fundorte zu sehen. Die Fundorte öffnen die Karte. Unter „Mons“ kannst du weiterhin alle elf Formen ansehen.
+- **Bestiarium** zeigt Laubfenn, deine entwickelten Formen und alle wilden Arten, gegen die du schon gekämpft hast. Tippe auf einen Eintrag, um Werte, Attacken, Typvorteile und Fundorte zu sehen. Die Fundorte öffnen die Karte. Unter „Mons“ kannst du weiterhin alle 32 Formen ansehen.
 - **Tasche** zeigt dein Geld, deine Steine und Heiltränke. Tippe bei einem verletzten Mon im Team oder in der Reserve auf die KP-Schaltfläche. Ein Trank heilt bis zu 25 KP. Bei 0 KP hilft Lina.
 - **Orden** zeigt deine gewonnenen Orden und führt dich zu Arenen in der Nähe.
 - **Aufgaben** zeigt Rubens Aufträge und deinen Fortschritt. Ein goldener Punkt am Handy markiert eine verfügbare Belohnung. Du kannst sie hier oder bei Ruben einmal abholen.
@@ -99,7 +118,11 @@ Die 3D-Modelle und die Beleuchtung wurden in Blender vorberechnet. Die Darstellu
 - `landscape.js` setzt den Boden und die Schatten in Abschnitten von 8 × 8 Feldern zusammen. Der Cache hält maximal 40 dieser Bilder. Bäume und Gebäude werden gemeinsam mit den Figuren nach Tiefe sortiert. Die Grafiken liegen in `ground.webp`, `landscape.webp` und `dusk.webp`.
 - `phone.js` enthält Dorfplan, Wegpunkte, Bestiarium, Tasche und Aufgaben. `atlas.js` zeichnet die Region, die Umgebung und die Höhlen. Die Wegsuche prüft je Ziel höchstens 18.000 Felder und akzeptiert Ziele bis zu einer Summe von 700 Feldern in beiden Achsen.
 - `rooms.js` verbindet Häuser in Sonnenruh und den generierten Orten mit den sieben Innenraumvorlagen. Nur beim Betreten wird das jeweilige Hintergrundbild geladen.
-- `arena.js` zeichnet Orden und lädt die passenden Gegnerbilder erst beim Besuch der jeweiligen Arenaleitung.
+- `arena.js` zeichnet Orden und verwaltet die gemeinsamen Grafikdateien für wilde Mons und Arena-Teams.
+- `travel.js` wählt das Reittier, prüft die Freischaltung und lädt die Bilder für das ausgewählte Reittier sowie den aktiven Schwimmer. Die gerenderten Bilder enthalten Sattel, Figur und Mon in vier Outfits und drei Blickrichtungen mit je acht Posen. Die vierte Blickrichtung entsteht durch Spiegeln.
+- `node quelle/wildlife.test.cjs` prüft die Verteilung der Arten, alle 23 Fänge und alte Spielstände.
+- `node quelle/travel.art.test.cjs` prüft die 672 Reitbilder und 16 Bilder der Grundformen mit `@napi-rs/canvas`.
+- `node quelle/travel.mobile.test.cjs` testet mit Chromium die Freischaltung, den Fang eines wilden Sturmfalken, den Übergang aufs Wasser, das Landen und den Spielstand unterwegs.
 - `node quelle/arena.test.cjs` prüft alle acht Arena-Typen, Teams, Wechsel, Niederlagen, Belohnungen, Spielstände und Level in der Wildnis.
 - `node quelle/arena.art.test.cjs` prüft mit `@napi-rs/canvas` alle 152 Posen der Gegner und acht Porträts.
 - `node quelle/arena.mobile.test.cjs` testet die Reise zu Smilla und Juna, den ersten Orden, Neuladen, Teamwechsel und Rückkampf in Chromium.
@@ -109,11 +132,11 @@ Die 3D-Modelle und die Beleuchtung wurden in Blender vorberechnet. Die Darstellu
 - `node quelle/mobile.test.cjs` testet die Touch-Bedienung mit Playwright und Chromium. Optional gibt `CHROMIUM` den Pfad zum Browser an.
 - `node quelle/rooms.test.cjs` testet die Charakterauswahl, alle sechs Türen, Räume und Interaktionen sowie die Übernahme eines Spielstands aus der ersten Beta.
 - `node quelle/phone.test.cjs` testet die ersten vier Handy-Apps und das Fortsetzen einer angehaltenen Route nach dem Neuladen mit Playwright und Chromium.
-- `node quelle/evolution.test.cjs` prüft die vier Entwicklungsreihen, Spielstände, KP, EP und den Schutz des Begleiters beim Verkauf.
+- `node quelle/evolution.test.cjs` prüft die neun Entwicklungsreihen, Spielstände, KP, EP und den Schutz des Begleiters beim Verkauf.
 - `node quelle/evolution.mobile.test.cjs` prüft den Levelaufstieg im Kampf, die Bestätigung, die Vorschau, die Reserve und das Neuladen mit Playwright und Chromium.
 - `node quelle/world.test.cjs` prüft die vier Verbindungen ab Sonnenruh, Hin- und Rückwege, Zugänge und die Speicherung negativer Koordinaten.
 - `node quelle/world.mobile.test.cjs` prüft Reisen, Einkaufen, Kämpfe, die drei Etagen einer Höhle und die Darstellung aller zehn Biome in Chromium.
-- Optional prüft `node quelle/preview.test.cjs` mit `@napi-rs/canvas` die Zeichenfunktionen im Hochformat, das Antippen, alle elf Porträts, die Bildränder der 56 neuen Einzelbilder und die Tour zur Brücke und zurück.
+- Optional prüft `node quelle/preview.test.cjs` mit `@napi-rs/canvas` die Zeichenfunktionen im Hochformat, das Antippen, alle 32 Porträts, die Bildränder der 56 neuen Einzelbilder und die Tour zur Brücke und zurück.
 - Die sechs zusätzlichen Mons stammen aus `quelle/mons.py`. Der Aufruf `blender -b -P mons.py` aus dem Ordner `quelle` erzeugt `/tmp/mons.png` mit acht Posen pro Reihe. Für die Webfassung im selben Ordner `magick /tmp/mons.png -blur 0x.47 -modulate 101,116,100 -quality 93 ../mons.webp` ausführen.
 
 ### Grafiken erzeugen
@@ -121,6 +144,12 @@ Die 3D-Modelle und die Beleuchtung wurden in Blender vorberechnet. Die Darstellu
 Aus `quelle/` mit Blender und ImageMagick ausführen. Die Kamera und die Grundformen verwenden dieselben Einstellungen wie die Außenwelt.
 
 ```sh
+blender -b -P young.py
+magick /tmp/young.png -blur 0x.42 -modulate 101,116,100 -quality 94 ../young.webp
+for i in 0 1 2 3 4 5 6; do
+  blender -b -P mounts.py -- "$i"
+  magick "/tmp/mount$i.png" -blur 0x.42 -modulate 101,116,100 -quality 92 "../mount$i.webp"
+done
 blender -b -P arena.py
 magick /tmp/room6.png -blur 0x.42 -modulate 101,116,100 -quality 94 ../room6.webp
 blender -b -P arena.py -- --leaders

@@ -1,0 +1,118 @@
+'use strict';
+// Each row contains a complete rider and mount, so that feet, wings, antlers
+// and saddle overlap correctly from every angle, including after an outfit change.
+const rides={
+ land:{hainfenn:0,glutdrak:1,mx0975:2},
+ swim:{blubbon:3,gletscherrobbe:4},
+ fly:{sturmfalke:5,glutdrak:6}
+};
+const travelNames={land:'Reiten',swim:'Schwimmen',fly:'Fliegen'};
+const skills=id=>Object.keys(rides).filter(k=>Object.hasOwn(rides[k],id));
+function createTravel({s,screen,button,box,el,art,name,drawMon,save,close,team}){
+ const quick=$('mount'),assets=new Map();
+ const available=k=>s.team.filter(m=>m.hp>0&&Object.hasOwn(rides[k],m.id));
+ const pick=k=>available(k).find(m=>m.id===s.riders[k])||available(k)[0];
+ const canFly=(x,y)=>s.badges.length>=4&&!MW.isCave(x,y)&&!!pick('fly');
+ if(!s.riders||typeof s.riders!=='object'||Array.isArray(s.riders))s.riders={};
+ let mode='walk',current=null,swimmer=null;
+ function sheet(page){
+  if(!assets.has(page)){
+   const img=photo('mount'+page);
+   assets.set(page,img);
+   img.onerror=()=>{assets.delete(page);message('Reitbild fehlt. Öffne Reittiere zum erneuten Laden.')};
+  }
+  return assets.get(page);
+ }
+ function refresh(x,y){
+  swimmer=pick('swim');
+  if(s.ride==='fly'&&!canFly(x,y)||s.ride==='land'&&!pick('land')||!['land','fly'].includes(s.ride))s.ride=null;
+  current=s.ride&&pick(s.ride);
+  mode=s.ride==='fly'?'fly':swimmer?'swim':'walk';
+  if(current)sheet(rides[s.ride][current.id]);
+  if(swimmer)sheet(rides.swim[swimmer.id]);
+  quick.hidden=!current&&!swimmer&&!pick('land')&&!pick('fly');
+  quick.setAttribute('aria-label',current?name(current)+' · Reittiere':'Reittiere');
+  quick.classList.toggle('mounted',!!current);
+ }
+ function stop(){
+  route=[];next=null;marker=null;tour=false;arrival=null;
+  rooms?.cancel();gameplay?.phone.pause();
+  hero.x=Math.floor(hero.x)+.5;hero.y=Math.floor(hero.y)+.5;
+  fox.x=hero.x-.57;fox.y=hero.y;trail=[{x:hero.x,y:hero.y}];
+ }
+ function restore(){
+  const [x,y]=s.position;
+  refresh(x,y);
+  if(!MW.passable(x,y,mode))s.position=safeLand();
+  return s.position;
+ }
+ function safeLand(){
+  if(Array.isArray(s.shore)&&s.shore.length===2&&s.shore.every(n=>Number.isSafeInteger(n)&&Math.abs(n)<12000000)&&MW.walk(...s.shore))return s.shore.slice();
+  return [111,126];
+ }
+ function remember(){
+  const x=Math.floor(hero.x),y=Math.floor(hero.y),previous=mode;
+  refresh(x,y);
+  if(previous!==mode&&(next||route.length))stop();
+  if(MW.walk(x,y))s.shore=[x,y];
+  if(!MW.passable(x,y,mode)){
+   // The last swimmer or flyer may have fainted or left the active team.
+   const [u,v]=safeLand();hero.x=follow.x=u+.5;hero.y=v+.5;follow.y=hero.y-.96;
+   stop();refresh(u,v);message('Du bist wieder auf sicherem Boden.');
+  }
+ }
+ function change(k,id){
+  const x=Math.floor(hero.x),y=Math.floor(hero.y);
+  if(k!=='fly'&&k!=='swim'&&!MW.passable(x,y,swimmer?'swim':'walk')){
+   show('Fliege zum Landen über einen freien Weg oder eine Wiese.');return;
+  }
+  if(k==='fly'&&!canFly(x,y))return;
+  if(k&& !available(k).some(m=>m.id===id))return;
+  stop();
+  if(k)s.riders[k]=id;
+  if(k!=='swim')s.ride=k;
+  save();close();
+  message(k==='swim'?name(swimmer)+' trägt dich automatisch übers Wasser.':k?travelNames[k]+' mit '+name(current):'Wieder zu Fuß');
+ }
+ function show(note=''){
+  refresh(Math.floor(hero.x),Math.floor(hero.y));
+  screen(locationName()+' · '+s.badges.length+' Orden','Reittiere');
+  $('appBack').hidden=false;$('appBack').onclick=team;
+  const indoor=rooms.active,cave=MW.isCave(hero.x,hero.y);
+  el('p','guideHint',note||(indoor?'Geh zum Aufsteigen nach draußen.':'Ein gesundes Mon im Team kann dich tragen. Tippe auf das Pfotensymbol, um zu wechseln.'));
+  if(current)button(s.ride==='fly'?'Landen':'Absteigen',()=>change(null),'wide main',undefined,indoor).id='dismount';
+  const hints={land:'Fange Glutdrak in Sonnenruh oder entwickle Laubfenn auf Level 9.',swim:'Entwickle Blubbi auf Level 9 oder Flockenrobbe auf Level 13.',fly:'Mit Sturmfalke oder Glutdrak und vier Orden kannst du abheben.'};
+  for(const k of ['land','swim','fly']){
+   const list=available(k),locked=k==='fly'&&(s.badges.length<4||cave);
+   el('div','caption',travelNames[k]+' · '+({land:'1,8×',swim:'1,4×',fly:'2,4×'})[k]+' Tempo');
+   if(!list.length){el('p','guideHint',hints[k]);continue}
+   if(locked)el('p','guideHint',cave?'In Höhlen kannst du nicht fliegen.':'Freischaltung mit vier Orden · '+s.badges.length+' / 4');
+   if(k==='swim')el('p','guideHint','Tippe auf Wasser oder auf das andere Ufer. Dein Mon übernimmt automatisch.');
+   const seen=new Set();
+   for(const m of list){
+    if(seen.has(m.id))continue;
+    seen.add(m.id);
+    const active=k==='swim'?m===swimmer:s.ride===k&&m===current;
+    const row=box('box row member'+(active?' active':''));
+    drawMon(art(row),m);
+    const info=box('',row);el('b','',name(m),info);el('small','','Lv. '+m.level,info);
+    const b=button(active?k==='swim'?'Automatisch':'Aktiv':k==='swim'?'Wählen':travelNames[k],()=>change(k,m.id),'',row,active||locked||indoor);
+    b.dataset.ride=k+'-'+m.id;
+   }
+  }
+ }
+ quick.onclick=()=>show();
+ function water(){return mode==='swim'&&MW.terrain(Math.floor(hero.x),Math.floor(hero.y))===MW.T.WATER}
+ function speed(){return mode==='fly'?2.4:water()?1.4:current?1.8:1}
+ function frame(t){
+  const swim=water(),m=swim?swimmer:current;
+  if(!m)return null;
+  const k=swim?'swim':s.ride,fly=k==='fly';
+  const img=assets.get(rides[k][m.id]);
+  if(!img?.naturalWidth)return null;
+  const phase=k==='land'?(next?hero.walk*1.56:0):t*(fly?10:6);
+  return {sheet:img,row:look*3+Math.abs(hero.dir),col:Math.floor(phase)%8,
+   lift:fly?1.13+.1*sin(t*3):swim?.06*sin(t*3):0,swim,fly};
+ }
+ return {show,remember,restore,speed,frame,get mode(){return mode}};
+}

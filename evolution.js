@@ -3,6 +3,11 @@
 // saved, so closing the dialog or watching a preview cannot grant another one.
 function playEvolution(g,from,into,drawMon,skip,complete){
  const [accent,pale,deep]={
+  glutdrak:['#ff6c29','#fff4b2','#771a10'],
+  gletscherrobbe:['#9ae8ff','#ffffff','#144d93'],
+  donnerigel:['#ffdc2f','#fffab7','#362384'],
+  mx1747:['#b5e639','#fcefd0','#483d35'],
+  mx1705:['#19ed96','#ecffbe','#123f3f'],
   hainfenn:['#70ec80','#fcf8aa','#124332'],
   blubbon:['#47dafa','#c4faff','#153770'],
   honigfuerstin:['#ffac29','#fff0a2','#642c1a'],

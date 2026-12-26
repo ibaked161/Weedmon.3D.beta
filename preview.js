@@ -60,7 +60,7 @@ function foregroundMask(m,x,y){
 }
 const base=$('base'),shadeLayer=$('evening');base.append(day,dark);dark.style.opacity=0;
 const start=()=>{if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',start,{once:true});return}resize();draw(0);gameplay?.ready();$('load').classList.add('hide');requestAnimationFrame(frame)};
-Promise.all([land.ready,day.decode(),actors.decode(),mons.decode(),evolved.decode(),wardrobe.decode().catch(()=>null)]).then(start).catch(()=>{$('load').textContent='Fehler beim Laden. Bitte die Vorschau neu öffnen.'});
+Promise.all([...[0,1,2,3].map(i=>ArenaArt.sheet(i).decode()),land.ready,day.decode(),actors.decode(),mons.decode(),evolved.decode(),wardrobe.decode().catch(()=>null)]).then(start).catch(()=>{$('load').textContent='Fehler beim Laden. Bitte die Vorschau neu öffnen.'});
 function resize(){
  W=innerWidth;H=innerHeight;dpr=Math.max(.58,Math.min(devicePixelRatio,[.65,autoScale,2][mode],Math.sqrt(2350000/(W*H))));
  if(canvas.width!==Math.round(W*dpr)||canvas.height!==Math.round(H*dpr)){canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr)}ctx.setTransform(dpr,0,0,dpr,0,0);ctx.imageSmoothingEnabled=true;
@@ -91,6 +91,33 @@ const species=[
  ['Honigfürstin','Insekt','Ihr Honig gilt in Sonnenruh als das Beste, was es gibt.',15,'#ffdc7f'],
  ['Pilzmeister','Natur','Kennt jeden Pilz im Südwald beim Namen.',5,'#e1bcff']
 ];
+const fieldNotes={
+ mx1428:'Zwischen seinen Steinen glühen Funken, selbst wenn es schläft.',
+ mx0391:'Dreht seine Kristallspitzen zum Licht am Höhleneingang.',
+ mx1747:'Auf seinem Rücken wächst eine kleine Wiese aus grünem Kristall.',
+ mx0319:'Mit seinem goldenen Stachel tastet es im Sand nach Erz.',
+ mx0975:'Seine Opale leuchten in allen Farben, sobald es einen vertrauten Schritt hört.',
+ mx1705:'Trägt seinen grünen Panzer selbst durch den dichtesten Sumpf.',
+ mx1746:'Auf dem kleinen Basaltkopf wächst ein Büschel leuchtendes Moos.',
+ mx1704:'Bei Gefahr zieht es den Kopf ein. Nur die grüne Spitze bleibt zu sehen.',
+ sturmfalke:'Jagt im Sturm und lässt sich von starken Böen weit nach oben tragen.',
+ wolkenschaf:'Seine Wolle ist so leicht, dass es an windigen Tagen davonschwebt.',
+ daemmerflaum:'Wird erst in der Abenddämmerung so richtig munter.',
+ flockenrobbe:'Rutscht auf dem Bauch über verschneite Hänge und quiekt dabei vor Freude.',
+ gletscherrobbe:'Seine Eiszacken schmelzen nie, nicht einmal im Hochsommer.',
+ pingeis:'Watschelt tapsig über das Eis und rutscht am liebsten auf dem Bauch.',
+ zitterigel:'Seine Stacheln knistern, wenn man es streichelt. Es mag das trotzdem.',
+ donnerigel:'Rollt sich bei Gewitter zusammen und lädt seine Stacheln mit Blitzen auf.',
+ sturmling:'Eine kleine Gewitterwolke mit schlechter Laune. Bei Sturm ist es am glücklichsten.',
+ glutling:'Die Flamme an seiner Schwanzspitze verrät, wie es sich gerade fühlt.',
+ glutferkel:'Wühlt in heißer Asche nach Leckereien. Riecht immer nach Lagerfeuer.',
+ teichkroet:'Trägt ein Seerosenblatt als Hut und quakt bei Regen besonders laut.',
+ hornkaefer:'Sein goldenes Horn ist härter als Stein. Er trägt es mit Stolz.'
+};
+const accents=['#adf18d','#ffb17a','#94dfff','#ffdc7f','#efbd99','#87f3de','#ffe87c','#a1eeff'];
+for(const [id,[name,,,type]] of Object.entries(Adventure.extra)){
+ species.push([name,type,fieldNotes[id],type==='Luft'?10:7,accents[Adventure.types.indexOf(type)]]);
+}
 const wild=[
  [0,114.1,127.65,3.04],[1,109.24,129.16,2.38,-1],[2,114.7,123.28,1.93],
  [3,107.53,126.6,1.87,-1],[4,121.85,127.58,2.72],[5,112.18,130.23,2.11],
@@ -107,7 +134,7 @@ function animateMons(t){
    m.x=m.homeX+.42*sin(u*.53);
    m.y=m.homeY+.24*cos(u);
   }
-  m.lift=m.kind===5 ? .34*Math.max(0,sin(u))**2:m.kind===2 ? .27+.07*sin(u*2):0;
+  m.lift=species[m.kind][1]==='Luft'?.34+.09*sin(u):m.kind===5 ? .34*Math.max(0,sin(u))**2:m.kind===2 ? .27+.07*sin(u*2):0;
  }
 }
 const dex=$('dex'),portrait=$('portrait').getContext('2d');
@@ -115,10 +142,10 @@ let selected=0,painted=-1;
 function showMon(index,encounter=null){
  quiet();
  selected=(index+species.length)%species.length;
- gameplay?.challenge(encounter);
  const [name,type,description,,color]=species[selected];
  $('monName').textContent=name;$('type').textContent=type;
  $('description').textContent=description;
+ gameplay?.challenge(encounter);
  $('counter').textContent=(selected+1)+' / '+species.length;
  dex.style.setProperty('--accent',color);
  if(!dex.open)dex.showModal();
@@ -126,6 +153,8 @@ function showMon(index,encounter=null){
 }
 // All detail and battle views share the same 240px animation cells.
 function paintMon(g,k,col,x,y,size,mirror=false){
+ const spec=Adventure.extra[Adventure.ids[k]];
+ if(spec)return ArenaArt.draw(g,spec,col,x,y,size,mirror);
  const sheet=k<6?mons:k===6?actors:evolved;
  const row=k<6?k:k===6?3:k-7;
  const [dx,dy]=[[-14,-24],[-11,-23],[-7,12],[0,2],[0,-24],[0,0],[0,2],[0,2],[-5,-6],[-7,1],[-4,-3]][k];
@@ -172,7 +201,7 @@ function locationName(){
 function pathTo(tx,ty){
  const begin=next||hero,x=Math.floor(begin.x),y=Math.floor(begin.y);
  if(!Number.isSafeInteger(tx)||!Number.isSafeInteger(ty)||Math.abs(tx-x)+Math.abs(ty-y)>700)return null;
- return MW.path(x,y,tx,ty,'walk',18000,Math.abs(tx-x)+Math.abs(ty-y)>58?1.32:1);
+ return MW.path(x,y,tx,ty,gameplay?.travel.mode||'walk',18000,Math.abs(tx-x)+Math.abs(ty-y)>58?1.32:1);
 }
 let arrival=null;
 function go(tx,ty,auto=false,after=null){
@@ -210,13 +239,13 @@ function step(m,p,budget){
 }
 function move(dt){
  if(rooms?.active){rooms.move(dt);return}
- let remaining=dt*54/T;
+ let remaining=dt*54/T*(gameplay?.travel.speed()||1);
  while(remaining>0){
  if(!next){next=route.shift();if(!next){marker=null;tour=false;break}}
  remaining=step(hero,next,remaining);if(Math.hypot(hero.x-next.x,hero.y-next.y)<.00001){next=null;if(!route.length)gameplay?.save()}
  let b=trail.at(-1);if(!b||Math.hypot(hero.x-b.x,hero.y-b.y)>.115)trail.push({x:hero.x,y:hero.y})
  }
- let rem=dt*3.85;fox.moving=false;
+ let rem=dt*3.85*(gameplay?.travel.speed()||1);fox.moving=false;
  while(rem>0&&trail.length>1&&(trail.length>7||Math.hypot(hero.x-fox.x,hero.y-fox.y)>1.21)){
  fox.moving=true;rem=step(fox,trail[0],rem);if(rem>0)trail.shift()
  }
@@ -233,42 +262,53 @@ function ellipse(x,y,w,h,c,a=0){ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(x,y,
 function glow(x,y,r,c){const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,c);g.addColorStop(1,'rgba(255,176,54,0)');ctx.fillStyle=g;ctx.fillRect(x-r,y-r,2*r,2*r)}
 const lamps=MW.houses.map(h=>[h.x,h.y+h.h+.67]).concat([[106.35,125.4],[115.68,125.41],[115.69,129.52],[106.4,129.42],[136.4,126],[136.4,129.3],[110.4,135.3]]);
 const npcs=MW.npcs.map((n,i)=>({x:n.x+(i===5?-.14:.5),y:n.y+.5,dir:0,index:i,small:n.small}));
-function actor(m,t){
+function actor(m,t,ride){
  const isFox=m===fox,isHero=m===hero,isWild=m.kind!=null,isNPC=!isHero&&!isFox&&!isWild,walking=isFox?m.moving:isHero&&!!next;
  m.hit=null;
+ if(isFox&&ride)return;
  if(isWild&&gameplay?.resting(m))return;
  const x=m.x,y=m.y*sy;if(x<(-X/S)-2||x>(W-X)/S+2||y<-Y/S-2||y>(H-Y)/S+2)return;
- const phase=walking?Math.floor(m.walk*2)%8:0,dir=Math.abs(m.dir),row=isWild?m.kind:isNPC?6:isFox?3+dir:dir,col=isWild?Math.floor(t*species[m.kind][3]+m.phase)%8:isNPC?m.index:isFox&&!walking&&!minimal?Math.floor(t*3)%8:phase;
+ const mounted=isHero&&ride;
+ const phase=walking?Math.floor(m.walk*2)%8:0,dir=Math.abs(m.dir),row=isWild?m.kind:isNPC?6:isFox?3+dir:dir,col=mounted?ride.col:isWild?Math.floor(t*species[m.kind][3]+m.phase)%8:isNPC?m.index:isFox&&!walking&&!minimal?Math.floor(t*3)%8:phase;
  const grown=isFox&&partnerKind===7;
- const [sheet,paintRow]=isHero?costume(look,dir):grown?[evolved,4+dir]:[isWild?mons:actors,row],lift=m.lift||0;
- let size=isWild?m.size:isFox?(grown?2.54:2.16):isHero?2.83:m.small?1.83:2.31;
+ const extra=isWild&&Adventure.extra[Adventure.ids[m.kind]];
+ const [sheet,paintRow]=mounted?[ride.sheet,ride.row]:extra?[ArenaArt.sheet(extra[1]),extra[2]]:isHero?costume(look,dir):grown?[evolved,4+dir]:[isWild?mons:actors,row],lift=mounted?ride.lift:m.lift||0;
+ const cell=mounted?180:240,feet=mounted?.692:.766;
+ let size=mounted?4.7:isWild?m.size:isFox?(grown?2.54:2.16):isHero?2.83:m.small?1.83:2.31;
  const breathe=Math.sin(t*3.5+x)*.014;let tall=size*(1+(walking?0:breathe));
  if(isNPC)m.hit=[X+x*S,Y+(y-.29*tall)*S,Math.max(19,size*S*.245),Math.max(23,tall*S*.35)];
  if(isWild||isFox){
-  const offset=isFox ? .265:[.16,.16,.32,.26,.15,.23][m.kind];
+  const offset=isFox ? .265:[.16,.16,.32,.26,.15,.23][m.kind]??.266;
   m.hit=[X+x*S,Y+(y-offset*tall-lift)*S,Math.max(17,size*S*(isFox ? .22:.32)),Math.max(18,tall*S*.32)];
  }
  ctx.save();ctx.translate(x,y);
  const hiddenFeet=depths&&!land.outside(x,m.y)&&depths[Math.floor((y-127*sy+14)*32)*1984+Math.floor((x-93)*32)]>20;
- if(!hiddenFeet){
+ if(mounted&&ride.swim){
+  for(let i=0;i<2;i++){
+   const u=(t*1.6+i*.5)%1;
+   ctx.beginPath();ctx.ellipse(0,0,.75+.62*u,.41+.37*u,0,0,PI*2);
+   ctx.strokeStyle='rgba(200,252,255,'+(.78*(1-u))+')';ctx.lineWidth=.066;ctx.stroke();
+  }
+ }
+ if(mounted?!ride.swim:!hiddenFeet){
  ellipse(0,0,size*.19,size*.061,'#1b13282f');ellipse(.02,.016,size*.13,size*.044,'#17122b4a');
- if(!isWild&&shade.complete&&shade.naturalWidth&&mode!==0&&(mode===2||autoScale>=.85)){
+ if(!mounted&&!isWild&&shade.complete&&shade.naturalWidth&&mode!==0&&(mode===2||autoScale>=.85)){
  ctx.save();ctx.globalAlpha=.31-night*.14;ctx.transform(m.dir===-1?-.82:.82,.1,-.77+night*1.52,.23,0,0);ctx.drawImage(shadowFor(sheet),col*120+1,paintRow*120+1,118,118,-size*.5,-tall*.766,size,tall);ctx.restore()
  }
  if(isHero){ctx.strokeStyle='#fffdba';ctx.lineWidth=.039;ctx.globalAlpha=.78;ctx.beginPath();ctx.ellipse(0,0,.54,.265,0,0,2*PI);ctx.stroke();ctx.globalAlpha=1}
  }
  if(lift)ctx.translate(0,-lift);
  if(m.kind===0&&night>.05&&mode!==0)glow(.93,-1.03,.82,'rgba(255,131,32,'+night*.49+')');
- const cover=foregroundMask(m,x,y-lift);
+ const cover=mounted&&ride.fly?null:foregroundMask(m,x,y-lift);
  if(cover){
   ink.clearRect(0,0,240,240);ink.save();if(m.dir===-1){ink.translate(240,0);ink.scale(-1,1)}
-  ink.drawImage(sheet,col*240+2,paintRow*240+2,236,236,0,0,240,240);ink.restore();
+  ink.drawImage(sheet,col*cell+2,paintRow*cell+2,cell-4,cell-4,0,0,240,240);ink.restore();
 
-  if(cover){ink.globalCompositeOperation='destination-out';ink.drawImage(occluder,(cover[0]/size+.5)*240,(cover[1]/tall+.766)*240,720/size,720/tall)}
-  ink.globalCompositeOperation='source-over';ctx.drawImage(sprite,-size*.5,-tall*.766,size,tall)
+  if(cover){ink.globalCompositeOperation='destination-out';ink.drawImage(occluder,(cover[0]/size+.5)*240,(cover[1]/tall+feet)*240,720/size,720/tall)}
+  ink.globalCompositeOperation='source-over';ctx.drawImage(sprite,-size*.5,-tall*feet,size,tall)
  }else{
   if(m.dir===-1)ctx.scale(-1,1);
-  ctx.drawImage(sheet,col*240+2,paintRow*240+2,236,236,-size*.5,-tall*.766,size,tall)
+  ctx.drawImage(sheet,col*cell+2,paintRow*cell+2,cell-4,cell-4,-size*.5,-tall*feet,size,tall)
  }
  ctx.restore()
 }
@@ -313,7 +353,8 @@ let lastLight=-1;function draw(t){
  if(night!==lastLight){dark.style.opacity=night;shadeLayer.style.opacity=night;$('sun').style.opacity=1-night;lastLight=night}
  ctx.clearRect(0,0,W,H);
  ctx.save();ctx.translate(X,Y);ctx.scale(S,S);water(t);land.ripples(t);ambience(t);animateMons(t);
- [...land.objects,...npcs,...land.people,...wild,...land.mons,hero,fox].sort((a,b)=>a.y-b.y).forEach(m=>m.decoration?land.draw(m):actor(m,t));
+ const ride=gameplay?.travel.frame(t);
+ [...land.objects,...npcs,...land.people,...wild,...land.mons,hero,fox].sort((a,b)=>(ride?.fly&&a===hero?Infinity:a.y)-(ride?.fly&&b===hero?Infinity:b.y)).forEach(m=>m.decoration?land.draw(m):actor(m,t,ride));
  ctx.restore();
  if(!minimal)dust(t);
  gameplay?.hint(t);
