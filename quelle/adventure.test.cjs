@@ -1,0 +1,53 @@
+const assert=require('node:assert/strict'),A=require('../adventure');
+const zero=()=>0,high=()=>.99;
+const data=new Map([['original','unverändert']]);
+const storage={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)};
+const session=A.open(()=>storage),s=session.state;
+assert(A.valid(s));
+assert(A.start(s,1,1,0));
+assert(!A.start(s,2,2,0));
+assert.equal(A.factor(s.team[0],s.battle.enemy),1.5);
+assert.equal(A.turn(s,'potions'),null);
+const before=A.odds(s.battle);
+A.turn(s,'special',zero);
+assert(A.odds(s.battle)>before);
+assert(session.save());
+assert.deepEqual(A.open(()=>storage).state,s);
+assert.equal(A.turn(s,'stones',zero,0).result,'catch');
+assert.equal(s.stones,9);assert.equal(s.wins,0);
+assert(!A.start(s,1,1,44999));
+assert(A.start(s,1,1,45000));
+A.turn(s,'stones',high);
+assert.equal(s.battle.fails,1);assert.equal(s.stones,8);
+A.turn(s,'run');assert.equal(s.battle,null);
+assert(A.lead(s,1));assert.equal(s.team[0].id,'blubbi');
+assert(A.lead(s,1));A.heal(s);
+for(let i=0;i<3;i++){
+ assert(!A.claim(s));
+ A.start(s,1,1,100000*i+50000);
+ for(let j=0;j<10&&s.battle;j++)A.turn(s,'special',zero,100000*i+50000);
+ assert.equal(s.wins,i+1);A.heal(s);
+}
+assert(s.team[0].level>3);
+const gold=s.gold;assert(A.claim(s));assert.equal(s.gold,gold+60);assert(!A.claim(s));
+for(const k of [3,0,2,4,5]){
+ assert(A.start(s,k,k,500000));
+ assert.equal(A.turn(s,'stones',zero,500000).result,'catch');
+}
+assert.equal(s.team.length,6);assert.equal(s.reserve.length,1);
+assert(A.lead(s,0,true));assert.equal(s.team[0].id,'minzhopp');
+assert(A.claim(s));assert(!A.claim(s));assert.equal(s.super,3);
+assert(A.buy(s,'stones'));assert.equal(s.gold,gold+60+40-12);
+assert(A.valid(s));
+assert(session.save());assert.equal(data.size,2);assert.equal(data.get('original'),'unverändert');
+const fresh=A.fresh();fresh.team[0].hp=1;
+A.start(fresh,0,0);assert.equal(A.turn(fresh,'basic',high).result,'loss');
+assert(A.valid(fresh));assert.equal(fresh.team[0].hp,41);
+const stale=A.open(()=>storage);
+s.gold++;session.save();assert(!stale.save());
+for(const bad of ['{','null','{}','{"version":42}']){
+ data.set(A.key,bad);assert(!A.open(()=>storage).save());assert.equal(data.get(A.key),bad);
+}
+assert(!A.open(()=>{throw Error('Storage unavailable')}).save());
+assert(!A.open(()=>({getItem:()=>null,setItem(){throw Error('Quota')}})).save());
+console.log('Battle, catch, XP, roster, quests, economy and isolated storage OK');

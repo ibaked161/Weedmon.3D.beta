@@ -1,0 +1,46 @@
+[hidden]{display:none!important}
+#team{position:absolute;left:18px;top:calc(max(env(safe-area-inset-top),18px) + 63px);color:#ffdf92;padding:0 15px}
+#panel:not([hidden])~#team{display:none}
+#unsaved{position:absolute;top:calc(max(env(safe-area-inset-top),18px) + 116px);left:50%;transform:translateX(-50%);background:#7f372e;color:white;border-radius:12px;padding:7px 12px;width:max-content;max-width:96vw;font-size:12px;pointer-events:none}
+#play{width:min(410px,94vw);max-height:calc(100dvh - 26px - env(safe-area-inset-top) - env(safe-area-inset-bottom));padding:0 16px 16px;overflow:auto;overscroll-behavior:contain;color:#fafff7;background:linear-gradient(145deg,#214942,#0d2928 72%);border:1px solid #fff4bf54;border-radius:25px;box-shadow:0 18px 50px #001c1a66;font-size:15px;line-height:1.42;touch-action:pan-y}
+#play::backdrop{background:#071d20a6}
+#play header,.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#play header{padding:14px 0 12px}
+#play h2{margin:0;font-size:22px;letter-spacing:-.55px;line-height:1.25}
+#play small{display:block;color:#c2dcd0;font-size:12px}
+#play #eyebrow,.caption{color:#ffdf92;text-transform:uppercase;font-size:10px;font-weight:800;letter-spacing:1.55px}
+#play button,#dex #challenge{border:1px solid #ffffff27;background:#ffffff10;border-radius:16px;min-height:44px;height:auto;padding:8px 12px;line-height:1.2}
+#play button:hover{background:#ffffff24}
+#play #leave{font-size:26px;padding:0;min-width:44px;border-radius:50%}
+#play .main,#dex #challenge{background:linear-gradient(#ffe69e,#f6c971);color:#203632;box-shadow:0 2px 6px #00191236;border-color:#fff1b1}
+#dex #challenge{width:100%;margin-top:10px}
+#play .wide{width:100%;margin-top:10px}
+#play p{margin:5px 0 12px;color:#e3efe9}
+.box{padding:12px;border-radius:16px;background:#041e1e65;border:1px solid #defaea1c;margin-bottom:9px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:8px}
+#play .grid button{flex-direction:column;gap:3px;min-height:54px;padding:7px 2px;font-size:14px}
+#play button small{font-weight:550;font-size:11px;color:inherit;opacity:.81}
+#play canvas{position:static;width:60px;height:60px;cursor:default;flex:none;touch-action:pan-y}
+#play .member{justify-content:flex-start;padding:5px 7px;gap:5px;margin-bottom:6px}
+#play .member div{flex:1}
+#play .member button{font-size:12px;padding:6px 9px}
+#play .member b{font-size:14px}
+#play .member.active{border-color:#ffda8288}
+#play .caption{margin:15px 0 6px}
+#play input{background:#082322;color:white;font:inherit;font-size:16px;width:100%;min-width:0;border:1px solid #fff4bf54;border-radius:13px;padding:10px;user-select:text;touch-action:auto}
+#play .hp{height:6px;overflow:hidden;background:#041f20;border-radius:4px;margin-top:5px}
+.hp i{height:100%;display:block;border-radius:4px;background:linear-gradient(90deg,#6bd694,#c0ef8f)}
+.hp i.low{background:#ff9367}
+#play .arena{overflow:hidden;position:relative;border-radius:18px;background:#70935b;isolation:isolate;border:1px solid #fef8bd45}
+#play .arena canvas{width:100%;height:auto;display:block}
+#play .plate{position:absolute;width:49%;padding:8px 10px;background:#0c292af2;border-radius:13px;box-shadow:0 3px 8px #18342d44;font-size:14px}
+.plate.enemy{left:7px;top:7px}.plate.ally{right:7px;bottom:7px}
+#play .plate small{font-size:11px}
+#play #log{font-size:14px;min-height:3em;margin:10px 0 4px;line-height:1.42}
+#play .portraitRow{justify-content:flex-start;gap:12px}
+#play .portraitRow canvas{width:82px;height:82px}
+#play .portraitRow p{margin:0}
+#play .status{color:#ffdf92;font-weight:650;font-size:14px}
+@media(max-width:520px){#team{left:10px;top:calc(max(env(safe-area-inset-top),18px) + 57px)}}
+@media(max-height:660px){#play{padding:0 10px 10px}#play header{padding:7px 0}#play .arena{max-width:310px;margin:auto}#play .grid button{min-height:46px}#play .plate{padding:5px 7px}}
+@media(max-height:460px){#team{top:64px}#play.battle{width:min(720px,96vw)}.battle #content{display:grid;grid-template-columns:46% 1fr;gap:10px;align-items:center}#play #log{margin:0}}

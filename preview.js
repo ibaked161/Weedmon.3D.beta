@@ -5,7 +5,7 @@ const hero={x:111.5,y:126.5,dir:0,walk:0},fox={x:110.37,y:126.58,dir:0,walk:0},f
 let trail=[{...fox}],route=[],next=null,marker=null,tour=false,night=0,targetNight=0,mode=1,zoom=.8,goalZoom=.8,W,H,S,dpr,X,Y,last=0,prev=0,frames=0,autoScale=1.65,minimal=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const photo=(file,ext='webp')=>{const i=new Image();i.src=file+'.'+ext;return i},day=photo('town'),actors=photo('actors','webp?v=2'),mons=photo('mons','webp?v=2'),dark=photo('night');
 const heightImage=photo("height","png"),shade=photo("shade","webp?v=2");
-let depths;
+let depths,gameplay=null;
 heightImage.decode().then(()=>{
  const tmp=document.createElement('canvas');tmp.width=1984;tmp.height=896;
  const pen=tmp.getContext('2d');pen.drawImage(heightImage,0,0);
@@ -39,7 +39,7 @@ function foregroundMask(m,x,y){
  return [u/32+93-x,v/32+127*sy-14-y];
 }
 const base=$('base'),shadeLayer=$('evening');base.append(day,dark);dark.style.opacity=0;
-const start=()=>{resize();$('load').classList.add('hide');requestAnimationFrame(frame)};
+const start=()=>{resize();draw(0);gameplay?.ready();$('load').classList.add('hide');requestAnimationFrame(frame)};
 Promise.all([day.decode(),actors.decode(),mons.decode()]).then(start).catch(()=>{$('load').textContent='Fehler beim Laden. Bitte die Vorschau neu öffnen.'});
 function resize(){
  W=innerWidth;H=innerHeight;dpr=Math.max(.58,Math.min(devicePixelRatio,[.65,autoScale,2][mode],Math.sqrt(2350000/(W*H))));
@@ -84,9 +84,10 @@ function animateMons(t){
 }
 const dex=$('dex'),portrait=$('portrait').getContext('2d');
 let selected=0,painted=-1;
-function showMon(index){
+function showMon(index,encounter=null){
  quiet();
  selected=(index+species.length)%species.length;
+ gameplay?.challenge(encounter);
  const [name,type,description,,color]=species[selected];
  $('monName').textContent=name;$('type').textContent=type;
  $('description').textContent=description;
@@ -118,19 +119,21 @@ $('portrait').onpointerup=e=>{
  swipe=undefined;
 };
 function inspectAt(x,y){
+ if(gameplay?.tapHint(x,y))return true;
  let closest=1,match;
- for(const m of [...wild,fox]){
+ for(const m of [...wild,fox,...npcs]){
   if(!m.hit)continue;
   const [cx,cy,w,h]=m.hit;
   const d=((x-cx)/w)**2+((y-cy)/h)**2;
   if(d<closest){closest=d;match=m}
  }
  if(!match)return false;
- showMon(match===fox?6:match.kind);
+ if(match.index!=null){gameplay?.talk(match.index);return true}
+ showMon(match===fox?6:match.kind,match===fox?null:match);
  return true;
 }
 function go(tx,ty,auto=false){
- quiet();if(tx<96||tx>151||ty<112||ty>142){message('Hier endet die Grafikvorschau.');return}
+ quiet();if(tx<96||tx>151||ty<112||ty>142){message('Hier endet das aktuelle Gebiet.');return}
  let begin=next||hero;
  const p=MW.path(Math.floor(begin.x),Math.floor(begin.y),tx,ty);
  if(!p||p.some(m=>m.x<95||m.x>152||m.y<111||m.y>143)){message('Dieses Ziel ist nicht erreichbar.');return}
@@ -140,6 +143,7 @@ $('walk').onclick=()=>{if(tour){route=[];marker=null;tour=false;return}if(hero.x
 canvas.addEventListener('pointerdown',e=>{if(!$('panel').hidden){quiet();return}if(e.isPrimary&&S&&!inspectAt(e.clientX,e.clientY))go(Math.floor((e.clientX-X)/S),Math.floor((e.clientY-Y)/(S*sy)))});
 canvas.addEventListener('wheel',e=>{e.preventDefault();scale(Math.exp(-e.deltaY*.0015))},{passive:false});
 window.onkeydown=e=>{
+ if($('play').open)return;
  if(dex.open){
   if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();showMon(selected+(e.key==='ArrowRight'?1:-1))}
   return;
@@ -153,7 +157,7 @@ function move(dt){
  let remaining=dt*54/T;
  while(remaining>0){
  if(!next){next=route.shift();if(!next){marker=null;tour=false;break}}
- remaining=step(hero,next,remaining);if(Math.hypot(hero.x-next.x,hero.y-next.y)<.00001)next=null;
+ remaining=step(hero,next,remaining);if(Math.hypot(hero.x-next.x,hero.y-next.y)<.00001){next=null;if(!route.length)gameplay?.save()}
  let b=trail.at(-1);if(!b||Math.hypot(hero.x-b.x,hero.y-b.y)>.115)trail.push({x:hero.x,y:hero.y})
  }
  let rem=dt*3.85;fox.moving=false;
@@ -172,11 +176,13 @@ const npcs=MW.npcs.map((n,i)=>({x:n.x+(i===5?-.14:.5),y:n.y+.5,dir:0,index:i,sma
 function actor(m,t){
  const isFox=m===fox,isHero=m===hero,isWild=m.kind!=null,isNPC=!isHero&&!isFox&&!isWild,walking=isFox?m.moving:isHero&&!!next;
  m.hit=null;
+ if(isWild&&gameplay?.resting(m))return;
  const x=m.x,y=m.y*sy;if(x<(-X/S)-2||x>(W-X)/S+2||y<-Y/S-2||y>(H-Y)/S+2)return;
  const phase=walking?Math.floor(m.walk*2)%8:0,dir=Math.abs(m.dir),row=isWild?m.kind:isNPC?6:isFox?3+dir:dir,col=isWild?Math.floor(t*species[m.kind][3]+m.phase)%8:isNPC?m.index:isFox&&!walking&&!minimal?Math.floor(t*3)%8:phase;
  const sheet=isWild?mons:actors,lift=m.lift||0;
  let size=isWild?m.size:isFox?2.16:isHero?2.83:m.small?1.83:2.31;
  const breathe=Math.sin(t*3.5+x)*.014;let tall=size*(1+(walking?0:breathe));
+ if(isNPC)m.hit=[X+x*S,Y+(y-.29*tall)*S,Math.max(19,size*S*.245),Math.max(23,tall*S*.35)];
  if(isWild||isFox){
   const offset=isFox ? .265:[.16,.16,.32,.26,.15,.23][m.kind];
   m.hit=[X+x*S,Y+(y-offset*tall-lift)*S,Math.max(17,size*S*(isFox ? .22:.32)),Math.max(18,tall*S*.32)];
@@ -244,10 +250,12 @@ let lastLight=-1;function draw(t){
  ctx.clearRect(0,0,W,H);
  ctx.save();ctx.translate(X,Y);ctx.scale(S,S);water(t);ambience(t);animateMons(t);[...npcs,...wild,hero,fox].sort((a,b)=>a.y-b.y).forEach(m=>actor(m,t));ctx.restore();
  if(!minimal)dust(t);
+ gameplay?.hint(t);
 
 }
 document.addEventListener('visibilitychange',()=>{last=0;prev=performance.now();frames=0});function frame(now){
  requestAnimationFrame(frame);if(document.hidden)return;
+ if($('play').open){gameplay?.animate(now);return}
  if(dex.open){showPose(now);return}
  const busy=next||route.length||Math.abs(zoom-goalZoom)>.002||targetNight!==night;
  const hz=busy?[30,60,60][mode]:minimal?8:[15,24,30][mode];

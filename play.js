@@ -1,0 +1,220 @@
+'use strict';
+// Adapt the existing preview to the adventure. No changes to the Blender passes.
+gameplay=(()=>{
+ const A=Adventure,store=A.open(()=>window.localStorage),s=store.state;
+ const dialog=$('play'),content=$('content'),leave=$('leave');
+ const index=m=>A.ids.indexOf(m.id),name=m=>species[index(m)][0];
+ const [px,py]=s.position;
+ if(px>=95&&px<=152&&py>=111&&py<=143&&MW.walk(px,py)){
+  hero.x=follow.x=px+.5;hero.y=py+.5;follow.y=hero.y-.96;
+  fox.x=hero.x-1.13;fox.y=hero.y+.08;trail=[{...fox}];
+ }
+ function save(){
+  s.position=[Math.floor(hero.x),Math.floor(hero.y)];
+  $('unsaved').hidden=store.save();
+ }
+ window.addEventListener('pagehide',save);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
+ function ready(){
+  save();
+  if(s.battle)fight('Dein Kampf geht weiter.');
+  else message(s.quest===0&&!s.wins?'Tippe auf Ruben mit dem ! oder ein Mon':'Tippe auf ein Mon oder einen Dorfbewohner',5000);
+ }
+ function close(){
+  if(s.battle){A.turn(s,'run');save()}
+  dialog.close();
+ }
+ leave.onclick=close;
+ dialog.oncancel=e=>{e.preventDefault();close()};
+ dialog.onclose=()=>{last=0;prev=performance.now();frames=0};
+ function screen(kicker,title,battle=false){
+  quiet();
+  $('eyebrow').textContent=kicker;$('heading').textContent=title;
+  dialog.classList.toggle('battle',battle);
+  leave.hidden=battle;
+  content.replaceChildren();dialog.scrollTop=0;
+  if(!dialog.open)dialog.showModal();
+ }
+ function el(tag,cls='',text='',parent=content){
+  const node=document.createElement(tag);node.className=cls;node.textContent=text;parent.append(node);return node;
+ }
+ const box=(cls='box',parent)=>el('div',cls,'',parent);
+ function button(label,fn,cls='wide',parent,disabled=false,sub=''){
+  const b=el('button',cls,label,parent);b.disabled=disabled;b.onclick=fn;
+  if(sub)el('small','',sub,b);
+  return b;
+ }
+ function art(parent,size=120){
+  const c=el('canvas','','',parent);c.width=c.height=size;return c.getContext('2d');
+ }
+ function drawMon(g,m,col=0,x=0,y=0,size=120,mirror=false){
+  const k=index(m),companion=k===6;
+  g.save();g.translate(x+size/2,y+size/2);if(mirror)g.scale(-1,1);
+  const lift=[-.09,-.09,.05,0,-.10,0,0][k];
+  g.drawImage(companion?actors:mons,col*240+2,(companion?3:k)*240+2,236,236,-size*.5,size*(lift-.5),size,size);g.restore();
+ }
+ function health(m,parent){
+  const bar=box('hp',parent),ratio=m.hp/A.max(m);
+  el('i',ratio<=.25?'low':'','',bar).style.width=100*ratio+'%';
+ }
+ const vitals=m=>'Lv. '+m.level+' · '+m.hp+' / '+A.max(m)+' KP';
+ const bag=()=>s.gold+' Taler · '+s.stones+' Fangsteine · '+s.potions+' Tränke';
+ const titles=['Erste Kämpfe','Sammelfieber','Beide Aufgaben geschafft'];
+ function objective(){
+  if(s.quest===2)return 'Alle Aufgaben in Sonnenruh erledigt.';
+  const count=A.progress(s),goal=[3,4][s.quest];
+  return count>=goal?'Belohnung bei Ruben abholen':(s.quest===0?'Siege gegen wilde Mons':'Verschiedene Arten')+' · '+count+' / '+goal;
+ }
+ function team(){
+  screen('Sonnenruh · '+s.wins+' Siege',s.name?s.name+' · Team':'Mein Team');
+  const q=box();el('b','',titles[s.quest],q);el('small','',objective(),q);
+  el('small','',bag()+(s.super?' · '+s.super+' Supersteine':''));
+  function members(list,reserve){
+   if(!list.length)return;
+   el('div','caption',reserve?'Reserve · '+list.length:'Team · '+list.length+' / 6');
+   list.forEach((m,i)=>{
+    const main=!reserve&&!i,row=box('box row member'+(main?' active':''));
+    drawMon(art(row),m);
+    const info=box('',row);el('b','',name(m),info);el('small','',vitals(m),info);health(m,info);
+    el('small','',m.level===250?'Maximallevel':m.xp+' / '+A.threshold(m)+' EP',info);
+    if(main)el('span','status','Aktiv',row);
+    else button(reserve?'Tauschen':'Einsetzen',()=>{A.lead(s,i,reserve);save();team()},'',row,!m.hp);
+   });
+  }
+  members(s.team,false);members(s.reserve,true);
+  el('small','','Das aktive Mon kämpft zuerst. Laubfenn begleitet dich auf der Karte.');
+  el('div','caption','Trainername');
+  const form=el('form','row'),input=el('input','','',form);
+  input.value=s.name;input.maxLength=14;input.placeholder='Dein Name';input.setAttribute('aria-label','Trainername');
+  button('Speichern',null,'',form);
+  form.onsubmit=e=>{e.preventDefault();s.name=input.value.trim();save();team()};
+  el('small','wide',$('unsaved').hidden?'Spielstand lokal auf diesem Gerät gespeichert.':'Speichern nicht möglich. Dein Fortschritt gilt nur für diese Sitzung.');
+ }
+ $('team').onclick=team;
+ function talk(i,notice=''){
+  const n=MW.npcs[i];
+  screen(n.id==='ruben'?'Aufgabe · '+titles[s.quest]:n.id==='jost'?'Silberfluss':'Sonnenruh',n.name);
+  const row=box('box row portraitRow'),g=art(row);
+  g.drawImage(actors,i*240+2,6*240+2,236,236,0,0,120,120);
+  const lines={
+   ruben:['Zeig mir, was ihr zusammen könnt! Gewinnt drei Kämpfe gegen wilde Weedmons.','Wie viele Arten kennst du schon? Sammle vier verschiedene Weedmons.','Was für ein Team! Ihr habt euch die Pause am Silberfluss verdient.'][s.quest],
+   lina:'Ich versorge alle deine Weedmons, auch die in der Reserve. Das kostet dich nichts.',
+   mira:'Mit einem Fangstein kannst du wilde Weedmons fangen. Schwäche sie zuerst im Kampf!',
+   tom:'Blubbi liebt Wasser. Mit Laubfenns Blatthieb hast du einen Vorteil.',
+   elli:'Tippe auf „Mons“ und wische über das Bild. So siehst du alle sieben aus der Nähe.',
+   jost:'Auf dem Weg zur Brücke triffst du Mooskrabb. Gegen seinen Steinpanzer helfen Wasser und Natur.'
+  };
+  el('p','',lines[n.id],row);
+  if(notice)el('p','status',notice);
+  if(n.id==='ruben'&&s.quest<2){
+   const q=box();el('b','',objective(),q);
+   el('small','',s.quest===0?'60 Taler und 2 Heiltränke':'40 Taler und 3 Supersteine',q);
+   if(A.progress(s)>=[3,4][s.quest]){
+    const reward=s.quest===0?'60 Taler und 2 Heiltränke':'40 Taler und 3 Supersteine';
+    button('Belohnung abholen',()=>{if(A.claim(s)){save();talk(i,'Erhalten · '+reward)}},'wide main');return;
+   }
+  }
+  if(n.id==='lina'){
+   button('Team heilen',()=>{A.heal(s);save();close();message('Alle Weedmons sind wieder fit!')},'wide main');return;
+  }
+  if(n.id==='mira'){
+   el('p','',s.gold+' Taler');
+   for(const [key,label] of [['stones','Fangstein'],['super','Superstein'],['potions','Heiltrank']]){
+    const r=box('box row'),price=A.prices[key];
+    const info=box('',r);el('b','',label,info);el('small','',s[key]+' im Beutel',info);
+    button(price+' Taler',()=>{if(A.buy(s,key)){save();talk(i,label+' gekauft.')}},'main',r,s.gold<price||s[key]>=420);
+   }
+   return;
+  }
+  button('Weiter',close,'wide main');
+ }
+ let badge;
+ function tapHint(x,y){
+  if(!badge||Math.hypot(x-badge.x,y-badge.y)>20)return false;
+  talk(0);return true;
+ }
+ function hint(t){
+  badge=null;
+  if(s.quest===2||!npcs[0].hit)return;
+  const [x,y,,h]=npcs[0].hit,done=A.progress(s)>=[3,4][s.quest];
+  badge={x,y:y-h-10+sin(t*3)*1.5};
+  ctx.save();ctx.translate(badge.x,badge.y);
+  ellipse(0,0,11,11,'#14352f');ellipse(0,0,9.5,9.5,done?'#adf7b7':'#ffe094');
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#15372c';ctx.font='bold 15px sans-serif';ctx.fillText(done?'✓':'!',0,1);ctx.restore();
+ }
+ const resting=m=>s.cooldown[wild.indexOf(m)]>Date.now();
+ function challenge(m){
+  const button=$('challenge');button.hidden=!m;button.onclick=null;
+  if(!m)return;
+  button.textContent='Gegen '+species[m.kind][0]+' kämpfen';
+  button.onclick=()=>{
+   if(!A.start(s,wild.indexOf(m),m.kind))return;
+   dex.close();save();fight('Schwäche dein Gegenüber, um die Fangchance zu erhöhen.');
+  };
+ }
+ function plate(m,side,stage){
+  const p=box('plate '+side,stage);
+  el('b','',name(m),p);el('small','',vitals(m),p);health(m,p);
+ }
+ let arena,lastFrame=-1,impact=0;
+ function animate(now){
+  if(!s.battle||!arena)return;
+  const frame=minimal?0:Math.floor(now/65);
+  if(lastFrame===frame)return;
+  lastFrame=frame;
+  const g=arena,a=s.team[0],e=s.battle.enemy;
+  const bg=night>.5&&dark.naturalWidth?dark:day;
+  // Use the same render for battles on the village square and by the bridge.
+  g.drawImage(bg,s.battle.slot>=6?2530:770,657,816,544,0,0,720,480);
+  g.fillStyle='#062e2a36';g.fillRect(0,0,720,480);
+  const kick=minimal?0:Math.max(0,1-(now-impact)/300);
+  for(const [m,x,y,size,mirror] of [[e,528,168,287,false],[a,193,318,322,true]]){
+   g.fillStyle='#18302255';g.beginPath();g.ellipse(x,y+size*.22,size*.31,size*.071,0,0,2*PI);g.fill();
+   const k=index(m),col=minimal?0:Math.floor(now*species[k][3]/1000)%8;
+   drawMon(g,m,col,x-size/2+kick*24,y-size/2-kick*12,size,mirror);
+  }
+ }
+ function fight(log){
+  const b=s.battle,a=s.team[0],e=b.enemy;
+  screen('Wildes Weedmon · '+statsType(e),name(e)+' · Lv. '+e.level,true);
+  const stage=box('arena');arena=art(stage,720);arena.canvas.height=480;lastFrame=-1;
+  plate(e,'enemy',stage);plate(a,'ally',stage);animate(performance.now());
+  const controls=box('controls'),status=el('p','',log,controls);status.id='log';status.setAttribute('role','status');
+  const grid=box('grid',controls);
+  const action=(id,label,desc,disabled=false,cls='')=>button(label,()=>act(id),cls,grid,disabled,desc);
+  const f=A.factor(a,e);
+  action('special',A.stats[a.id][4],statsType(a)+(f>1?' · stark':f<1?' · schwach':''),false,'main');
+  action('basic','Ansturm','Neutral');
+  action('stones','Fangstein × '+s.stones,Math.round(A.odds(b)*100)+' % Fangchance',!s.stones);
+  action('potions','Heiltrank × '+s.potions,'+25 KP',!s.potions||a.hp>=A.max(a));
+  if(s.super)action('super','Superstein × '+s.super,Math.round(A.odds(b,true)*100)+' % Fangchance');
+  const run=action('run','Fliehen','');
+  if(!s.super)run.style.gridColumn='1 / -1';
+ }
+ function statsType(m){return A.stats[m.id][0]}
+ function act(id){
+  if(!s.battle)return;
+  const a=s.team[0],e=s.battle.enemy,r=A.turn(s,id);
+  if(!r)return;
+  save();
+  if(r.result==='run'){close();return}
+  if(r.result==='turn'){
+   const log=r.dealt?name(e)+' verliert '+r.dealt+' KP.':r.healed?'+'+r.healed+' KP geheilt.':name(e)+' bricht aus!';
+   impact=performance.now();
+   fight(log+' '+name(a)+' verliert '+r.taken+' KP.'+(r.switched?' '+name(s.team[0])+' übernimmt.':''));
+   return;
+  }
+  const won=r.result==='win',caught=r.result==='catch';
+  screen('Kampf beendet',won?'Sieg über '+name(e):caught?name(e)+' gefangen!':'Team erschöpft');
+  const row=box('row box portraitRow');drawMon(art(row),caught?e:a);
+  const text=box('',row);
+  if(r.result==='loss')el('p','','Lina hat dein Team wieder geheilt. Probiere einen anderen Gegner!',text);
+  else{
+   el('b','',won?'+'+r.gold+' Taler':r.reserve?'In deiner Reserve':'Neu im Team',text);
+   el('p','',name(a)+' +'+r.xp+' EP'+(r.levelUp?' · Level '+a.level+'!':''),text);
+   el('p','status',objective());
+  }
+  button('Weiter',close,'wide main');button('Team ansehen',team);
+ }
+ return {ready,save,challenge,hint,tapHint,resting,talk,animate};
+})();

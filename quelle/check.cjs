@@ -4,4 +4,4 @@ const a=w.path(ax,ay,bx,by);assert(a.length>0&&a.every(t=>w.walk(t.x,t.y)));asse
 }
 for(const file of ['shade.webp','town.webp','night.webp','height.png','actors.webp','mons.webp'])assert(fs.statSync(__dirname+'/../'+file).size>50000)
 assert(!/localStorage|fetch\(|supabase|indexedDB/.test(fs.readFileSync(__dirname+'/../preview.js','utf8')))
-console.log('Wege, Animations- und Lichtdateien geprüft. Kein Spielstandzugriff.')
+console.log('Wege, Animations- und Lichtdateien geprüft. Die Darstellung selbst greift auf keinen Spielstand zu.')

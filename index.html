@@ -25,25 +25,31 @@
  #browse{top:64px}#dex{width:min(580px,94vw)}.card{display:grid;grid-template-columns:42% 58%;align-items:center;padding:10px 14px}
  .stage{grid-row:1/4;grid-column:1}#portrait{width:100%;height:auto}.cardTop,.selector,#description{grid-column:2}
 }
-</style></head>
+</style><link rel="stylesheet" href="play.css?v=1"></head>
 <body>
 <div id="base" aria-hidden="true"></div><canvas id="scene" aria-label="Sonnenruh mit Laubfenn erkunden. Zum Laufen ein Ziel antippen."></canvas><div id="evening"></div><div id="sun"></div><div id="edges"></div>
 <header class="top">
 <div class="place glass"><div class="mark"><svg viewBox="0 0 36 36"><path d="M7 25Q2 12 28 5Q33 29 13 29Z" fill="#d2f67b" stroke="#103e2c"/><path d="M6 31Q12 23 24 12M14 22L14 15M18 18L24 18" stroke="#237046" stroke-width="2.5"/><path d="M6 6V12M3 9H9" stroke="#fff4b8"/></svg></div><div><small>WEEDMON · 3D</small><strong id="place">Sonnenruh</strong></div></div>
 <div class="glass zoom"><button id="minus" aria-label="Herauszoomen"><svg viewBox="0 0 24 24"><path d="M5 12H19"/></svg></button><button id="plus" aria-label="Heranzoomen"><svg viewBox="0 0 24 24"><path d="M5 12H19M12 5V19"/></svg></button><i class="line"></i><button id="tune" aria-label="Grafikoptionen" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M3 7H7M12 7H21M3 17H13M18 17H21"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg></button></div>
 </header>
-<div id="panel" class="glass" hidden><b>Grafikvorschau</b><p>Erkunde das Dorf und die Brücke. Dein Spielstand bleibt unberührt.</p><div role="group" aria-label="Darstellungsmodus"><button data-mode="0">Sparsam</button><button data-mode="1" aria-pressed="true">Auto</button><button data-mode="2">Fein</button></div><span id="fps"></span></div>
+<div id="panel" class="glass" hidden><b>Grafik</b><p>Die 3D-Beta hat einen eigenen lokalen Spielstand.</p><div role="group" aria-label="Darstellungsmodus"><button data-mode="0">Sparsam</button><button data-mode="1" aria-pressed="true">Auto</button><button data-mode="2">Fein</button></div><span id="fps"></span></div>
 <button id="browse" class="glass" aria-haspopup="dialog" aria-controls="dex"><svg viewBox="0 0 24 24" fill="currentColor" style="fill:currentColor;stroke:none" aria-hidden="true"><ellipse cx="4" cy="10" rx="2.1" ry="3"/><ellipse cx="9" cy="6" rx="2.25" ry="3.3"/><ellipse cx="15" cy="6" rx="2.25" ry="3.3"/><ellipse cx="20" cy="10" rx="2.1" ry="3"/><path d="M5 18Q5 16 9 12Q12 9 15 12Q19 16 19 18C19 23 14 20 12 20S5 23 5 18"/></svg>Mons</button>
+<button id="team" class="glass" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8v-2a7 5 0 0 1 14 0v2M4 10Q4 6 8 6h8q4 0 4 4v9q0 3-3 3H7q-3 0-3-3Z"/><path d="M8 18v-4h8v4M10 10h4"/></svg>Team</button>
+<dialog id="play" aria-labelledby="heading">
+ <header><div><small id="eyebrow"></small><h2 id="heading"></h2></div><button id="leave" aria-label="Schließen">×</button></header>
+ <section id="content"></section>
+</dialog>
+<div id="unsaved" role="alert" hidden>Speichern nicht möglich · Nur diese Sitzung</div>
 <dialog id="dex" aria-labelledby="monName">
  <div class="card">
   <div class="cardTop"><strong id="type"></strong><span id="counter"></span><button id="close" aria-label="Schließen"><svg viewBox="0 0 24 24"><path d="M6 6L18 18M6 18L18 6"/></svg></button></div>
   <div class="stage"><canvas id="portrait" width="240" height="240" aria-hidden="true"></canvas></div>
   <div class="selector"><button id="back" aria-label="Vorheriges Mon"><svg viewBox="0 0 24 24"><path d="M15 5L8 12L15 19"/></svg></button><h2 id="monName" aria-live="polite"></h2><button id="forward" aria-label="Nächstes Mon"><svg viewBox="0 0 24 24"><path d="M9 5L16 12L9 19"/></svg></button></div>
-  <p id="description"></p>
+  <p id="description"></p><button id="challenge" hidden></button>
  </div>
 </dialog>
-<div id="tip" class="glass tip" role="status">Tippe auf einen Weg oder ein Mon</div>
-<nav class="toolbar glass" aria-label="Vorschau"><button id="day" aria-pressed="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.3"/><path d="M12 2V4M12 20V22M2 12H4M20 12H22M5 5L6.5 6.5M17.5 17.5L19 19M5 19L6.5 17.5M17.5 6.5L19 5"/></svg>Tag</button><button id="night" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M21 13A9 9 0 1 1 11 3A8 8 0 0 0 21 13Z"/><path d="M17 3V8M14.5 5.5H19.5"/></svg>Nacht</button><i class="line"></i><button id="walk"><svg viewBox="0 0 24 24"><circle cx="5" cy="6" r="3"/><circle cx="19" cy="18" r="3"/><path d="M8 6H17Q21 6 21 9Q21 12 17 12H7Q3 12 3 15Q3 18 7 18H16"/></svg><span id="route">Zur Brücke</span></button></nav>
+<div id="tip" class="glass tip" role="status">Tippe auf Ruben mit dem ! oder ein Mon</div>
+<nav class="toolbar glass" aria-label="Unterwegs"><button id="day" aria-pressed="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.3"/><path d="M12 2V4M12 20V22M2 12H4M20 12H22M5 5L6.5 6.5M17.5 17.5L19 19M5 19L6.5 17.5M17.5 6.5L19 5"/></svg>Tag</button><button id="night" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M21 13A9 9 0 1 1 11 3A8 8 0 0 0 21 13Z"/><path d="M17 3V8M14.5 5.5H19.5"/></svg>Nacht</button><i class="line"></i><button id="walk"><svg viewBox="0 0 24 24"><circle cx="5" cy="6" r="3"/><circle cx="19" cy="18" r="3"/><path d="M8 6H17Q21 6 21 9Q21 12 17 12H7Q3 12 3 15Q3 18 7 18H16"/></svg><span id="route">Zur Brücke</span></button></nav>
 <div class="load" id="load">Sonnenruh wird geladen …</div>
-<script src="world.js"></script><script src="preview.js?v=2"></script>
+<script src="world.js"></script><script src="adventure.js?v=1"></script><script src="preview.js?v=3"></script><script src="play.js?v=1"></script>
 </body></html>
