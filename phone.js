@@ -81,7 +81,7 @@ function createPhone({s,fast,save,screen,close,el,box,button,art,drawMon,health,
  function tasks(note=''){
   page('Aufgaben',home,'Ältester Ruben');
   if(note)el('p','status',note);
-  const goals=['Gewinne drei Kämpfe gegen wilde Mons. Ein Fang zählt für die nächste Aufgabe.','Sammle vier verschiedene Arten in Team und Reserve. Dein Begleiter zählt mit.'];
+  const goals=['Gewinne drei Kämpfe gegen wilde Mons. Ein Fang zählt für die nächste Aufgabe.','Sammle vier verschiedene Arten in Team und Reserve. Dein Starter zählt mit.'];
   const prizes=['60 Taler und 2 Heiltränke','40 Taler und 3 Supersteine'];
   for(let i=0;i<2;i++){
    const done=i<s.quest,active=i===s.quest,q=box('box questCard');

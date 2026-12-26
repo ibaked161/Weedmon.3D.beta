@@ -70,7 +70,7 @@ Jeder besiegte Gegner gibt doppelte EP und Taler gegenüber einem wilden Mon auf
 2. Tippe direkt auf ein wildes Mon und wähle den Kampf. Blubbi ist ein guter erster Gegner, weil Blatthieb gegen Wasser besonders stark ist. Jeder Zug zeigt dir die aktuelle Fangchance. Ein Fang zählt für deine Sammlung, ein Sieg für Rubens erste Aufgabe.
 3. Heilerin Lina neben dem roten Haus heilt alle kostenlos. Bei Mira am blauen Haus kaufst du Fangsteine, Supersteine und Heiltränke. Tippe auf die Figuren, um mit ihnen zu sprechen.
 4. Hole nach drei Siegen deine Belohnung bei Ruben ab. Für „Sammelfieber“ zählen vier verschiedene Arten einschließlich Laubfenn.
-5. Unter **Team** kannst du unter **Figur & Name ändern** deine Figur, dein Outfit und deinen Namen anpassen, deinen Fortschritt ansehen und den ersten Kämpfer wechseln. Ab dem siebten Mon landen Fänge in der Reserve. Auf der Karte folgt dir dein Starter, auch wenn ein anderes Mon zuerst kämpft.
+5. Unter **Team** kannst du unter **Figur & Name ändern** deine Figur, dein Outfit und deinen Namen anpassen, deinen Fortschritt ansehen und den ersten Kämpfer wechseln. Ab dem siebten Mon landen Fänge in der Reserve. Auf der Karte folgt dir immer dein aktives Mon. Laubfenn und Hainfenn haben eigene Laufbilder für jede Richtung, alle anderen Mons nutzen ihre Animation aus der Wildnis.
 
 Tippe auf einen Weg zum Laufen oder nutze „Zur Brücke“. Tippen neben oder unter der unteren Leiste löst wie im Hauptspiel keinen Laufbefehl aus. Tag, Nacht, Zoom und Grafikmodus bleiben umschaltbar. Unter „Mons“ kannst du alle 32 Porträts durchblättern. Besiegte und gefangene Mons tauchen nach 45 Sekunden wieder auf.
 
@@ -104,7 +104,7 @@ Sturmfalke kommt unter anderem auf Wiesen vor, Flockenrobbe im Schneefeld und am
 
 Unter **Mons → Entwicklung ansehen** kannst du dir die Verwandlung einer Grundform oder ihrer Entwicklung jederzeit ansehen. Die Vorschau verändert weder den Spielstand noch das Bestiarium.
 
-Ein Stern am **Team** zeigt, dass ein Mon bereit ist. Tippe nach einem Sieg oder Fang oder in der Teamliste auf **Entwickeln**. Das geht auch in der Reserve und mit Mons aus älteren Spielständen. Du kannst die Werte vergleichen und mit **Später** zurückkehren. **Jetzt entwickeln** ist endgültig. Das Spiel speichert die neue Form vor der Animation. Level und EP bleiben erhalten, die KP werden anteilig umgerechnet. Hainfenn folgt dir nach der Entwicklung durch Sonnenruh.
+Ein Stern am **Team** zeigt, dass ein Mon bereit ist. Tippe nach einem Sieg oder Fang oder in der Teamliste auf **Entwickeln**. Das geht auch in der Reserve und mit Mons aus älteren Spielständen. Du kannst die Werte vergleichen und mit **Später** zurückkehren. **Jetzt entwickeln** ist endgültig. Das Spiel speichert die neue Form vor der Animation. Level und EP bleiben erhalten, die KP werden anteilig umgerechnet. Ist Hainfenn dein aktives Mon, folgt es dir durch die Welt.
 
 Du kannst die Animation überspringen. Wenn auf deinem Gerät „Bewegung reduzieren“ aktiv ist, erscheint die neue Form sofort.
 

@@ -5,14 +5,16 @@ gameplay=(()=>{
  A.prepare(s);field.restore(s);land.restoreLoot(s.treasure);look=s.look;
  const network=healerNetwork(s,MW);
  function syncPartner(){
-  partnerKind=s.guide.hainfenn.evolved?7:6;
+  // The first Mon in the team walks with you, including after a swap in battle.
+  partnerKind=index(s.team[0]);
   canvas.setAttribute('aria-label','Die Welt mit '+species[partnerKind][0]+' erkunden');
  }
+ const index=m=>A.ids.indexOf(m.id);
  syncPartner();
  const dialog=$('play'),content=$('content'),leave=$('leave');
- const index=m=>A.ids.indexOf(m.id),name=m=>A.rivals[m.id]?.[0]||species[index(m)][0];
+ const name=m=>A.rivals[m.id]?.[0]||species[index(m)][0];
  function save(){
-  travel.remember();
+  syncPartner();travel.remember();
   s.position=[Math.floor(hero.x),Math.floor(hero.y)];
   $('unsaved').hidden=store.save();phone.badge();
   const ready=s.team.some(A.canEvolve)||s.reserve.some(A.canEvolve);
@@ -135,7 +137,7 @@ gameplay=(()=>{
    });
   }
   members(s.team,false);members(s.reserve,true);
-  el('small','','Das aktive Mon kämpft zuerst. '+species[partnerKind][0]+' begleitet dich auf der Karte.');
+  el('small','','Das aktive Mon kämpft zuerst und begleitet dich auf der Karte.');
   button('Figur & Name ändern',()=>customize(false),'wide').id='editHero';
   el('small','wide',$('unsaved').hidden?'Spielstand lokal auf diesem Gerät gespeichert.':'Speichern nicht möglich. Dein Fortschritt gilt nur für diese Sitzung.');
  }
@@ -395,7 +397,7 @@ gameplay=(()=>{
    button('Jetzt entwickeln',()=>{
     const result=A.evolve(s,m);
     if(!result)return;
-    syncPartner();save();showEvolution(result.from,false,team);
+    save();showEvolution(result.from,false,team);
    },'wide main').id='confirmEvo';
    button('Später',team);
   },'wide evolveButton');
@@ -416,7 +418,7 @@ gameplay=(()=>{
  function collector(){
   screen('Weedmon-Ankauf · '+s.gold+' Taler','Sammler Bodo');
   const reserve=s.reserve.filter(m=>!A.partner(m.id));
-  el('p','',reserve.length?'Welches Mon aus deiner Reserve möchtest du verkaufen?':'Ich kaufe Mons aus deiner Reserve. Wenn sechs Mons im Team sind, landen weitere Fänge dort. Dein Begleiter bleibt bei dir.');
+  el('p','',reserve.length?'Welches Mon aus deiner Reserve möchtest du verkaufen?':'Ich kaufe Mons aus deiner Reserve. Wenn sechs Mons im Team sind, landen weitere Fänge dort. Dein Starter bleibt bei dir.');
   for(const m of reserve){
    const row=box('row box member');drawMon(art(row),m);
    const desc=box('',row);el('b','',name(m),desc);el('small','','Level '+m.level,desc);

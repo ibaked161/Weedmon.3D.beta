@@ -124,7 +124,24 @@ const wild=[
  [3,107.53,126.6,1.87,-1],[4,121.85,127.58,2.72],[5,112.18,130.23,2.11],
  [4,138.88,126.28,2.72,-1],[1,144.35,128.42,2.38],[2,132.54,126.53,1.98,-1]
 ].map(([kind,x,y,size,dir=1],i)=>({kind,x,y,size,dir,homeX:x,homeY:y,phase:i*2.7}));
+// Only Laubfenn and Hainfenn have walk cycles for every direction. All other
+// companions use the animated poses that the wild Mons use as well.
+const companionSizes=[2.7,2.2,1.93,1.87,2.5,2.11,2.16,2.54,2.5,2.35,2.4];
+function companion(){
+ if(partnerKind===6||partnerKind===7)return null;
+ const extra=Adventure.extra[Adventure.ids[partnerKind]];
+ return {
+  sheet:extra?ArenaArt.sheet(extra[1]):partnerKind<6?mons:evolved,
+  row:extra?extra[2]:partnerKind<6?partnerKind:partnerKind-7,
+  size:companionSizes[partnerKind]??(species[partnerKind][1]==='Stein'?2.45:2.2)
+ };
+}
+function hover(kind,u){
+ return species[kind][1]==='Luft'?.34+.09*sin(u):kind===5?.34*Math.max(0,sin(u))**2:kind===2||kind===9?.27+.07*sin(u*2):0;
+}
 function animateMons(t){
+ fox.lift=hover(partnerKind,t*2.6);
+ if(Math.abs(fox.dir)===1)fox.side=fox.dir;
  for(const m of [...wild,...land.mons]){
   const u=t*2.6+m.phase;
   if(m.step){
@@ -135,7 +152,7 @@ function animateMons(t){
    m.x=m.homeX+.42*sin(u*.53);
    m.y=m.homeY+.24*cos(u);
   }
-  m.lift=species[m.kind][1]==='Luft'?.34+.09*sin(u):m.kind===5 ? .34*Math.max(0,sin(u))**2:m.kind===2 ? .27+.07*sin(u*2):0;
+  m.lift=hover(m.kind,u);
  }
 }
 const dex=$('dex'),portrait=$('portrait').getContext('2d');
@@ -278,13 +295,15 @@ function actor(m,t,ride){
  if(isFox&&ride)return;
  if(isWild&&gameplay?.resting(m))return;
  const x=m.x,y=m.y*sy;if(x<(-X/S)-2||x>(W-X)/S+2||y<-Y/S-2||y>(H-Y)/S+2)return;
- const mounted=isHero&&ride;
- const phase=walking?Math.floor(m.walk*2)%8:0,dir=Math.abs(m.dir),row=isWild?m.kind:isNPC?6:isFox?3+dir:dir,col=mounted?ride.col:isWild?Math.floor(t*species[m.kind][3]+m.phase)%8:isNPC?m.index:isFox&&!walking&&!minimal?Math.floor(t*3)%8:phase;
+ const mounted=isHero&&ride,pal=isFox?companion():null;
+ // These poses look to the left, the walk cycles look to the right.
+ const flip=pal?(m.side??1)===1:m.dir===-1;
+ const phase=walking?Math.floor(m.walk*2)%8:0,dir=Math.abs(m.dir),row=isWild?m.kind:isNPC?6:isFox?3+dir:dir,col=mounted?ride.col:pal?(minimal&&!walking?0:Math.floor(t*species[partnerKind][3])%8):isWild?Math.floor(t*species[m.kind][3]+m.phase)%8:isNPC?m.index:isFox&&!walking&&!minimal?Math.floor(t*3)%8:phase;
  const grown=isFox&&partnerKind===7;
  const extra=isWild&&Adventure.extra[Adventure.ids[m.kind]];
- const [sheet,paintRow]=mounted?[ride.sheet,ride.row]:extra?[ArenaArt.sheet(extra[1]),extra[2]]:isHero?costume(look,dir):grown?[evolved,4+dir]:[isWild?mons:actors,row],lift=mounted?ride.lift:m.lift||0;
+ const [sheet,paintRow]=mounted?[ride.sheet,ride.row]:pal?[pal.sheet,pal.row]:extra?[ArenaArt.sheet(extra[1]),extra[2]]:isHero?costume(look,dir):grown?[evolved,4+dir]:[isWild?mons:actors,row],lift=mounted?ride.lift:m.lift||0;
  const cell=mounted?180:240,feet=mounted?.692:.766;
- let size=mounted?4.7:isWild?m.size:isFox?(grown?2.54:2.16):isHero?2.83:m.small?1.83:2.31;
+ let size=mounted?4.7:isWild?m.size:isFox?(pal?.size??(grown?2.54:2.16)):isHero?2.83:m.small?1.83:2.31;
  const breathe=Math.sin(t*3.5+x)*.014;let tall=size*(1+(walking?0:breathe));
  if(isNPC)m.hit=[X+x*S,Y+(y-.29*tall)*S,Math.max(19,size*S*.245),Math.max(23,tall*S*.35)];
  if(isWild||isFox){
@@ -302,7 +321,7 @@ function actor(m,t,ride){
  }
  if(mounted?!ride.swim:!hiddenFeet){
  ellipse(0,0,size*.19,size*.061,'#1b13282f');ellipse(.02,.016,size*.13,size*.044,'#17122b4a');
- if(!mounted&&!isWild&&shade.complete&&shade.naturalWidth&&mode!==0&&(mode===2||autoScale>=.85)){
+ if(!mounted&&!isWild&&!pal&&shade.complete&&shade.naturalWidth&&mode!==0&&(mode===2||autoScale>=.85)){
  ctx.save();ctx.globalAlpha=.31-night*.14;ctx.transform(m.dir===-1?-.82:.82,.1,-.77+night*1.52,.23,0,0);ctx.drawImage(shadowFor(sheet),col*120+1,paintRow*120+1,118,118,-size*.5,-tall*.766,size,tall);ctx.restore()
  }
  if(isHero){ctx.strokeStyle='#fffdba';ctx.lineWidth=.039;ctx.globalAlpha=.78;ctx.beginPath();ctx.ellipse(0,0,.54,.265,0,0,2*PI);ctx.stroke();ctx.globalAlpha=1}
@@ -311,13 +330,13 @@ function actor(m,t,ride){
  if(m.kind===0&&night>.05&&mode!==0)glow(.93,-1.03,.82,'rgba(255,131,32,'+night*.49+')');
  const cover=mounted&&ride.fly?null:foregroundMask(m,x,y-lift);
  if(cover){
-  ink.clearRect(0,0,240,240);ink.save();if(m.dir===-1){ink.translate(240,0);ink.scale(-1,1)}
+  ink.clearRect(0,0,240,240);ink.save();if(flip){ink.translate(240,0);ink.scale(-1,1)}
   ink.drawImage(sheet,col*cell+2,paintRow*cell+2,cell-4,cell-4,0,0,240,240);ink.restore();
 
   if(cover){ink.globalCompositeOperation='destination-out';ink.drawImage(occluder,(cover[0]/size+.5)*240,(cover[1]/tall+feet)*240,720/size,720/tall)}
   ink.globalCompositeOperation='source-over';ctx.drawImage(sprite,-size*.5,-tall*feet,size,tall)
  }else{
-  if(m.dir===-1)ctx.scale(-1,1);
+  if(flip)ctx.scale(-1,1);
   ctx.drawImage(sheet,col*cell+2,paintRow*cell+2,cell-4,cell-4,-size*.5,-tall*feet,size,tall)
  }
  ctx.restore()
