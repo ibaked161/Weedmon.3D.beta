@@ -72,7 +72,7 @@ Jeder besiegte Gegner gibt doppelte EP und Taler gegenüber einem wilden Mon auf
 4. Hole nach drei Siegen deine Belohnung bei Ruben ab. Für „Sammelfieber“ zählen vier verschiedene Arten einschließlich Laubfenn.
 5. Unter **Team** kannst du unter **Figur & Name ändern** deine Figur, dein Outfit und deinen Namen anpassen, deinen Fortschritt ansehen und den ersten Kämpfer wechseln. Ab dem siebten Mon landen Fänge in der Reserve. Auf der Karte folgt dir dein Starter, auch wenn ein anderes Mon zuerst kämpft.
 
-Tippe auf einen Weg zum Laufen oder nutze „Zur Brücke“. Tag, Nacht, Zoom und Grafikmodus bleiben umschaltbar. Unter „Mons“ kannst du alle 32 Porträts durchblättern. Besiegte und gefangene Mons tauchen nach 45 Sekunden wieder auf.
+Tippe auf einen Weg zum Laufen oder nutze „Zur Brücke“. Tippen neben oder unter der unteren Leiste löst wie im Hauptspiel keinen Laufbefehl aus. Tag, Nacht, Zoom und Grafikmodus bleiben umschaltbar. Unter „Mons“ kannst du alle 32 Porträts durchblättern. Besiegte und gefangene Mons tauchen nach 45 Sekunden wieder auf.
 
 ## Reiten, Schwimmen und Fliegen
 

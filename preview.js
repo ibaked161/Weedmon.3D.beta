@@ -218,7 +218,16 @@ $('walk').onclick=()=>{
  if(!onSquare()){gameplay?.phone.world();return}
  if(hero.x>130)go(111,126,true);else go(141,127,true)
 };
-canvas.addEventListener('pointerdown',e=>{if(!$('panel').hidden){quiet();return}if(!e.isPrimary||!S)return;
+// As in the main game, the strip with the bottom bar and the home indicator never
+// starts a walk. The upright bar used indoors in landscape only blocks below it.
+function belowBar(y){
+ for(const bar of document.querySelectorAll('.toolbar')){
+  const r=bar.getBoundingClientRect();
+  if(r.height&&y>=(r.width>r.height?r.top:r.bottom))return true;
+ }
+ return false;
+}
+canvas.addEventListener('pointerdown',e=>{if(!$('panel').hidden){quiet();return}if(!e.isPrimary||!S||belowBar(e.clientY))return;
  if(rooms?.active){rooms.tap(e.clientX,e.clientY);return}
  const u=(e.clientX-X)/S,v=(e.clientY-Y)/S,d=land.hit(u,v);
  if(d&&gameplay){gameplay.explore(d);return}
