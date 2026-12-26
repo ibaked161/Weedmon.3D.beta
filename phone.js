@@ -8,7 +8,7 @@ function createPhone({s,save,screen,close,el,box,button,art,drawMon,health,vital
  places.push(ruben,bridge);
  const insideMap=(x,y)=>Number.isInteger(x)&&Number.isInteger(y)&&x>=96&&x<=151&&y>=112&&y<=142;
  const at=(x,y)=>places.find(d=>d.x===x&&d.y===y)||{x,y,label:'Wegpunkt'};
- const owned=id=>id==='leafenn'||s.guide[id].caught>0;
+ const owned=id=>id==='leafenn'||s.guide[id].caught>0||s.guide[id].evolved>0;
  const known=id=>owned(id)||s.guide[id].fought>0;
  const found=()=>A.ids.filter(known).length;
  let target=null,walking=false,afterExit=false;
@@ -50,7 +50,7 @@ function createPhone({s,save,screen,close,el,box,button,art,drawMon,health,vital
    icon(box('appIcon',b),key);el('b','',title,b);el('small','',desc,b);
   }
   app('map','Karte',target?.label||'Ziel wählen',()=>map());
-  app('guide','Bestiarium',found()+' / 7 entdeckt',guide);
+  app('guide','Bestiarium',found()+' / '+A.ids.length+' entdeckt',guide);
   app('bag','Tasche',s.potions+(s.potions===1?' Heiltrank':' Heiltränke'),()=>bag());
   app('tasks','Aufgaben',s.quest+' / 2 erledigt',()=>tasks());
   const task=button('',()=>tasks(),'wide phoneTask');
@@ -62,7 +62,7 @@ function createPhone({s,save,screen,close,el,box,button,art,drawMon,health,vital
  function tasks(note=''){
   page('Aufgaben',home,'Ältester Ruben');
   if(note)el('p','status',note);
-  const goals=['Gewinne drei Kämpfe gegen wilde Mons. Ein Fang zählt für die nächste Aufgabe.','Sammle vier verschiedene Arten in Team und Reserve. Laubfenn zählt mit.'];
+  const goals=['Gewinne drei Kämpfe gegen wilde Mons. Ein Fang zählt für die nächste Aufgabe.','Sammle vier verschiedene Arten in Team und Reserve. Dein Begleiter zählt mit.'];
   const prizes=['60 Taler und 2 Heiltränke','40 Taler und 3 Supersteine'];
   for(let i=0;i<2;i++){
    const done=i<s.quest,active=i===s.quest,q=box('box questCard');
@@ -193,16 +193,16 @@ function createPhone({s,save,screen,close,el,box,button,art,drawMon,health,vital
   paint();
  }
  function guide(){
-  page('Bestiarium',home,found()+' / 7 entdeckt');
-  const bar=box('hp');el('i','','',bar).style.width=(found()/7*100)+'%';
-  el('p','guideHint',found()===7?'Du hast alle sieben Arten entdeckt!':'Kämpfe gegen wilde Mons, um ihre Einträge freizuschalten.');
+  page('Bestiarium',home,found()+' / '+A.ids.length+' entdeckt');
+  const bar=box('hp');el('i','','',bar).style.width=(found()/A.ids.length*100)+'%';
+  el('p','guideHint',found()===A.ids.length?'Alle Formen entdeckt!':'Kämpfe gegen wilde Mons oder entwickle dein Team, um Einträge freizuschalten.');
   const grid=box('guideGrid');
   [...A.ids].sort((a,b)=>Number(known(b))-Number(known(a))).forEach(id=>{
    const m={id},b=button('',()=>detail(id),'',grid,!known(id));
    b.dataset.species=id;
    if(known(id)){
     drawMon(art(b,160),m,0,0,0,160);
-    el('b','',name(m),b);el('small','',id==='leafenn'?'Partner':owned(id)?'Gefangen':'Entdeckt',b);
+    el('b','',name(m),b);el('small','',s.guide[id].evolved?'Entwickelt':id==='leafenn'?'Starter':owned(id)?'Gefangen':'Entdeckt',b);
    }else{
     const silhouette=art(b,160);
     drawMon(silhouette,m,0,0,0,160);
@@ -228,7 +228,16 @@ function createPhone({s,save,screen,close,el,box,button,art,drawMon,health,vital
   const types=fn=>[...new Set(A.ids.filter(other=>fn({id:other})).map(other=>A.stats[other][0]))].join(', ')||'–';
   el('small','','Stark gegen '+types(other=>A.factor(m,other)>1),stats);
   el('small','','Anfällig für '+types(other=>A.factor(other,m)>1),stats);
-  if(id==='leafenn'){el('p','','Laubfenn begleitet dich auf dem Dorfplatz und am Silberfluss.');return}
+  const line=A.lines[id],base=A.previous[id];
+  if(line){
+   if(known(line.into))button('Ab Level '+line.level+' → '+name({id:line.into}),()=>detail(line.into),'wide');
+   else el('p','guideHint','Entwicklung ab Level '+line.level);
+  }
+  if(base){
+   el('p','guideHint','Entwickelt aus '+name({id:base})+' · '+entry.evolved+'× entwickelt');
+   button('Zur Grundform',()=>detail(base),'wide');return;
+  }
+  if(id==='leafenn'){el('p','guideHint','Dein erstes Mon in Sonnenruh.');return}
   el('div','caption','Fundorte');
   for(const spawn of wild.filter(w=>w.kind===k)){
    const x=Math.floor(spawn.homeX),y=Math.floor(spawn.homeY);

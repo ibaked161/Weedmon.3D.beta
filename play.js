@@ -3,6 +3,11 @@
 gameplay=(()=>{
  const A=Adventure,store=A.open(()=>window.localStorage),s=store.state;
  A.prepare(s);look=s.look;
+ function syncPartner(){
+  partnerKind=s.guide.hainfenn.evolved?7:6;
+  canvas.setAttribute('aria-label','Sonnenruh mit '+species[partnerKind][0]+' erkunden');
+ }
+ syncPartner();
  const dialog=$('play'),content=$('content'),leave=$('leave');
  const index=m=>A.ids.indexOf(m.id),name=m=>species[index(m)][0];
  const [px,py]=s.position;
@@ -13,6 +18,9 @@ gameplay=(()=>{
  function save(){
   s.position=[Math.floor(hero.x),Math.floor(hero.y)];
   $('unsaved').hidden=store.save();phone.badge();
+  const ready=s.team.some(A.canEvolve)||s.reserve.some(A.canEvolve);
+  $('team').classList.toggle('canEvolve',ready);
+  $('team').setAttribute('aria-label',ready?'Team · Entwicklung möglich':'Team');
  }
  window.addEventListener('pagehide',save);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
@@ -52,10 +60,7 @@ gameplay=(()=>{
   const c=el('canvas','','',parent);c.width=c.height=size;return c.getContext('2d');
  }
  function drawMon(g,m,col=0,x=0,y=0,size=120,mirror=false){
-  const k=index(m),companion=k===6;
-  g.save();g.translate(x+size/2,y+size/2);if(mirror)g.scale(-1,1);
-  const lift=[-.09,-.09,.05,0,-.10,0,0][k];
-  g.drawImage(companion?actors:mons,col*240+2,(companion?3:k)*240+2,236,236,-size*.5,size*(lift-.5),size,size);g.restore();
+  paintMon(g,index(m),col,x,y,size,mirror);
  }
  function health(m,parent){
   const bar=box('hp',parent),ratio=m.hp/A.max(m);
@@ -114,12 +119,15 @@ gameplay=(()=>{
     drawMon(art(row),m);
     const info=box('',row);el('b','',name(m),info);el('small','',vitals(m),info);health(m,info);
     el('small','',m.level===250?'Maximallevel':m.xp+' / '+A.threshold(m)+' EP',info);
+    const line=A.lines[m.id];
+    if(line&&!A.canEvolve(m))el('small','','Entwicklung ab Lv. '+line.level,info);
     if(main)el('span','status','Aktiv',row);
     else button(reserve?'Tauschen':'Einsetzen',()=>{A.lead(s,i,reserve);save();team()},'',row,!m.hp);
+    if(A.canEvolve(m))offer(m);
    });
   }
   members(s.team,false);members(s.reserve,true);
-  el('small','','Das aktive Mon kämpft zuerst. Laubfenn begleitet dich auf der Karte.');
+  el('small','','Das aktive Mon kämpft zuerst. '+species[partnerKind][0]+' begleitet dich auf der Karte.');
   button('Figur & Name ändern',()=>customize(false),'wide').id='editHero';
   el('small','wide',$('unsaved').hidden?'Spielstand lokal auf diesem Gerät gespeichert.':'Speichern nicht möglich. Dein Fortschritt gilt nur für diese Sitzung.');
  }
@@ -134,7 +142,7 @@ gameplay=(()=>{
    lina:'Ich versorge alle deine Weedmons, auch die in der Reserve. Das kostet dich nichts.',
    mira:'Mit einem Fangstein kannst du wilde Weedmons fangen. Schwäche sie zuerst im Kampf!',
    tom:'Blubbi liebt Wasser. Mit Laubfenns Blatthieb hast du einen Vorteil.',
-   elli:'Tippe auf „Mons“ und wische über das Bild. So siehst du alle sieben aus der Nähe.',
+   elli:'Tippe auf „Mons“ und wische über das Bild. Dort kannst du dir auch die Entwicklungen ansehen.',
    jost:'Auf dem Weg zur Brücke triffst du Mooskrabb. Gegen seinen Steinpanzer helfen Wasser und Natur.'
   };
   el('p','',lines[n.id],row);
@@ -178,6 +186,9 @@ gameplay=(()=>{
  }
  const resting=m=>s.cooldown[wild.indexOf(m)]>Date.now();
  function challenge(m){
+  const from=A.ids[selected],preview=$('previewEvo');
+  preview.hidden=!A.lines[from]&&!A.previous[from];
+  preview.onclick=()=>{dex.close();showEvolution(A.previous[from]||from,true,()=>{close();showMon(selected,m)})};
   const button=$('challenge');button.hidden=!m;button.onclick=null;
   if(!m)return;
   button.textContent='Gegen '+species[m.kind][0]+' kämpfen';
@@ -248,12 +259,45 @@ gameplay=(()=>{
    el('p','',name(a)+' +'+r.xp+' EP'+(r.levelUp?' · Level '+a.level+'!':''),text);
    el('p','status',objective());
   }
+  if(r.result!=='loss'&&A.canEvolve(a))offer(a);
   button('Weiter',close,'wide main');button('Team ansehen',team);
+ }
+ function offer(m){
+  button(name(m)+' entwickeln',()=>{
+   if(!A.canEvolve(m))return;
+   const dest={id:A.lines[m.id].into,level:m.level};
+   screen('Entwicklung · Level '+m.level,name(m)+' → '+name(dest));
+   const row=box('box row portraitRow');
+   drawMon(art(row),m);el('b','status','→',row);drawMon(art(row),dest);
+   const desc=box();
+   el('b','',A.stats[dest.id][4]+' · Stärke '+A.stats[dest.id][5],desc);
+   el('small','','Max. KP '+A.max(m)+' → '+A.max(dest)+' · Angriff '+A.stats[m.id][2]+' → '+A.stats[dest.id][2]+' · Abwehr '+A.stats[m.id][3]+' → '+A.stats[dest.id][3],desc);
+   el('p','','Level und EP bleiben erhalten. Die Entwicklung ist endgültig.');
+   button('Jetzt entwickeln',()=>{
+    const result=A.evolve(s,m);
+    if(!result)return;
+    syncPartner();save();showEvolution(result.from,false,team);
+   },'wide main').id='confirmEvo';
+   button('Später',team);
+  },'wide evolveButton');
+ }
+ function showEvolution(from,preview,done){
+  const into=A.lines[from].into;
+  screen(preview?'Vorschau · Entwicklung':'Entwicklung',name({id:from})+' verwandelt sich');
+  const g=art($('content'),640);g.canvas.id='evoStage';
+  const notice=el('p','evoNote',preview?'Vorschau ohne Änderung am Spielstand.':'Dein Mon entwickelt sich …');
+  notice.setAttribute('role','status');
+  const finish=button('Überspringen',null,'wide main');finish.id='evoNext';
+  playEvolution(g,from,into,drawMon,finish,()=>{
+   $('heading').textContent=name({id:into})+(preview?'':' ist da!');
+   notice.textContent=name({id:from})+' → '+name({id:into})+' · '+A.stats[into][4];
+   finish.textContent=preview?'Zurück zu Mons':'Zum Team';finish.onclick=done;
+  });
  }
  function collector(){
   screen('Weedmon-Ankauf · '+s.gold+' Taler','Sammler Bodo');
-  const reserve=s.reserve.filter(m=>m.id!=='leafenn');
-  el('p','',reserve.length?'Welches Mon aus deiner Reserve möchtest du verkaufen?':'Ich kaufe Mons aus deiner Reserve. Wenn sechs Mons im Team sind, landen weitere Fänge dort. Laubfenn bleibt bei dir.');
+  const reserve=s.reserve.filter(m=>!A.partner(m.id));
+  el('p','',reserve.length?'Welches Mon aus deiner Reserve möchtest du verkaufen?':'Ich kaufe Mons aus deiner Reserve. Wenn sechs Mons im Team sind, landen weitere Fänge dort. Dein Begleiter bleibt bei dir.');
   for(const m of reserve){
    const row=box('row box member');drawMon(art(row),m);
    const desc=box('',row);el('b','',name(m),desc);el('small','','Level '+m.level,desc);

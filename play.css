@@ -112,3 +112,10 @@
 .inside #phone{top:max(env(safe-area-inset-top),18px);left:auto;right:244px;transform:none}
 @media(max-width:520px){.inside #phone{top:calc(max(env(safe-area-inset-top),18px) + 51px);right:10px}}
 @media(max-height:460px) and (min-width:521px){.inside #phone{top:8px}}
+#play #evoStage{display:block;width:min(100%,48dvh);height:auto;margin:auto;border-radius:20px;box-shadow:0 0 0 1px #fff4bb42}
+#play .evoNote{text-align:center;margin:14px 0 2px;color:#ffe7ab;font-size:14px}
+#dex #previewEvo{width:100%;margin-top:8px;font-size:14px;color:#ffdf92}
+#play .evolveButton{color:#19392d;background:linear-gradient(110deg,#b3f2a4,#fce592);margin:0 0 10px}
+#play .evolveButton:before{content:'✦';font-size:18px}
+#team.canEvolve:after{content:'✦';position:absolute;right:0;top:-7px;color:#fff492;text-shadow:0 1px 5px #132f28;font-size:18px}
+@media(max-height:460px){#dex #previewEvo,#dex #challenge{grid-column:2;margin-top:3px;min-height:37px;height:37px}#play #evoStage{width:min(100%,42dvh)}}

@@ -38,6 +38,21 @@ function snapshot(name){
 (async()=>{
  await Promise.all(decoded);await new Promise(resolve=>setImmediate(resolve));
  frame(1000);snapshot('start');
+ const atlas=run('evolved');
+ assert.equal(atlas.naturalWidth,1920);assert.equal(atlas.naturalHeight,1680);
+ const cell=canvas(240,240).getContext('2d');
+ for(let row=0;row<7;row++)for(let col=0;col<8;col++){
+  cell.clearRect(0,0,240,240);
+  cell.drawImage(atlas,240*col,240*row,240,240,0,0,240,240);
+  const rgba=cell.getImageData(0,0,240,240).data;
+  let solid=0;
+  for(let i=0;i<240*240;i++)if(rgba[i*4+3]>8){
+   const x=i%240,y=Math.floor(i/240);
+   if(x<2||y<2||x>=238||y>=238)assert.fail('Clipped frame '+row+','+col+' at '+x+','+y);
+   solid++;
+  }
+  assert(solid>2000);
+ }
  assert.equal(run('mons.naturalHeight'),1440);
  assert.equal(run('mons.naturalWidth'),1920);
  assert.equal(run('new Set(wild.map(m=>m.kind)).size'),6);
@@ -48,7 +63,7 @@ function snapshot(name){
   assert.equal(elements.dex.open,true);assert.equal(run('selected'),id);elements.close.onclick();
  }
  elements.browse.onclick();
- for(let i=0;i<7;i++){
+ assert.equal(run('species.length'),11);for(let i=0;i<11;i++){
   const p=elements.portrait.getContext('2d').getImageData(0,0,240,240).data;
   assert(p.some(x=>x>0));elements.forward.onclick();
  }
@@ -60,5 +75,5 @@ function snapshot(name){
  elements.walk.onclick();run('for(let i=0;i<400;i++)move(.05);draw(10)');
  assert.equal(run('hero.x'),111.5);
  run('minimal=true;mode=0;resize();draw(0)');
- console.log('Mobile canvas, taps, 7 portraits, night, bridge, return and reduced motion OK');
+ console.log('Mobile canvas, taps, 11 portraits, night, bridge, return and reduced motion OK');
 })().catch(err=>{console.error(err);process.exitCode=1});

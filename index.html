@@ -7,7 +7,7 @@
 #base{position:absolute;inset:0 auto auto 0;width:3968px;height:1792px;transform-origin:0 0;will-change:transform;pointer-events:none}#base img{position:absolute;inset:0;width:100%;height:100%;display:block}#evening,#sun,#edges{pointer-events:none;position:absolute;inset:0}#sun{background:linear-gradient(120deg,#ffec9c57,transparent 42%)}#edges{background:radial-gradient(ellipse farthest-corner,transparent 42%,#0e201c58)}#evening{background:#0c154c39;opacity:0}
 #browse{position:absolute;right:18px;top:calc(max(env(safe-area-inset-top),18px) + 63px);color:#ffdf92;padding:0 15px}
 #panel:not([hidden])~#browse{display:none}
-#dex{background:#102d2b;color:#fff;border:1px solid #fff4bf54;border-radius:26px;box-shadow:0 18px 50px #001c1a66;padding:0;width:min(350px,92vw);text-align:center;max-height:96dvh}
+#dex{background:#102d2b;color:#fff;border:1px solid #fff4bf54;border-radius:26px;box-shadow:0 18px 50px #001c1a66;padding:0;width:min(350px,92vw);text-align:center;max-height:96dvh;touch-action:pan-y;overflow:auto;overscroll-behavior:contain}
 #dex::backdrop{background:#08191cb3}
 .card{padding:12px 16px 21px;background:radial-gradient(ellipse at 50% 35%,#336256,transparent 62%)}
 .cardTop,.selector{display:flex;align-items:center;justify-content:space-between}
@@ -21,11 +21,12 @@
 #dex button:hover{background:#ffffff33}
 #description{font-size:15px;line-height:1.45;min-height:4.35em;margin:10px 9px 0;color:#d8e9de;text-wrap:balance}
 @media(max-width:520px){#browse{right:10px;top:calc(max(env(safe-area-inset-top),18px) + 57px)}}
+@media(max-height:650px){#portrait{height:min(61vw,32dvh)}#description{min-height:2.9em}}
 @media(max-height:460px) and (min-width:500px){
  #browse{top:64px}#dex{width:min(580px,94vw)}.card{display:grid;grid-template-columns:42% 58%;align-items:center;padding:10px 14px}
  .stage{grid-row:1/4;grid-column:1}#portrait{width:100%;height:auto}.cardTop,.selector,#description{grid-column:2}
 }
-</style><link rel="stylesheet" href="play.css?v=3"></head>
+</style><link rel="stylesheet" href="play.css?v=4"></head>
 <body>
 <div id="base" aria-hidden="true"></div><canvas id="scene" aria-label="Sonnenruh mit Laubfenn erkunden. Zum Laufen ein Ziel antippen."></canvas><div id="evening"></div><div id="sun"></div><div id="edges"></div>
 <header class="top">
@@ -47,7 +48,7 @@
   <div class="cardTop"><strong id="type"></strong><span id="counter"></span><button id="close" aria-label="Schließen"><svg viewBox="0 0 24 24"><path d="M6 6L18 18M6 18L18 6"/></svg></button></div>
   <div class="stage"><canvas id="portrait" width="240" height="240" aria-hidden="true"></canvas></div>
   <div class="selector"><button id="back" aria-label="Vorheriges Mon"><svg viewBox="0 0 24 24"><path d="M15 5L8 12L15 19"/></svg></button><h2 id="monName" aria-live="polite"></h2><button id="forward" aria-label="Nächstes Mon"><svg viewBox="0 0 24 24"><path d="M9 5L16 12L9 19"/></svg></button></div>
-  <p id="description"></p><button id="challenge" hidden></button>
+  <p id="description"></p><button id="challenge" hidden></button><button id="previewEvo" hidden>Entwicklung ansehen</button>
  </div>
 </dialog>
 <div id="tip" class="glass tip" role="status">Tippe auf Ruben mit dem ! oder ein Mon</div>
@@ -57,5 +58,5 @@
  <button id="exitHouse"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3H4v18h7M9 12h12m-5-5 5 5-5 5"/></svg>Raus</button>
 </nav>
 <div class="load" id="load">Sonnenruh wird geladen …</div>
-<script src="world.js"></script><script src="adventure.js?v=3"></script><script src="preview.js?v=5"></script><script src="rooms.js?v=2"></script><script src="phone.js?v=1"></script><script src="play.js?v=3"></script>
+<script src="world.js"></script><script src="adventure.js?v=4"></script><script src="preview.js?v=6"></script><script src="rooms.js?v=3"></script><script src="phone.js?v=2"></script><script src="evolution.js?v=1"></script><script src="play.js?v=4"></script>
 </body></html>

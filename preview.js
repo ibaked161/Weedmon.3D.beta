@@ -6,18 +6,20 @@ let trail=[{...fox}],route=[],next=null,marker=null,tour=false,night=0,targetNig
 const photo=(file,ext='webp')=>{const i=new Image();i.src=file+'.'+ext;return i},day=photo('town'),actors=photo('actors','webp?v=2'),mons=photo('mons','webp?v=2'),dark=photo('night');
 const heightImage=photo("height","png"),shade=photo("shade","webp?v=2");
 let depths,gameplay=null,rooms=null;
-const wardrobe=photo('wardrobe');
-let look=0,wardrobeShade;
+const wardrobe=photo('wardrobe'),evolved=photo('evolutions');
+let look=0,partnerKind=6;
+const shadows=new Map();
 function shadowFor(sheet){
- if(sheet!==wardrobe)return shade;
- if(!wardrobeShade){
-  wardrobeShade=document.createElement('canvas');
-  wardrobeShade.width=960;wardrobeShade.height=1200;
-  const g=wardrobeShade.getContext('2d');
-  g.drawImage(sheet,0,0,960,1200);g.globalCompositeOperation='source-in';
-  g.fillStyle='#241a31';g.fillRect(0,0,960,1200);
+ if(sheet===actors)return shade;
+ if(!shadows.has(sheet)){
+  const mask=document.createElement('canvas');
+  mask.width=sheet.naturalWidth/2;mask.height=sheet.naturalHeight/2;
+  const g=mask.getContext('2d');
+  g.drawImage(sheet,0,0,mask.width,mask.height);g.globalCompositeOperation='source-in';
+  g.fillStyle='#241a31';g.fillRect(0,0,mask.width,mask.height);
+  shadows.set(sheet,mask);
  }
- return wardrobeShade;
+ return shadows.get(sheet);
 }
 function costume(choice,direction){
  if(choice&&wardrobe.naturalWidth)return [wardrobe,(choice-1)*3+direction];
@@ -57,7 +59,7 @@ function foregroundMask(m,x,y){
 }
 const base=$('base'),shadeLayer=$('evening');base.append(day,dark);dark.style.opacity=0;
 const start=()=>{if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',start,{once:true});return}resize();draw(0);gameplay?.ready();$('load').classList.add('hide');requestAnimationFrame(frame)};
-Promise.all([day.decode(),actors.decode(),mons.decode(),wardrobe.decode().catch(()=>null)]).then(start).catch(()=>{$('load').textContent='Fehler beim Laden. Bitte die Vorschau neu öffnen.'});
+Promise.all([day.decode(),actors.decode(),mons.decode(),evolved.decode(),wardrobe.decode().catch(()=>null)]).then(start).catch(()=>{$('load').textContent='Fehler beim Laden. Bitte die Vorschau neu öffnen.'});
 function resize(){
  W=innerWidth;H=innerHeight;dpr=Math.max(.58,Math.min(devicePixelRatio,[.65,autoScale,2][mode],Math.sqrt(2350000/(W*H))));
  if(canvas.width!==Math.round(W*dpr)||canvas.height!==Math.round(H*dpr)){canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr)}ctx.setTransform(dpr,0,0,dpr,0,0);ctx.imageSmoothingEnabled=true;
@@ -82,7 +84,11 @@ const species=[
  ['Pilzknirps','Natur','Tut gern so, als wäre es ein ganz gewöhnlicher Pilz.',5,'#c7ed82'],
  ['Mooskrabb','Stein','Auf seinem Panzer wächst Moos, das es sorgfältig pflegt.',4,'#e2c7af'],
  ['Minzhopp','Natur','Riecht nach frischer Minze und springt höher als ein Zaun.',7,'#acf7be'],
- ['Laubfenn','Natur','Versteckt sich gern in hohem Laub und wedelt mit seinem Blätterschweif.',4,'#c7ed82']
+ ['Laubfenn','Natur','Versteckt sich gern in hohem Laub und wedelt mit seinem Blätterschweif.',4,'#c7ed82'],
+ ['Hainfenn','Natur','Trägt eine Krone aus Gold, die ihm der alte Wald geschenkt haben soll.',6,'#adf18d'],
+ ['Blubbon','Wasser','Herrscht über die Blasen des Silberflusses mit ruhiger Würde.',7,'#94dfff'],
+ ['Honigfürstin','Insekt','Ihr Honig gilt in Sonnenruh als das Beste, was es gibt.',15,'#ffdc7f'],
+ ['Pilzmeister','Natur','Kennt jeden Pilz im Südwald beim Namen.',5,'#e1bcff']
 ];
 const wild=[
  [0,114.1,127.65,3.04],[1,109.24,129.16,2.38,-1],[2,114.7,123.28,1.93],
@@ -113,14 +119,20 @@ function showMon(index,encounter=null){
  if(!dex.open)dex.showModal();
  painted=-1;showPose(performance.now());
 }
+// All detail and battle views share the same 240px animation cells.
+function paintMon(g,k,col,x,y,size,mirror=false){
+ const sheet=k<6?mons:k===6?actors:evolved;
+ const row=k<6?k:k===6?3:k-7;
+ const [dx,dy]=[[-14,-24],[-11,-23],[-7,12],[0,2],[0,-24],[0,0],[0,2],[0,2],[-5,-6],[-7,1],[-4,-3]][k];
+ g.save();g.translate(x+size/2,y+size/2);if(mirror)g.scale(-1,1);
+ g.drawImage(sheet,col*240+2,row*240+2,236,236,size*(dx/240-.5),size*(dy/240-.5),size,size);g.restore();
+}
 function showPose(now){
  const col=minimal?0:Math.floor(now*species[selected][3]/1000)%8;
  if(painted===col)return;
  painted=col;
- const companion=selected===6;
- const [dx,dy]=[[-14,-24],[-11,-23],[-7,12],[0,2],[0,-24],[0,0],[0,2]][selected];
  portrait.clearRect(0,0,240,240);
- portrait.drawImage(companion?actors:mons,col*240+2,(companion?3:selected)*240+2,236,236,dx,dy,240,240);
+ paintMon(portrait,selected,col,0,0,240);
 }
 $('browse').onclick=()=>showMon(selected);
 $('back').onclick=()=>showMon(selected-1);
@@ -146,7 +158,7 @@ function inspectAt(x,y){
  }
  if(!match)return false;
  if(match.index!=null){gameplay?.talk(match.index);return true}
- showMon(match===fox?6:match.kind,match===fox?null:match);
+ showMon(match===fox?partnerKind:match.kind,match===fox?null:match);
  return true;
 }
 function go(tx,ty,auto=false){
@@ -202,8 +214,9 @@ function actor(m,t){
  if(isWild&&gameplay?.resting(m))return;
  const x=m.x,y=m.y*sy;if(x<(-X/S)-2||x>(W-X)/S+2||y<-Y/S-2||y>(H-Y)/S+2)return;
  const phase=walking?Math.floor(m.walk*2)%8:0,dir=Math.abs(m.dir),row=isWild?m.kind:isNPC?6:isFox?3+dir:dir,col=isWild?Math.floor(t*species[m.kind][3]+m.phase)%8:isNPC?m.index:isFox&&!walking&&!minimal?Math.floor(t*3)%8:phase;
- const [sheet,paintRow]=isHero?costume(look,dir):[isWild?mons:actors,row],lift=m.lift||0;
- let size=isWild?m.size:isFox?2.16:isHero?2.83:m.small?1.83:2.31;
+ const grown=isFox&&partnerKind===7;
+ const [sheet,paintRow]=isHero?costume(look,dir):grown?[evolved,4+dir]:[isWild?mons:actors,row],lift=m.lift||0;
+ let size=isWild?m.size:isFox?(grown?2.54:2.16):isHero?2.83:m.small?1.83:2.31;
  const breathe=Math.sin(t*3.5+x)*.014;let tall=size*(1+(walking?0:breathe));
  if(isNPC)m.hit=[X+x*S,Y+(y-.29*tall)*S,Math.max(19,size*S*.245),Math.max(23,tall*S*.35)];
  if(isWild||isFox){

@@ -3,7 +3,13 @@
 const Adventure=(()=>{
  'use strict';
  const key='weedmon.3d.beta.sonnenruh.v1';
- const ids=['glutdrak','blubbi','honigwirr','pilzknirps','mooskrabb','minzhopp','leafenn'];
+ const ids=['glutdrak','blubbi','honigwirr','pilzknirps','mooskrabb','minzhopp','leafenn','hainfenn','blubbon','honigfuerstin','pilzmeister'];
+ const lines={
+  leafenn:{into:'hainfenn',level:9},blubbi:{into:'blubbon',level:9},
+  honigwirr:{into:'honigfuerstin',level:11},pilzknirps:{into:'pilzmeister',level:11}
+ };
+ const previous=Object.fromEntries(Object.entries(lines).map(([id,line])=>[line.into,id]));
+ const partner=id=>id==='leafenn'||id==='hainfenn';
  const stats={
   glutdrak:['Feuer',5,9,4,'Glutwelle',18],
   blubbi:['Wasser',8,4,4,'Wasserschlag',12],
@@ -11,7 +17,11 @@ const Adventure=(()=>{
   pilzknirps:['Natur',7,3,4,'Sporenstoß',11],
   mooskrabb:['Stein',8,4,6,'Steinwurf',12],
   minzhopp:['Natur',4,5,3,'Rankensprung',12],
-  leafenn:['Natur',6,5,3,'Blatthieb',13]
+  leafenn:['Natur',6,5,3,'Blatthieb',13],
+  hainfenn:['Natur',8,7,5,'Hainsturm',17],
+  blubbon:['Wasser',10,6,6,'Flutwelle',16],
+  honigfuerstin:['Insekt',5,7,4,'Goldstich',15],
+  pilzmeister:['Natur',9,5,6,'Sporenwolke',15]
  };
  const strong={Feuer:['Natur','Insekt'],Wasser:['Feuer','Stein'],Natur:['Wasser','Stein'],Stein:['Feuer'],Insekt:['Natur']};
  const weak={Feuer:['Wasser','Stein'],Wasser:['Natur'],Natur:['Feuer','Insekt'],Stein:['Wasser','Natur'],Insekt:['Feuer']};
@@ -61,11 +71,24 @@ const Adventure=(()=>{
  }
  // Preserve known captures from earlier saves. No per-species win totals
  // existed before the field guide, so those counters start at zero.
- function journal(s){
-  if(s.guide)return s.guide;
+ function journal(s,refresh=false){
+  if(!refresh&&s.guide&&ids.every(id=>s.guide[id]))return s.guide;
   const guide=Object.fromEntries(ids.map(id=>[id,{fought:0,defeated:0,caught:0}]));
-  for(const m of [...s.team,...s.reserve,...(s.exhibits||[])])if(m.id!=='leafenn')guide[m.id].caught++;
+  for(const m of [...s.team,...s.reserve,...(s.exhibits||[])]){
+   const base=previous[m.id]||m.id;
+   if(!partner(base))guide[base].caught++;
+   if(previous[m.id])guide[m.id].evolved=(guide[m.id].evolved||0)+1;
+  }
   if(s.battle)guide[s.battle.enemy.id].fought++;
+  // Preserve every old entry individually when extending the roster.
+  for(const id of ids){
+   const old=s.guide?.[id];
+   if(['fought','defeated','caught'].every(k=>integer(old?.[k]))){
+    const row=guide[id];
+    row.fought=Math.max(row.fought,old.fought);row.defeated=old.defeated;row.caught=Math.max(row.caught,old.caught);
+    if(integer(old.evolved))row.evolved=Math.max(old.evolved,row.evolved||0);
+   }
+  }
   return s.guide=guide;
  }
  function prepare(s){
@@ -73,8 +96,19 @@ const Adventure=(()=>{
   if(!Array.isArray(s.gifts))s.gifts=[];
   if(!Array.isArray(s.exhibits))s.exhibits=[];
   s.exhibits=s.exhibits.filter(validMon).slice(0,6);
-  if(!ids.every(id=>['fought','defeated','caught'].every(k=>integer(s.guide?.[id]?.[k]))))delete s.guide;
-  journal(s);
+  journal(s,true);
+ }
+ function canEvolve(m){
+  const line=lines[m?.id];
+  return !!line&&m.level>=line.level;
+ }
+ function evolve(s,m){
+  if(s.battle||!canEvolve(m)||(!s.team.includes(m)&&!s.reserve.includes(m)))return null;
+  const from=m.id,into=lines[from].into,ratio=m.hp/max(m),entry=journal(s)[into];
+  m.id=into;
+  m.hp=ratio?Math.max(1,Math.round(ratio*max(m))):0;
+  entry.evolved=(entry.evolved||0)+1;
+  return {from,into};
  }
  function gift(s,which){
   if(s.battle||s.gifts.includes(which))return false;
@@ -83,10 +117,10 @@ const Adventure=(()=>{
   else return false;
   s.gifts.push(which);return true;
  }
- function price(m){return Math.round((m.id==='glutdrak'?48:30)*(1+m.level/10))}
+ function price(m){return Math.round((m.id==='glutdrak'||previous[m.id]?48:30)*(1+m.level/10))}
  function sell(s,m){
   const i=s.reserve.indexOf(m);
-  if(s.battle||i<0||m.id==='leafenn')return false;
+  if(s.battle||i<0||partner(m.id))return false;
   s.reserve.splice(i,1);s.gold+=price(m);
   s.exhibits.unshift(m);s.exhibits.length=Math.min(6,s.exhibits.length);
   return true;
@@ -178,6 +212,6 @@ const Adventure=(()=>{
   }
   return r;
  }
- return {ids,stats,prices,key,prepare,gift,price,sell,usePotion,max,threshold,fresh,open,start,odds,factor,turn,progress,claim,buy,lead,heal,valid};
+ return {ids,stats,lines,previous,partner,canEvolve,evolve,prices,key,prepare,gift,price,sell,usePotion,max,threshold,fresh,open,start,odds,factor,turn,progress,claim,buy,lead,heal,valid};
 })();
 if(typeof module!=='undefined')module.exports=Adventure;

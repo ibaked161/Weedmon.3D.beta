@@ -72,7 +72,7 @@ function createRooms(state,save,visit,drawMon){
  function leaveRoom(){
   id=-1;path=[];event=null;state.inside=null;
   indoor.hidden=true;document.body.classList.remove('inside');
-  $('place').textContent='Sonnenruh';canvas.setAttribute('aria-label','Sonnenruh mit Laubfenn erkunden');
+  $('place').textContent='Sonnenruh';canvas.setAttribute('aria-label','Sonnenruh mit '+species[partnerKind][0]+' erkunden');
   hero.dir=0;follow.x=hero.x;follow.y=hero.y-.96;
   fox.x=hero.x;fox.y=hero.y+1;trail=[{x:fox.x,y:fox.y}];
   lastLight=-1;save();gameplay?.phone.onExit();

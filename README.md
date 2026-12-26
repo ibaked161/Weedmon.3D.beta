@@ -2,7 +2,7 @@
 
 [Jetzt spielen](https://ibaked161.github.io/Weedmon.3D.beta/)
 
-Die ersten beiden Aufgaben aus [Weedmon](https://github.com/ibaked161/monster-world) sind in der bisherigen 3D-Ansicht spielbar. Das Gebiet reicht von Sonnenruh bis zur Silberflussbrücke. Weitere Regionen, Entwicklungen und Onlinefunktionen sind noch nicht umgesetzt.
+Die ersten beiden Aufgaben aus [Weedmon](https://github.com/ibaked161/monster-world) sind in der bisherigen 3D-Ansicht spielbar. Das Gebiet reicht von Sonnenruh bis zur Silberflussbrücke. Weitere Regionen und Onlinefunktionen sind noch nicht umgesetzt.
 
 ## Dein erster Ausflug
 
@@ -10,16 +10,31 @@ Die ersten beiden Aufgaben aus [Weedmon](https://github.com/ibaked161/monster-wo
 2. Tippe direkt auf ein wildes Mon und wähle den Kampf. Blubbi ist ein guter erster Gegner, weil Blatthieb gegen Wasser besonders stark ist. Jeder Zug zeigt dir die aktuelle Fangchance. Ein Fang zählt für deine Sammlung, ein Sieg für Rubens erste Aufgabe.
 3. Heilerin Lina neben dem roten Haus heilt alle kostenlos. Bei Mira am blauen Haus kaufst du Fangsteine, Supersteine und Heiltränke. Tippe auf die Figuren, um mit ihnen zu sprechen.
 4. Hole nach drei Siegen deine Belohnung bei Ruben ab. Für „Sammelfieber“ zählen vier verschiedene Arten einschließlich Laubfenn.
-5. Unter **Team** kannst du unter **Figur & Name ändern** deine Figur, dein Outfit und deinen Namen anpassen, deinen Fortschritt ansehen und den ersten Kämpfer wechseln. Ab dem siebten Mon landen Fänge in der Reserve. Auf der Karte folgt dir weiterhin Laubfenn.
+5. Unter **Team** kannst du unter **Figur & Name ändern** deine Figur, dein Outfit und deinen Namen anpassen, deinen Fortschritt ansehen und den ersten Kämpfer wechseln. Ab dem siebten Mon landen Fänge in der Reserve. Auf der Karte folgt dir dein Starter, auch wenn ein anderes Mon zuerst kämpft.
 
-Tippe auf einen Weg zum Laufen oder nutze „Zur Brücke“. Tag, Nacht, Zoom und Grafikmodus bleiben umschaltbar. Unter „Mons“ kannst du alle sieben Porträts durchblättern. Besiegte und gefangene Mons tauchen nach 45 Sekunden wieder auf.
+Tippe auf einen Weg zum Laufen oder nutze „Zur Brücke“. Tag, Nacht, Zoom und Grafikmodus bleiben umschaltbar. Unter „Mons“ kannst du alle elf Porträts durchblättern. Besiegte und gefangene Mons tauchen nach 45 Sekunden wieder auf.
+
+## Entwicklungen
+
+| Mon | Ab Level | Neue Form | Attacke |
+| --- | ---: | --- | --- |
+| Laubfenn | 9 | Hainfenn | Hainsturm |
+| Blubbi | 9 | Blubbon | Flutwelle |
+| Honigwirr | 11 | Honigfürstin | Goldstich |
+| Pilzknirps | 11 | Pilzmeister | Sporenwolke |
+
+Unter **Mons → Entwicklung ansehen** kannst du dir die Verwandlung einer Grundform oder ihrer Entwicklung jederzeit ansehen. Die Vorschau verändert weder den Spielstand noch das Bestiarium.
+
+Ein Stern am **Team** zeigt, dass ein Mon bereit ist. Tippe nach einem Sieg oder Fang oder in der Teamliste auf **Entwickeln**. Das geht auch in der Reserve und mit Mons aus älteren Spielständen. Du kannst die Werte vergleichen und mit **Später** zurückkehren. **Jetzt entwickeln** ist endgültig. Das Spiel speichert die neue Form vor der Animation. Level und EP bleiben erhalten, die KP werden anteilig umgerechnet. Hainfenn folgt dir nach der Entwicklung durch Sonnenruh.
+
+Du kannst die Animation überspringen. Wenn auf deinem Gerät „Bewegung reduzieren“ aktiv ist, erscheint die neue Form sofort.
 
 ## Die sechs Häuser von Sonnenruh
 
-Tippe auf das Dach oder die Tür. Deine Figur läuft zum Eingang. Im Haus bewegst du dich per Fingertipp oder mit den Pfeiltasten. Tippe auf die Figur im Haus oder nutze den Knopf unten. Die Treppe und „Raus“ führen zur gleichen Tür zurück. Laubfenn wartet draußen.
+Tippe auf das Dach oder die Tür. Deine Figur läuft zum Eingang. Im Haus bewegst du dich per Fingertipp oder mit den Pfeiltasten. Tippe auf die Figur im Haus oder nutze den Knopf unten. Die Treppe und „Raus“ führen zur gleichen Tür zurück. Dein Begleiter wartet draußen.
 
 - Im roten Heilhaus kümmert sich Lina um dein Team. Im blauen Laden verkauft Mira wie auf dem Dorfplatz Tränke und Steine.
-- Im grünen Haus kauft Bodo Mons aus der Reserve. Jeder Verkauf erfordert eine Bestätigung und ist endgültig. Laubfenn bleibt bei dir. In den Vitrinen siehst du die sechs letzten Ankäufe.
+- Im grünen Haus kauft Bodo Mons aus der Reserve. Jeder Verkauf erfordert eine Bestätigung und ist endgültig. Dein Starter bleibt in beiden Formen bei dir. In den Vitrinen siehst du die sechs letzten Ankäufe.
 - Im westlichen Haus liegen 11 Taler und im südlichen zwei Fangsteine. Beides kannst du einmal einsammeln. Im Südosten wohnt Theo.
 
 ## Handy
@@ -27,7 +42,7 @@ Tippe auf das Dach oder die Tür. Deine Figur läuft zum Eingang. Im Haus bewegs
 Öffne **Handy** auf dem Dorfplatz oder in einem Haus.
 
 - **Karte** zeigt die Umgebung und deinen Standort in Türkis. Wähle die Gesamtansicht, das Dorf oder den Fluss. Tippe auf die Karte oder auf einen der acht Orte und starte den Weg. Bei einem Haus geht die Figur automatisch hinein. Das funktioniert auch von einem anderen Haus aus. „Anhalten“ pausiert die Route, „Weiter“ setzt sie fort und „×“ entfernt das Ziel. Nach dem Neuladen kannst du deinen Weg fortsetzen.
-- **Bestiarium** zeigt Laubfenn und alle Arten, gegen die du schon gekämpft hast. Tippe auf einen Eintrag, um Werte, Attacken, Typvorteile und Fundorte zu sehen. Die Fundorte öffnen die Karte. Unter „Mons“ kannst du weiterhin alle sieben Arten ansehen.
+- **Bestiarium** zeigt Laubfenn, deine entwickelten Formen und alle Arten, gegen die du schon gekämpft hast. Tippe auf einen Eintrag, um Werte, Attacken, Typvorteile und Fundorte zu sehen. Die Fundorte öffnen die Karte. Unter „Mons“ kannst du weiterhin alle elf Formen ansehen.
 - **Tasche** zeigt dein Geld, deine Steine und Heiltränke. Tippe bei einem verletzten Mon im Team oder in der Reserve auf die KP-Schaltfläche. Ein Trank heilt bis zu 25 KP. Bei 0 KP hilft Lina.
 - **Aufgaben** zeigt Rubens Aufträge und deinen Fortschritt. Ein goldener Punkt am Handy markiert eine verfügbare Belohnung. Du kannst sie hier oder bei Ruben einmal abholen.
 
@@ -43,6 +58,7 @@ Die 3D-Modelle und die Beleuchtung wurden in Blender vorberechnet. Die Darstellu
 
 - `world.js` und `preview.js` übernehmen Karte, Steuerung und Darstellung. Die ursprünglichen Figuren bleiben in `actors.webp` mit der Schattenebene `shade.webp`. Spielstände enthalten keine Grafikdaten.
 - `adventure.js` enthält die ausgewählten Regeln, Artenwerte und den Spielstand. `play.js` verbindet die Oberfläche mit der Szene, `play.css` gestaltet die Dialoge.
+- `evolution.js` zeichnet die Verwandlung. `evolutions.webp` enthält vier animierte Porträts und drei Laufzyklen für Hainfenn mit je acht Bildern.
 - `phone.js` enthält Karte, Wegpunkte, Bestiarium, Tasche und Aufgaben.
 - `rooms.js` verbindet die sechs Haustüren mit den Innenräumen. Nur beim Betreten wird das jeweilige Hintergrundbild geladen.
 - `quelle/` enthält die Modell-, Szenen- und Hilfsdateien.
@@ -51,7 +67,9 @@ Die 3D-Modelle und die Beleuchtung wurden in Blender vorberechnet. Die Darstellu
 - `node quelle/mobile.test.cjs` testet die Touch-Bedienung mit Playwright und Chromium. Optional gibt `CHROMIUM` den Pfad zum Browser an.
 - `node quelle/rooms.test.cjs` testet die Charakterauswahl, alle sechs Türen, Räume und Interaktionen sowie die Übernahme eines Spielstands aus der ersten Beta.
 - `node quelle/phone.test.cjs` testet die vier Handy-Apps und das Fortsetzen einer angehaltenen Route nach dem Neuladen mit Playwright und Chromium.
-- Optional prüft `node quelle/preview.test.cjs` mit `@napi-rs/canvas` die Zeichenfunktionen im Hochformat, das Antippen, alle sieben Porträts und die Tour zur Brücke und zurück.
+- `node quelle/evolution.test.cjs` prüft die vier Entwicklungsreihen, Spielstände, KP, EP und den Schutz des Begleiters beim Verkauf.
+- `node quelle/evolution.mobile.test.cjs` prüft den Levelaufstieg im Kampf, die Bestätigung, die Vorschau, die Reserve und das Neuladen mit Playwright und Chromium.
+- Optional prüft `node quelle/preview.test.cjs` mit `@napi-rs/canvas` die Zeichenfunktionen im Hochformat, das Antippen, alle elf Porträts, die Bildränder der 56 neuen Einzelbilder und die Tour zur Brücke und zurück.
 - Die sechs zusätzlichen Mons stammen aus `quelle/mons.py`. Der Aufruf `blender -b -P mons.py` aus dem Ordner `quelle` erzeugt `/tmp/mons.png` mit acht Posen pro Reihe. Für die Webfassung im selben Ordner `magick /tmp/mons.png -blur 0x.47 -modulate 101,116,100 -quality 93 ../mons.webp` ausführen.
 
 ### Grafiken erzeugen
@@ -59,6 +77,8 @@ Die 3D-Modelle und die Beleuchtung wurden in Blender vorberechnet. Die Darstellu
 Aus `quelle/` mit Blender und ImageMagick ausführen. Die Kamera und die Grundformen verwenden dieselben Einstellungen wie die Außenwelt.
 
 ```sh
+blender -b -P evolutions.py
+magick /tmp/evolutions.png -blur 0x.42 -modulate 101,116,100 -quality 96 ../evolutions.webp
 blender -b -P actors.py -- --wardrobe
 magick /tmp/wardrobe.png -blur 0x.47 -modulate 101,116,100 -quality 93 ../wardrobe.webp
 for i in 0 1 2 3 4 5; do
