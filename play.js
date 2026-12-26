@@ -2,6 +2,7 @@
 // Adapt the existing preview to the adventure. No changes to the Blender passes.
 gameplay=(()=>{
  const A=Adventure,store=A.open(()=>window.localStorage),s=store.state;
+ A.prepare(s);look=s.look;
  const dialog=$('play'),content=$('content'),leave=$('leave');
  const index=m=>A.ids.indexOf(m.id),name=m=>species[index(m)][0];
  const [px,py]=s.position;
@@ -18,7 +19,9 @@ gameplay=(()=>{
  function ready(){
   save();
   if(s.battle)fight('Dein Kampf geht weiter.');
-  else message(s.quest===0&&!s.wins?'Tippe auf Ruben mit dem ! oder ein Mon':'Tippe auf ein Mon oder einen Dorfbewohner',5000);
+  else if(store.isNew)customize(true);
+  else if(rooms.restore())return;
+  else message(s.quest===0&&!s.wins?'Tippe auf Ruben, ein Haus oder ein Mon':'Tippe auf ein Haus, ein Mon oder eine Figur',5000);
  }
  function close(){
   if(s.battle){A.turn(s,'run');save()}
@@ -65,6 +68,39 @@ gameplay=(()=>{
   const count=A.progress(s),goal=[3,4][s.quest];
   return count>=goal?'Belohnung bei Ruben abholen':(s.quest===0?'Siege gegen wilde Mons':'Verschiedene Arten')+' · '+count+' / '+goal;
  }
+ function customize(first){
+  screen(first?'Sonnenruh · Neues Abenteuer':'Mein Profil','Deine Figur');
+  let choice=look;
+  const form=el('form','creator'),stage=box('heroStage',form);
+  const g=art(stage,320),select=box('grid',form),colors=box('grid',form);
+  const buttons=[];
+  function option(label,parent,test,fn){
+   const b=button(label,()=>{choice=fn();refresh()},'',parent);
+   b.type='button';buttons.push([b,test]);
+  }
+  option('Trainer',select,()=>choice%2===0,()=>choice&2);
+  option('Trainerin',select,()=>choice%2===1,()=>choice|1);
+  option('Waldgrün',colors,()=>choice<2,()=>choice&1);
+  option('Nachtblau',colors,()=>choice>=2,()=>choice|2);
+  function refresh(){
+   const [sheet,row]=costume(choice,0);
+   g.clearRect(0,0,320,320);g.drawImage(sheet,2,row*240+2,236,236,-52,-45,424,424);
+   for(const [b,test] of buttons){
+    b.setAttribute('aria-pressed',test());b.disabled=!wardrobe.naturalWidth;
+   }
+  }
+  refresh();
+  if(!wardrobe.naturalWidth)el('small','','Weitere Outfits konnten nicht geladen werden.',form);
+  el('label','caption','Dein Name',form).htmlFor='heroName';
+  const input=el('input','','',form);input.id='heroName';input.value=s.name;
+  input.maxLength=14;input.placeholder='Name eingeben';input.autocomplete='off';
+  button(first?'Mit Laubfenn starten':'Speichern',null,'wide main',form);
+  form.onsubmit=e=>{
+   e.preventDefault();s.name=input.value.trim();s.look=look=choice;save();
+   if(first){close();message('Tippe auf Ruben, ein Haus oder ein Mon',5000)}
+   else team();
+  };
+ }
  function team(){
   screen('Sonnenruh · '+s.wins+' Siege',s.name?s.name+' · Team':'Mein Team');
   const q=box();el('b','',titles[s.quest],q);el('small','',objective(),q);
@@ -83,11 +119,7 @@ gameplay=(()=>{
   }
   members(s.team,false);members(s.reserve,true);
   el('small','','Das aktive Mon kämpft zuerst. Laubfenn begleitet dich auf der Karte.');
-  el('div','caption','Trainername');
-  const form=el('form','row'),input=el('input','','',form);
-  input.value=s.name;input.maxLength=14;input.placeholder='Dein Name';input.setAttribute('aria-label','Trainername');
-  button('Speichern',null,'',form);
-  form.onsubmit=e=>{e.preventDefault();s.name=input.value.trim();save();team()};
+  button('Figur & Name ändern',()=>customize(false),'wide').id='editHero';
   el('small','wide',$('unsaved').hidden?'Spielstand lokal auf diesem Gerät gespeichert.':'Speichern nicht möglich. Dein Fortschritt gilt nur für diese Sitzung.');
  }
  $('team').onclick=team;
@@ -216,5 +248,40 @@ gameplay=(()=>{
   }
   button('Weiter',close,'wide main');button('Team ansehen',team);
  }
+ function collector(){
+  screen('Weedmon-Ankauf · '+s.gold+' Taler','Sammler Bodo');
+  const reserve=s.reserve.filter(m=>m.id!=='leafenn');
+  el('p','',reserve.length?'Welches Mon aus deiner Reserve möchtest du verkaufen?':'Ich kaufe Mons aus deiner Reserve. Wenn sechs Mons im Team sind, landen weitere Fänge dort. Laubfenn bleibt bei dir.');
+  for(const m of reserve){
+   const row=box('row box member');drawMon(art(row),m);
+   const desc=box('',row);el('b','',name(m),desc);el('small','','Level '+m.level,desc);
+   button(A.price(m)+' Taler',()=>{
+    screen('Sammler Bodo','Verkauf bestätigen');
+    el('p','',name(m)+' (Lv. '+m.level+') für '+A.price(m)+' Taler abgeben? Du kannst das Mon nicht zurückkaufen.');
+    button('Verkaufen',()=>{if(A.sell(s,m))save();collector()},'wide main');
+    button('Behalten',collector);
+   },'',row);
+  }
+  if(s.exhibits.length){
+   el('div','caption','In Bodos Vitrinen');
+   for(const m of s.exhibits){
+    const row=box('row box member');drawMon(art(row),m);el('b','',name(m)+' · Lv. '+m.level,row);
+   }
+  }
+ }
+ function visit(id){
+  if(id===0||id===1){talk(id+1);return}
+  if(id===5){collector();return}
+  if(id===3){
+   screen('Wohnhaus','Theo');
+   el('p','','Siehst du die grüne Dachspitze neben Miras Laden? Dort stellt Bodo seine zuletzt gekauften Mons aus.');
+   button('Danke!',close,'wide main');return;
+  }
+  const which=id===2?'oak':'south';
+  screen('Wohnhaus','Fundstück');
+  el('p','',A.gift(s,which)?(id===2?'Du hast 11 Taler gefunden!':'Du hast 2 Fangsteine gefunden!'):s.gifts.includes(which)?'Hier hast du schon alles eingesammelt.':'Du brauchst Platz für zwei Fangsteine.');
+  save();button('Weiter',close,'wide main');
+ }
+ rooms=createRooms(s,save,visit,drawMon);
  return {ready,save,challenge,hint,tapHint,resting,talk,animate};
 })();

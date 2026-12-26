@@ -14,10 +14,10 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
    const [x,y]=await p.evaluate(expr);
    await p.touchscreen.tap(x,y);
   };
-  await p.waitForFunction(()=>npcs[0].hit);
+  await p.tap('.creator .main');await p.waitForFunction(()=>npcs[0].hit);
   await tap('[npcs[0].hit[0],npcs[0].hit[1]-npcs[0].hit[3]-10]');
   assert.equal(await p.textContent('#heading'),'Ältester Ruben');await p.tap('#leave');
-  await p.tap('#team');await p.fill('#play input','baked');await p.tap('#play form button');
+  await p.tap('#team');await p.tap('#editHero');await p.fill('#play input','baked');await p.tap('#play form .main');
   assert.equal((await state()).name,'baked');await p.tap('#leave');
   await tap('wild[1].hit');await p.tap('#challenge');await p.tap('.grid .main');
   const mid=await state();assert(mid.battle.enemy.hp<38);

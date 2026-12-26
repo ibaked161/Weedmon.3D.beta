@@ -51,3 +51,14 @@ for(const bad of ['{','null','{}','{"version":42}']){
 assert(!A.open(()=>{throw Error('Storage unavailable')}).save());
 assert(!A.open(()=>({getItem:()=>null,setItem(){throw Error('Quota')}})).save());
 console.log('Battle, catch, XP, roster, quests, economy and isolated storage OK');
+const household=A.fresh();A.prepare(household);
+assert(A.gift(household,'oak'));assert(!A.gift(household,'oak'));assert.equal(household.gold,41);
+assert(A.gift(household,'south'));assert(!A.gift(household,'south'));assert.equal(household.stones,12);
+assert(!A.sell(household,household.team[0]));
+for(let i=0;i<8;i++){
+ const m={id:'blubbi',hp:17,xp:0,level:2+i};household.reserve.push(m);
+ const before=household.gold;
+ assert(A.sell(household,m));assert(!A.sell(household,m));assert.equal(household.gold,before+Math.round(30*(1+m.level/10)));
+}
+assert.equal(household.exhibits.length,6);assert.equal(household.exhibits[0].level,9);
+assert(A.valid(household));console.log('One-time gifts and reserve-only sales OK');

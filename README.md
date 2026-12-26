@@ -2,33 +2,56 @@
 
 [Jetzt spielen](https://ibaked161.github.io/Weedmon.3D.beta/)
 
-Die ersten beiden Aufgaben aus [Weedmon](https://github.com/ibaked161/monster-world) sind in der bisherigen 3D-Ansicht spielbar. Das Gebiet reicht von Sonnenruh bis zur Silberflussbrücke. Weitere Regionen, Innenräume, Entwicklungen und Onlinefunktionen sind noch nicht umgesetzt.
+Die ersten beiden Aufgaben aus [Weedmon](https://github.com/ibaked161/monster-world) sind in der bisherigen 3D-Ansicht spielbar. Das Gebiet reicht von Sonnenruh bis zur Silberflussbrücke. Weitere Regionen, Entwicklungen und Onlinefunktionen sind noch nicht umgesetzt.
 
 ## Dein erster Ausflug
 
-1. Du startest mit Laubfenn auf Level 3, 10 Fangsteinen, 2 Heiltränken und 30 Talern. Tippe auf Ruben mit dem Ausrufezeichen. Die Aufgabe „Erste Kämpfe“ läuft von Beginn an.
+1. Wähle eine Figur, ein Outfit und auf Wunsch einen Namen. Du startest mit Laubfenn auf Level 3, 10 Fangsteinen, 2 Heiltränken und 30 Talern. Tippe auf Ruben mit dem Ausrufezeichen. Die Aufgabe „Erste Kämpfe“ läuft von Beginn an.
 2. Tippe direkt auf ein wildes Mon und wähle den Kampf. Blubbi ist ein guter erster Gegner, weil Blatthieb gegen Wasser besonders stark ist. Jeder Zug zeigt dir die aktuelle Fangchance. Ein Fang zählt für deine Sammlung, ein Sieg für Rubens erste Aufgabe.
 3. Heilerin Lina neben dem roten Haus heilt alle kostenlos. Bei Mira am blauen Haus kaufst du Fangsteine, Supersteine und Heiltränke. Tippe auf die Figuren, um mit ihnen zu sprechen.
 4. Hole nach drei Siegen deine Belohnung bei Ruben ab. Für „Sammelfieber“ zählen vier verschiedene Arten einschließlich Laubfenn.
-5. Unter **Team** kannst du deinen Namen eintragen, deinen Fortschritt ansehen und den ersten Kämpfer wechseln. Ab dem siebten Mon landen Fänge in der Reserve. Auf der Karte folgt dir weiterhin Laubfenn.
+5. Unter **Team** kannst du unter **Figur & Name ändern** deine Figur, dein Outfit und deinen Namen anpassen, deinen Fortschritt ansehen und den ersten Kämpfer wechseln. Ab dem siebten Mon landen Fänge in der Reserve. Auf der Karte folgt dir weiterhin Laubfenn.
 
 Tippe auf einen Weg zum Laufen oder nutze „Zur Brücke“. Tag, Nacht, Zoom und Grafikmodus bleiben umschaltbar. Unter „Mons“ kannst du alle sieben Porträts durchblättern. Besiegte und gefangene Mons tauchen nach 45 Sekunden wieder auf.
 
+## Die sechs Häuser von Sonnenruh
+
+Tippe auf das Dach oder die Tür. Deine Figur läuft zum Eingang. Im Haus bewegst du dich per Fingertipp oder mit den Pfeiltasten. Tippe auf die Figur im Haus oder nutze den Knopf unten. Die Treppe und „Raus“ führen zur gleichen Tür zurück. Laubfenn wartet draußen.
+
+- Im roten Heilhaus kümmert sich Lina um dein Team. Im blauen Laden verkauft Mira wie auf dem Dorfplatz Tränke und Steine.
+- Im grünen Haus kauft Bodo Mons aus der Reserve. Jeder Verkauf erfordert eine Bestätigung und ist endgültig. Laubfenn bleibt bei dir. In den Vitrinen siehst du die sechs letzten Ankäufe.
+- Im westlichen Haus liegen 11 Taler und im südlichen zwei Fangsteine. Beides kannst du einmal einsammeln. Im Südosten wohnt Theo.
+
 ## Spielstand
 
-Die Beta nutzt im aktuellen Browser ausschließlich den lokalen Schlüssel `weedmon.3d.beta.sonnenruh.v1`. Das Hauptspiel bleibt unabhängig. Die Beta speichert unter anderem die Position, das Team und laufende Kämpfe. Bei einer Warnung kann der aktuelle Fortschritt nur für diese Sitzung verfügbar sein. Beim Löschen der Websitedaten geht der lokale Stand verloren.
+Die Beta nutzt im aktuellen Browser ausschließlich den lokalen Schlüssel `weedmon.3d.beta.sonnenruh.v1`. Das Hauptspiel bleibt unabhängig. Die Beta speichert unter anderem deine Figur, die Position im Haus, das Team und laufende Kämpfe. Bei vorhandenen Spielständen bleibt die bisherige Figur voreingestellt. Bei einer Warnung kann der aktuelle Fortschritt nur für diese Sitzung verfügbar sein. Beim Löschen der Websitedaten geht der lokale Stand verloren.
 
 ## Technik
 
 Die 3D-Modelle und die Beleuchtung wurden in Blender vorberechnet. Die Darstellung kombiniert gerenderte Hintergründe, eine Höhenkarte, Animationsbilder und bewegte Effekte. Die Wegsuche stammt aus der Spielversion 91d62e4.
 
-- `world.js` und `preview.js` übernehmen Karte, Steuerung und Darstellung. Die Figuren bleiben in `actors.webp` mit der Schattenebene `shade.webp`. Spielstände enthalten keine Grafikdaten.
+- `world.js` und `preview.js` übernehmen Karte, Steuerung und Darstellung. Die ursprünglichen Figuren bleiben in `actors.webp` mit der Schattenebene `shade.webp`. Spielstände enthalten keine Grafikdaten.
 - `adventure.js` enthält die ausgewählten Regeln, Artenwerte und den Spielstand. `play.js` verbindet die Oberfläche mit der Szene, `play.css` gestaltet die Dialoge.
+- `rooms.js` verbindet die sechs Haustüren mit den Innenräumen. Nur beim Betreten wird das jeweilige Hintergrundbild geladen.
 - `quelle/` enthält die Modell-, Szenen- und Hilfsdateien.
 - `node quelle/check.cjs` prüft Wege, Grafikdateien und die Trennung von Darstellung und Speicherung.
 - `node quelle/adventure.test.cjs` prüft Kampf, Fangen, Erfahrung, Aufgaben, Handel und Speicherfehler.
 - `node quelle/mobile.test.cjs` testet die Touch-Bedienung mit Playwright und Chromium. Optional gibt `CHROMIUM` den Pfad zum Browser an.
+- `node quelle/rooms.test.cjs` testet die Charakterauswahl, alle sechs Türen, Räume und Interaktionen sowie die Übernahme eines Spielstands aus der ersten Beta.
 - Optional prüft `node quelle/preview.test.cjs` mit `@napi-rs/canvas` die Zeichenfunktionen im Hochformat, das Antippen, alle sieben Porträts und die Tour zur Brücke und zurück.
 - Die sechs zusätzlichen Mons stammen aus `quelle/mons.py`. Der Aufruf `blender -b -P mons.py` aus dem Ordner `quelle` erzeugt `/tmp/mons.png` mit acht Posen pro Reihe. Für die Webfassung im selben Ordner `magick /tmp/mons.png -blur 0x.47 -modulate 101,116,100 -quality 93 ../mons.webp` ausführen.
+
+### Grafiken erzeugen
+
+Aus `quelle/` mit Blender und ImageMagick ausführen. Die Kamera und die Grundformen verwenden dieselben Einstellungen wie die Außenwelt.
+
+```sh
+blender -b -P actors.py -- --wardrobe
+magick /tmp/wardrobe.png -blur 0x.47 -modulate 101,116,100 -quality 93 ../wardrobe.webp
+for i in 0 1 2 3 4 5; do
+  blender -b -P rooms.py -- "$i"
+  magick "/tmp/room$i.png" -blur 0x.44 -modulate 101,112,100 -quality 91 "../room$i.webp"
+done
+```
 
 Lokal starten: `python3 -m http.server 8080` und http://localhost:8080/ öffnen.

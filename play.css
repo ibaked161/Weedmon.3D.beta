@@ -44,3 +44,21 @@
 @media(max-width:520px){#team{left:10px;top:calc(max(env(safe-area-inset-top),18px) + 57px)}}
 @media(max-height:660px){#play{padding:0 10px 10px}#play header{padding:7px 0}#play .arena{max-width:310px;margin:auto}#play .grid button{min-height:46px}#play .plate{padding:5px 7px}}
 @media(max-height:460px){#team{top:64px}#play.battle{width:min(720px,96vw)}.battle #content{display:grid;grid-template-columns:46% 1fr;gap:10px;align-items:center}#play #log{margin:0}}
+#play .heroStage{position:relative;border-radius:20px;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#88b97e80,transparent 65%),#0a272c70}
+#play .heroStage:before{content:"";position:absolute;bottom:3%;width:46%;height:13%;background:radial-gradient(ellipse,#091919ae,transparent 65%)}
+#play .heroStage canvas{position:relative;width:min(49vw,24dvh,210px);height:auto}
+#play .creator .grid button{min-height:44px}
+#play .creator [aria-pressed=true]{background:#ffdf92;color:#16332f}
+.creator label{display:block}
+#play .creator .grid+.grid button{flex-direction:row;gap:7px}
+.creator .grid+.grid button:before{content:"";width:13px;height:13px;border-radius:50%;background:#128263;box-shadow:0 0 0 2px #fff8}
+.creator .grid+.grid button+button:before{background:#3740a6}
+.inside #base,.inside #sun,.inside #evening,.inside .zoom,.inside nav[aria-label="Unterwegs"]{display:none}
+.inside{background:radial-gradient(ellipse at 50% 49%,#386456,#132e31 72%)}
+.inside #browse{top:max(env(safe-area-inset-top),18px)}
+.inside #team{left:auto;right:132px;top:max(env(safe-area-inset-top),18px)}
+.inside .place strong{font-size:16px}
+#interact{color:#ffdf92}
+@media(max-width:520px){.inside #team{right:111px}.inside #team,.inside #browse{padding:0 11px}.inside .place .mark{display:none}.inside .place{padding:5px 12px}}
+@media(max-width:345px){.inside #team svg,.inside #browse svg{display:none}.inside #team{right:82px}}
+@media(max-height:460px){.inside #team,.inside #browse{top:8px}.inside #indoors{left:auto;right:8px;transform:none;flex-direction:column}.inside #indoors .line{display:none}}

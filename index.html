@@ -25,7 +25,7 @@
  #browse{top:64px}#dex{width:min(580px,94vw)}.card{display:grid;grid-template-columns:42% 58%;align-items:center;padding:10px 14px}
  .stage{grid-row:1/4;grid-column:1}#portrait{width:100%;height:auto}.cardTop,.selector,#description{grid-column:2}
 }
-</style><link rel="stylesheet" href="play.css?v=1"></head>
+</style><link rel="stylesheet" href="play.css?v=2"></head>
 <body>
 <div id="base" aria-hidden="true"></div><canvas id="scene" aria-label="Sonnenruh mit Laubfenn erkunden. Zum Laufen ein Ziel antippen."></canvas><div id="evening"></div><div id="sun"></div><div id="edges"></div>
 <header class="top">
@@ -50,6 +50,10 @@
 </dialog>
 <div id="tip" class="glass tip" role="status">Tippe auf Ruben mit dem ! oder ein Mon</div>
 <nav class="toolbar glass" aria-label="Unterwegs"><button id="day" aria-pressed="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.3"/><path d="M12 2V4M12 20V22M2 12H4M20 12H22M5 5L6.5 6.5M17.5 17.5L19 19M5 19L6.5 17.5M17.5 6.5L19 5"/></svg>Tag</button><button id="night" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M21 13A9 9 0 1 1 11 3A8 8 0 0 0 21 13Z"/><path d="M17 3V8M14.5 5.5H19.5"/></svg>Nacht</button><i class="line"></i><button id="walk"><svg viewBox="0 0 24 24"><circle cx="5" cy="6" r="3"/><circle cx="19" cy="18" r="3"/><path d="M8 6H17Q21 6 21 9Q21 12 17 12H7Q3 12 3 15Q3 18 7 18H16"/></svg><span id="route">Zur Brücke</span></button></nav>
+<nav id="indoors" class="toolbar glass" hidden aria-label="Im Haus">
+ <button id="interact"></button><i class="line"></i>
+ <button id="exitHouse"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3H4v18h7M9 12h12m-5-5 5 5-5 5"/></svg>Raus</button>
+</nav>
 <div class="load" id="load">Sonnenruh wird geladen …</div>
-<script src="world.js"></script><script src="adventure.js?v=1"></script><script src="preview.js?v=3"></script><script src="play.js?v=1"></script>
+<script src="world.js"></script><script src="adventure.js?v=2"></script><script src="preview.js?v=4"></script><script src="rooms.js?v=1"></script><script src="play.js?v=2"></script>
 </body></html>

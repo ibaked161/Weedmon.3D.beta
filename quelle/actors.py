@@ -1,5 +1,6 @@
 exec(open('model.py').read())
-data=json.load(open('scene.json'))
+wardrobe='--wardrobe' in sys.argv
+if not wardrobe:data=json.load(open('scene.json'))
 setup(0,0,24,21,80,'actors')
 sc.cycles.samples=10
 sun.rotation_euler=Vector((.65,.5,-1)).to_track_quat('-Z','Y').to_euler()
@@ -70,6 +71,17 @@ def character(step,style=None):
   ball(0,.474,z+.431,.555,.178,.038,'158e72' if not style else c,20)
   ball(0,-.074,z+.77,.085,.085,.047,trim,12)
   box(0,.479,z+.569,.177,.054,.172,trim,0,.785)
+ if style and style.get('ponytail'):
+  # Tied hair and loose side locks, attached to the moving head.
+  for h in [-1,1]:
+   ball(h*.507,.044,z-.114,.121,.189,.35,hair,16,True,h*.12)
+   ball(h*.523,.169,z-.193,.065,.067,.067,gold,12)
+  ball(0,-.52,z+.376,.276,.23,.22,trim,16)
+  for j in range(5):
+   ball(.11*sin(step)*j/4,-.702-j*.041,z+.355-j*.168,.32-j*.032,.26-j*.018,.245,hair,16)
+  for side in (-1,1):
+   ball(side*.119,-.645,z+.447,.185,.092,.135,trim,14,True,-side*.5)
+  ball(.395,.343,z+.363,.106,.08,.105,gold,12)
  if style and style.get('beard'):ball(0,.287,z-.251,.392,.216,.32,hair,18)
  pose=None
 def fox(step):
@@ -97,10 +109,24 @@ def fox(step):
  ball(0,.703,z-.063,.209,.154,.147,'fff4d3',16)
  ball(0,.844,z+.004,.082,.071,.06,'371d2b',12)
  ball(0,.63,z+.305,.081,.087,.162,'f4e691',12)
-for row,a in enumerate([0,-pi/2,pi]):
- for j in range(8):
-  pos(j,row,a);character(j*pi/4)
-  pos(j,row+3,a);fox(j*pi/4)
-for i,n in enumerate(data['npcs']):
- pos(i,6,0 if i not in (3,5) else .71 if i==3 else -.68);character(0,n['pal'])
+if wardrobe:
+ setup(0,0,24,30,80,'wardrobe')
+ # Blender's orthographic scale follows the longer dimension.
+ cam.data.ortho_scale=30
+ for v,(hair,shirt,trim,hat) in enumerate([('a54829','078779','ffb62e',None),('32243a','324196','58e8da','263177'),('432749','4243a5','75f3e5',None)]):
+  style=dict(hair=hair,shirt=shirt,trim=trim,pants='322c49',skin='f6b985',hat=hat,ponytail=not hat)
+  for d,a in enumerate([0,-pi/2,pi]):
+   for j in range(8):
+    pos(j,v*3+d-1.5,a);character(j*pi/4,style)
+ for j,style in enumerate([
+  dict(skin='cd894e',hair='562b22',shirt='2b7156',pants='4a3441',trim='e8b347',beard=True,hat='713d33'),
+  dict(skin='f4b280',hair='7b3821',shirt='9e5e86',pants='35354e',trim='ffe38a')]):
+  pos(j,7.5,0);character(0,style)
+else:
+ for row,a in enumerate([0,-pi/2,pi]):
+  for j in range(8):
+   pos(j,row,a);character(j*pi/4)
+   pos(j,row+3,a);fox(j*pi/4)
+ for i,n in enumerate(data['npcs']):
+  pos(i,6,0 if i not in (3,5) else .71 if i==3 else -.68);character(0,n['pal'])
 render()

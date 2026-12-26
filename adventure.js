@@ -57,7 +57,28 @@ const Adventure=(()=>{
    }catch{storage=null}
    return !!storage;
   }
-  return {state,save};
+  return {state,save,isNew:previous===null};
+ }
+ function prepare(s){
+  if(![0,1,2,3].includes(s.look))s.look=0;
+  if(!Array.isArray(s.gifts))s.gifts=[];
+  if(!Array.isArray(s.exhibits))s.exhibits=[];
+  s.exhibits=s.exhibits.filter(validMon).slice(0,6);
+ }
+ function gift(s,which){
+  if(s.battle||s.gifts.includes(which))return false;
+  if(which==='oak')s.gold+=11;
+  else if(which==='south'&&s.stones<=418)s.stones+=2;
+  else return false;
+  s.gifts.push(which);return true;
+ }
+ function price(m){return Math.round((m.id==='glutdrak'?48:30)*(1+m.level/10))}
+ function sell(s,m){
+  const i=s.reserve.indexOf(m);
+  if(s.battle||i<0||m.id==='leafenn')return false;
+  s.reserve.splice(i,1);s.gold+=price(m);
+  s.exhibits.unshift(m);s.exhibits.length=Math.min(6,s.exhibits.length);
+  return true;
  }
  function start(s,slot,kind,now=Date.now()){
   if(s.battle||!integer(slot)||!integer(kind)||kind>=6||s.cooldown[slot]>now)return false;
@@ -140,6 +161,6 @@ const Adventure=(()=>{
   }
   return r;
  }
- return {ids,stats,prices,key,max,threshold,fresh,open,start,odds,factor,turn,progress,claim,buy,lead,heal,valid};
+ return {ids,stats,prices,key,prepare,gift,price,sell,max,threshold,fresh,open,start,odds,factor,turn,progress,claim,buy,lead,heal,valid};
 })();
 if(typeof module!=='undefined')module.exports=Adventure;
