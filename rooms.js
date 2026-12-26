@@ -29,11 +29,14 @@ function createRooms(state,save,visit,drawMon){
    return dx<h.w/2+.1&&dy>=-h.h*sy-2.22&&dy<.46;
   });
   if(i<0)return false;
-  const h=MW.houses[i],d=h.door;
-  if(go(d.x,d.y)){
-   pending={id:i};load(i);message('Zum Haus · '+plans[i][0]);
+  enter(i);return true;
+ }
+ function enter(i,auto=false){
+  const d=MW.houses[i].door;
+  if(go(d.x,d.y,auto)){
+   pending={id:i};load(i);if(!auto)message('Zum Haus · '+plans[i][0]);return true;
   }
-  return true;
+  return false;
  }
  function restore(){
   const r=state.inside;
@@ -72,7 +75,7 @@ function createRooms(state,save,visit,drawMon){
   $('place').textContent='Sonnenruh';canvas.setAttribute('aria-label','Sonnenruh mit Laubfenn erkunden');
   hero.dir=0;follow.x=hero.x;follow.y=hero.y-.96;
   fox.x=hero.x;fox.y=hero.y+1;trail=[{x:fox.x,y:fox.y}];
-  lastLight=-1;save();
+  lastLight=-1;save();gameplay?.phone.onExit();
  }
  function free(x,y){
   if(!Number.isInteger(x)||!Number.isInteger(y))return false;
@@ -192,5 +195,5 @@ function createRooms(state,save,visit,drawMon){
   const y=9.16+.047*sin(3*t);ctx.moveTo(4.72,y);ctx.lineTo(5,y+.2);ctx.lineTo(5.28,y);ctx.stroke();
   ctx.restore();
  }
- return {get active(){return id>=0},get moving(){return path.length>0},restore,cancel,arrive,outside,move,draw,tap,key};
+ return {get active(){return id>=0},get moving(){return path.length>0},restore,cancel,arrive,outside,enter,exit,move,draw,tap,key};
 }

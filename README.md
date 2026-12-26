@@ -22,6 +22,17 @@ Tippe auf das Dach oder die Tür. Deine Figur läuft zum Eingang. Im Haus bewegs
 - Im grünen Haus kauft Bodo Mons aus der Reserve. Jeder Verkauf erfordert eine Bestätigung und ist endgültig. Laubfenn bleibt bei dir. In den Vitrinen siehst du die sechs letzten Ankäufe.
 - Im westlichen Haus liegen 11 Taler und im südlichen zwei Fangsteine. Beides kannst du einmal einsammeln. Im Südosten wohnt Theo.
 
+## Handy
+
+Öffne **Handy** auf dem Dorfplatz oder in einem Haus.
+
+- **Karte** zeigt die Umgebung und deinen Standort in Türkis. Wähle die Gesamtansicht, das Dorf oder den Fluss. Tippe auf die Karte oder auf einen der acht Orte und starte den Weg. Bei einem Haus geht die Figur automatisch hinein. Das funktioniert auch von einem anderen Haus aus. „Anhalten“ pausiert die Route, „Weiter“ setzt sie fort und „×“ entfernt das Ziel. Nach dem Neuladen kannst du deinen Weg fortsetzen.
+- **Bestiarium** zeigt Laubfenn und alle Arten, gegen die du schon gekämpft hast. Tippe auf einen Eintrag, um Werte, Attacken, Typvorteile und Fundorte zu sehen. Die Fundorte öffnen die Karte. Unter „Mons“ kannst du weiterhin alle sieben Arten ansehen.
+- **Tasche** zeigt dein Geld, deine Steine und Heiltränke. Tippe bei einem verletzten Mon im Team oder in der Reserve auf die KP-Schaltfläche. Ein Trank heilt bis zu 25 KP. Bei 0 KP hilft Lina.
+- **Aufgaben** zeigt Rubens Aufträge und deinen Fortschritt. Ein goldener Punkt am Handy markiert eine verfügbare Belohnung. Du kannst sie hier oder bei Ruben einmal abholen.
+
+Bei älteren Spielständen stammen die ersten Fangzahlen aus Team, Reserve und Bodos letzten sechs Ankäufen. Ältere Kämpfe und Siege können keiner Art zugeordnet werden. Die Gesamtzahl der Siege bleibt erhalten.
+
 ## Spielstand
 
 Die Beta nutzt im aktuellen Browser ausschließlich den lokalen Schlüssel `weedmon.3d.beta.sonnenruh.v1`. Das Hauptspiel bleibt unabhängig. Die Beta speichert unter anderem deine Figur, die Position im Haus, das Team und laufende Kämpfe. Bei vorhandenen Spielständen bleibt die bisherige Figur voreingestellt. Bei einer Warnung kann der aktuelle Fortschritt nur für diese Sitzung verfügbar sein. Beim Löschen der Websitedaten geht der lokale Stand verloren.
@@ -32,12 +43,14 @@ Die 3D-Modelle und die Beleuchtung wurden in Blender vorberechnet. Die Darstellu
 
 - `world.js` und `preview.js` übernehmen Karte, Steuerung und Darstellung. Die ursprünglichen Figuren bleiben in `actors.webp` mit der Schattenebene `shade.webp`. Spielstände enthalten keine Grafikdaten.
 - `adventure.js` enthält die ausgewählten Regeln, Artenwerte und den Spielstand. `play.js` verbindet die Oberfläche mit der Szene, `play.css` gestaltet die Dialoge.
+- `phone.js` enthält Karte, Wegpunkte, Bestiarium, Tasche und Aufgaben.
 - `rooms.js` verbindet die sechs Haustüren mit den Innenräumen. Nur beim Betreten wird das jeweilige Hintergrundbild geladen.
 - `quelle/` enthält die Modell-, Szenen- und Hilfsdateien.
 - `node quelle/check.cjs` prüft Wege, Grafikdateien und die Trennung von Darstellung und Speicherung.
 - `node quelle/adventure.test.cjs` prüft Kampf, Fangen, Erfahrung, Aufgaben, Handel und Speicherfehler.
 - `node quelle/mobile.test.cjs` testet die Touch-Bedienung mit Playwright und Chromium. Optional gibt `CHROMIUM` den Pfad zum Browser an.
 - `node quelle/rooms.test.cjs` testet die Charakterauswahl, alle sechs Türen, Räume und Interaktionen sowie die Übernahme eines Spielstands aus der ersten Beta.
+- `node quelle/phone.test.cjs` testet die vier Handy-Apps und das Fortsetzen einer angehaltenen Route nach dem Neuladen mit Playwright und Chromium.
 - Optional prüft `node quelle/preview.test.cjs` mit `@napi-rs/canvas` die Zeichenfunktionen im Hochformat, das Antippen, alle sieben Porträts und die Tour zur Brücke und zurück.
 - Die sechs zusätzlichen Mons stammen aus `quelle/mons.py`. Der Aufruf `blender -b -P mons.py` aus dem Ordner `quelle` erzeugt `/tmp/mons.png` mit acht Posen pro Reihe. Für die Webfassung im selben Ordner `magick /tmp/mons.png -blur 0x.47 -modulate 101,116,100 -quality 93 ../mons.webp` ausführen.
 

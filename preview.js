@@ -150,14 +150,14 @@ function inspectAt(x,y){
  return true;
 }
 function go(tx,ty,auto=false){
- rooms?.cancel();
+ rooms?.cancel();gameplay?.phone.pause();
  quiet();if(tx<96||tx>151||ty<112||ty>142){message('Hier endet das aktuelle Gebiet.');return}
  let begin=next||hero;
  const p=MW.path(Math.floor(begin.x),Math.floor(begin.y),tx,ty);
  if(!p||p.some(m=>m.x<95||m.x>152||m.y<111||m.y>143)){message('Dieses Ziel ist nicht erreichbar.');return}
  route=p.map(m=>({x:m.x+.5,y:m.y+.5}));marker=route.at(-1)||next;tour=auto&&!!marker;return true;
 }
-$('walk').onclick=()=>{if(tour){route=[];marker=null;tour=false;return}if(hero.x>130)go(111,126,true);else go(141,127,true)};
+$('walk').onclick=()=>{if(tour){rooms?.cancel();gameplay?.phone.pause();route=[];marker=null;tour=false;return}if(hero.x>130)go(111,126,true);else go(141,127,true)};
 canvas.addEventListener('pointerdown',e=>{if(!$('panel').hidden){quiet();return}if(!e.isPrimary||!S)return;
  if(rooms?.active){rooms.tap(e.clientX,e.clientY);return}
  if(!inspectAt(e.clientX,e.clientY)&&!rooms?.outside(e.clientX,e.clientY))go(Math.floor((e.clientX-X)/S),Math.floor((e.clientY-Y)/(S*sy)))});
@@ -186,7 +186,7 @@ function move(dt){
  while(rem>0&&trail.length>1&&(trail.length>7||Math.hypot(hero.x-fox.x,hero.y-fox.y)>1.21)){
  fox.moving=true;rem=step(fox,trail[0],rem);if(rem>0)trail.shift()
  }
- if(!next&&!route.length&&rooms?.arrive())return;
+ if(!next&&!route.length){gameplay?.phone.arrived();if(rooms?.arrive())return}
  follow.x+=(hero.x-follow.x)*(1-Math.exp(-dt*9));follow.y+=(hero.y-.96-follow.y)*(1-Math.exp(-dt*9));
  zoom+=(goalZoom-zoom)*Math.min(1,dt*11);night+=clamp(targetNight-night,-dt*1.65,dt*1.65);
  let label=tour?'Anhalten':hero.x>130?'Zum Dorf':'Zur Brücke';if($('route').textContent!==label)$('route').textContent=label;

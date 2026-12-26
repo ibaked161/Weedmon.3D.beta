@@ -62,3 +62,16 @@ for(let i=0;i<8;i++){
 }
 assert.equal(household.exhibits.length,6);assert.equal(household.exhibits[0].level,9);
 assert(A.valid(household));console.log('One-time gifts and reserve-only sales OK');
+const legacy=A.fresh(),injured={id:'pilzknirps',level:4,hp:3,xp:0};
+legacy.reserve.push(injured);legacy.exhibits=[{...injured}];
+legacy.battle={slot:1,enemy:{id:'blubbi',level:2,hp:34,xp:0},fails:0};
+A.prepare(legacy);A.prepare(legacy);
+assert.equal(legacy.guide.pilzknirps.caught,2);assert.equal(legacy.guide.blubbi.fought,1);
+assert.equal(A.usePotion(legacy,injured),0);A.turn(legacy,'run');
+assert.equal(A.usePotion(legacy,legacy.team[0]),0);
+assert.equal(A.usePotion(legacy,{...injured}),0);
+assert.equal(A.usePotion(legacy,injured),25);assert.equal(A.usePotion(legacy,injured),19);
+assert.equal(legacy.potions,0);assert.equal(injured.hp,A.max(injured));
+assert(A.sell(legacy,injured));A.prepare(legacy);assert.equal(legacy.guide.pilzknirps.caught,2);
+assert.equal(s.guide.blubbi.defeated,3);assert.equal(s.guide.blubbi.fought,5);assert.equal(s.guide.blubbi.caught,1);
+console.log('Guide migration, encounter counts and potion limits OK');

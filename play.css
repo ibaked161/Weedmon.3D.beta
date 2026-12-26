@@ -62,3 +62,53 @@
 @media(max-width:520px){.inside #team{right:111px}.inside #team,.inside #browse{padding:0 11px}.inside .place .mark{display:none}.inside .place{padding:5px 12px}}
 @media(max-width:345px){.inside #team svg,.inside #browse svg{display:none}.inside #team{right:82px}}
 @media(max-height:460px){.inside #team,.inside #browse{top:8px}.inside #indoors{left:auto;right:8px;transform:none;flex-direction:column}.inside #indoors .line{display:none}}
+#phone{position:absolute;top:calc(max(env(safe-area-inset-top),18px) + 63px);left:50%;transform:translateX(-50%);padding:0 15px;color:#ffdf92}
+#panel:not([hidden])~#phone,.inside #trip{display:none}
+#trip{display:flex;position:absolute;left:50%;transform:translateX(-50%);bottom:calc(max(19px,env(safe-area-inset-bottom)) + 66px);align-items:center;max-width:96vw}
+#trip button{font-size:13px;white-space:nowrap}#resume{padding-left:12px}
+#trip #clearTrip{font-size:20px}#trip:not([hidden])~#tip{display:none}
+#play #appBack{border-radius:50%;padding:0;min-width:44px}
+#play #appBack:not([hidden])+div{margin-right:auto}
+#play header div{min-width:0;overflow-wrap:anywhere}
+.phoneCard{position:relative;overflow:hidden;border-radius:18px;border:1px solid #fff3bd33;background:#193431}
+#play .phoneCard>canvas{display:block;width:100%;height:auto}
+.phoneUser{display:flex;gap:12px;align-items:center;position:absolute;inset:0;padding:16px;background:linear-gradient(90deg,#0d292af5,#0d292ab8 55%,#0d292a12)}
+#play .phoneUser canvas{width:63px;height:63px;border:1px solid #ffde8a;border-radius:50%;background:#437567}
+.phoneUser b{font-size:19px;overflow-wrap:anywhere}.phoneUser div{min-width:0}
+#play .phoneUser small{color:#ffebbe;font-weight:650}
+.apps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+#play .app{padding:15px 3px;flex-direction:column;gap:1px;background:linear-gradient(150deg,#ffffff13,#ffffff06)}
+#play .app:hover{background:#ffffff1a}
+#play .app b{font-size:15px}#play .app small{font-size:12px;color:#deeee5;margin-top:3px}
+.appIcon{display:grid;place-items:center;width:49px;height:49px;border-radius:15px;box-shadow:inset 0 1px 2px #fff5,0 4px 10px #021f2455;margin-bottom:8px}
+.appIcon svg{width:27px;height:27px;stroke-width:1.75}
+.map .appIcon{background:linear-gradient(145deg,#67c479,#17765f)}
+.guide .appIcon{background:linear-gradient(145deg,#b98be7,#6855ad)}
+.bag .appIcon{background:linear-gradient(145deg,#f7ad52,#b3502f)}
+.tasks .appIcon{background:linear-gradient(145deg,#69cfd7,#287496)}
+#play .phoneTask{margin:0;text-align:left;justify-content:flex-start;padding:5px 12px 5px 4px}
+#play .phoneTask small{margin-top:5px;font-size:12px}#play .phoneTask span{margin-left:auto;font-size:23px;color:#ffde86}
+#play .questCard h3{margin:4px 0}#play .questCard .status{margin:4px 0}
+#play #areaMap{width:100%;height:auto;display:block;border-radius:14px;cursor:crosshair;outline:1px solid #ffedb542}
+.mapFilters,.destinations,.guideGrid,.dexStats,.supplies{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 10px}
+.destinations{margin:10px 0 0}
+#play .destinations button,#play .mapFilters button{font-size:13px;padding:4px}
+#play .destinations button:last-child{grid-column:span 2}
+#play .destinations [aria-pressed=true],#play .mapFilters [aria-pressed=true]{background:#ffdf92;color:#16332f}
+.mapInfo{font-size:13px;margin:11px 1px 0;color:#ffecbe;font-weight:600}
+#play .guideGrid button{flex-direction:column;gap:1px;padding:5px 1px 10px;font-size:13px}
+#play .guideGrid canvas{width:100%;height:auto;aspect-ratio:1}
+#phone.reward:after{content:"";position:absolute;right:4px;top:0;width:10px;height:10px;border:2px solid #16362e;border-radius:50%;background:#ffbd57;box-shadow:0 0 7px #ffca6599}
+#play .guideGrid small{margin-top:4px;color:#dbefe4}
+#play .guideHint{font-size:14px;margin:12px 0}
+.dexStats,.supplies{text-align:center}
+.dexStats>div,.supply{background:#061f2269;border-radius:13px;padding:9px 1px}
+.dexStats b,.supply b{font-size:19px;color:#ffe4a0}
+.supply span{margin-right:5px;color:#90d9ff}.super span{color:#f5ba66}.potions span{color:#fa9180}
+#play .dose:not(:disabled){background:#aee6c7;color:#123632}
+@media(max-width:520px){#phone{top:calc(max(env(safe-area-inset-top),18px) + 57px);padding:0 12px}}
+@media(max-width:350px){#phone,#team,#browse{font-size:13px;padding:0 10px}#play .supply small{font-size:11px}#play .guideGrid button{font-size:12px}.phoneUser b{font-size:16px}#play .phoneUser canvas{width:50px;height:50px}.phoneUser{padding:9px}}
+@media(max-height:460px){#phone{top:64px}#trip{bottom:64px}}
+.inside #phone{top:max(env(safe-area-inset-top),18px);left:auto;right:244px;transform:none}
+@media(max-width:520px){.inside #phone{top:calc(max(env(safe-area-inset-top),18px) + 51px);right:10px}}
+@media(max-height:460px) and (min-width:521px){.inside #phone{top:8px}}

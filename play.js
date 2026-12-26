@@ -12,7 +12,7 @@ gameplay=(()=>{
  }
  function save(){
   s.position=[Math.floor(hero.x),Math.floor(hero.y)];
-  $('unsaved').hidden=store.save();
+  $('unsaved').hidden=store.save();phone.badge();
  }
  window.addEventListener('pagehide',save);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
@@ -32,6 +32,7 @@ gameplay=(()=>{
  dialog.onclose=()=>{last=0;prev=performance.now();frames=0};
  function screen(kicker,title,battle=false){
   quiet();
+  $('appBack').hidden=true;
   $('eyebrow').textContent=kicker;$('heading').textContent=title;
   dialog.classList.toggle('battle',battle);
   leave.hidden=battle;
@@ -166,6 +167,7 @@ gameplay=(()=>{
   talk(0);return true;
  }
  function hint(t){
+  phone.draw(t);
   badge=null;
   if(s.quest===2||!npcs[0].hit)return;
   const [x,y,,h]=npcs[0].hit,done=A.progress(s)>=[3,4][s.quest];
@@ -283,5 +285,6 @@ gameplay=(()=>{
   save();button('Weiter',close,'wide main');
  }
  rooms=createRooms(s,save,visit,drawMon);
- return {ready,save,challenge,hint,tapHint,resting,talk,animate};
+ const phone=createPhone({s,save,screen,close,el,box,button,art,drawMon,health,vitals,name,objective,titles,resting});
+ return {ready,save,challenge,hint,tapHint,resting,talk,animate,phone};
 })();

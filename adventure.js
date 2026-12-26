@@ -59,11 +59,22 @@ const Adventure=(()=>{
   }
   return {state,save,isNew:previous===null};
  }
+ // Preserve known captures from earlier saves. No per-species win totals
+ // existed before the field guide, so those counters start at zero.
+ function journal(s){
+  if(s.guide)return s.guide;
+  const guide=Object.fromEntries(ids.map(id=>[id,{fought:0,defeated:0,caught:0}]));
+  for(const m of [...s.team,...s.reserve,...(s.exhibits||[])])if(m.id!=='leafenn')guide[m.id].caught++;
+  if(s.battle)guide[s.battle.enemy.id].fought++;
+  return s.guide=guide;
+ }
  function prepare(s){
   if(![0,1,2,3].includes(s.look))s.look=0;
   if(!Array.isArray(s.gifts))s.gifts=[];
   if(!Array.isArray(s.exhibits))s.exhibits=[];
   s.exhibits=s.exhibits.filter(validMon).slice(0,6);
+  if(!ids.every(id=>['fought','defeated','caught'].every(k=>integer(s.guide?.[id]?.[k]))))delete s.guide;
+  journal(s);
  }
  function gift(s,which){
   if(s.battle||s.gifts.includes(which))return false;
@@ -82,6 +93,7 @@ const Adventure=(()=>{
  }
  function start(s,slot,kind,now=Date.now()){
   if(s.battle||!integer(slot)||!integer(kind)||kind>=6||s.cooldown[slot]>now)return false;
+  journal(s)[ids[kind]].fought++;
   s.battle={slot,enemy:mon(ids[kind],[4,2,2,2,3,2][kind]+(slot>=6?1:0)),fails:0};
   return true;
  }
@@ -110,6 +122,11 @@ const Adventure=(()=>{
   if(s.battle)return;
   for(const m of [...s.team,...s.reserve])m.hp=max(m);
  }
+ function usePotion(s,m){
+  if(s.battle||!s.potions||(!s.team.includes(m)&&!s.reserve.includes(m))||!m.hp||m.hp>=max(m))return 0;
+  const restored=Math.min(max(m)-m.hp,25);
+  s.potions--;m.hp+=restored;return restored;
+ }
  function buy(s,item){
   if(s.battle||!Object.hasOwn(prices,item)||s.gold<prices[item]||s[item]>=420)return false;
   s.gold-=prices[item];s[item]++;return true;
@@ -127,12 +144,12 @@ const Adventure=(()=>{
   const b=s.battle;
   if(!b)return null;
   if(action==='run'){s.battle=null;return {result:'run'}}
-  const a=s.team[0],e=b.enemy,r={action,result:'turn',dealt:0,taken:0};
+  const a=s.team[0],e=b.enemy,entry=journal(s)[e.id],r={action,result:'turn',dealt:0,taken:0};
   if(action==='stones'||action==='super'){
    if(!s[action])return null;
    s[action]--;
    if(random()<odds(b,action==='super')){
-    r.result='catch';r.reserve=s.team.length>=6;
+    entry.caught++;r.result='catch';r.reserve=s.team.length>=6;
     (r.reserve?s.reserve:s.team).push(e);
    }else b.fails++;
   }else if(action==='potions'){
@@ -140,7 +157,7 @@ const Adventure=(()=>{
    s.potions--;r.healed=Math.min(max(a)-a.hp,25);a.hp+=r.healed;
   }else if(action==='basic'||action==='special'){
    r.dealt=hit(a,e,action==='special',random);
-   if(!e.hp){s.wins++;r.result='win';r.gold=6+3*e.level;s.gold+=r.gold}
+   if(!e.hp){entry.defeated++;s.wins++;r.result='win';r.gold=6+3*e.level;s.gold+=r.gold}
   }else return null;
   if(r.result!=='turn'){
    const level=a.level;
@@ -161,6 +178,6 @@ const Adventure=(()=>{
   }
   return r;
  }
- return {ids,stats,prices,key,prepare,gift,price,sell,max,threshold,fresh,open,start,odds,factor,turn,progress,claim,buy,lead,heal,valid};
+ return {ids,stats,prices,key,prepare,gift,price,sell,usePotion,max,threshold,fresh,open,start,odds,factor,turn,progress,claim,buy,lead,heal,valid};
 })();
 if(typeof module!=='undefined')module.exports=Adventure;
