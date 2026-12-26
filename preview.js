@@ -124,18 +124,33 @@ const wild=[
  [3,107.53,126.6,1.87,-1],[4,121.85,127.58,2.72],[5,112.18,130.23,2.11],
  [4,138.88,126.28,2.72,-1],[1,144.35,128.42,2.38],[2,132.54,126.53,1.98,-1]
 ].map(([kind,x,y,size,dir=1],i)=>({kind,x,y,size,dir,homeX:x,homeY:y,phase:i*2.7}));
-// Only Laubfenn and Hainfenn have walk cycles for every direction. All other
-// companions use the animated poses that the wild Mons use as well.
+// Laubfenn and Hainfenn have walk cycles in the shared sheets. Every other form has
+// its own file (front, right, back), loaded once it becomes the active Mon. At rest,
+// or while the file is loading, it turns to the camera with its regular animation.
+const walks=new Map();
+function walkSheet(){
+ const id=Adventure.ids[partnerKind];
+ if(!walks.has(id)){
+  if(walks.size>2)walks.delete(walks.keys().next().value);
+  const img=photo('walk-'+id);walks.set(id,img);
+  img.onerror=()=>{setTimeout(()=>{if(walks.get(id)===img)walks.delete(id)},8000)};
+ }
+ return walks.get(id);
+}
 const companionSizes=[2.7,2.2,1.93,1.87,2.5,2.11,2.16,2.54,2.5,2.35,2.4];
 function companion(){
  if(partnerKind===6||partnerKind===7)return null;
- const extra=Adventure.extra[Adventure.ids[partnerKind]];
+ const extra=Adventure.extra[Adventure.ids[partnerKind]],walk=walkSheet();
+ const size=companionSizes[partnerKind]??(species[partnerKind][1]==='Stein'?2.45:2.2);
+ if((fox.rest??9)<.45&&walk.naturalWidth)return {sheet:walk,row:Math.abs(fox.dir),size,feet:.766,
+  walk:species[partnerKind][1]!=='Luft'&&!floating.has(partnerKind)};
  return {
   sheet:extra?ArenaArt.sheet(extra[1]):partnerKind<6?mons:evolved,
   row:extra?extra[2]:partnerKind<6?partnerKind:partnerKind-7,
-  size:companionSizes[partnerKind]??(species[partnerKind][1]==='Stein'?2.45:2.2)
+  size,feet:extra?.65:partnerKind<6?.73:[.645,.767,.707][partnerKind-8]
  };
 }
+const floating=new Set(['honigwirr','honigfuerstin','mx1428','mx0391','mx1746','sturmling'].map(id=>Adventure.ids.indexOf(id)));
 function hover(kind,u){
  return species[kind][1]==='Luft'?.34+.09*sin(u):kind===5?.34*Math.max(0,sin(u))**2:kind===2||kind===9?.27+.07*sin(u*2):0;
 }
@@ -273,9 +288,12 @@ function move(dt){
  let b=trail.at(-1);if(!b||Math.hypot(hero.x-b.x,hero.y-b.y)>.115)trail.push({x:hero.x,y:hero.y})
  }
  let rem=dt*3.85*(gameplay?.travel.speed()||1);fox.moving=false;
- while(rem>0&&trail.length>1&&(trail.length>7||Math.hypot(hero.x-fox.x,hero.y-fox.y)>1.21)){
+ // Larger Mons keep more distance. The trail has about nine points per tile.
+ const room=Math.max(0,(companion()?.size??2.16)-1.9);
+ while(rem>0&&trail.length>1&&(trail.length>7+Math.round(room*7)||Math.hypot(hero.x-fox.x,hero.y-fox.y)>1.21+room*.6)){
  fox.moving=true;rem=step(fox,trail[0],rem);if(rem>0)trail.shift()
  }
+ fox.rest=fox.moving?0:(fox.rest??9)+dt;
  if(!next&&!route.length){
   gameplay?.phone.arrived();if(rooms?.arrive())return;
   if(arrival){const done=arrival;arrival=null;done()}
@@ -296,13 +314,13 @@ function actor(m,t,ride){
  if(isWild&&gameplay?.resting(m))return;
  const x=m.x,y=m.y*sy;if(x<(-X/S)-2||x>(W-X)/S+2||y<-Y/S-2||y>(H-Y)/S+2)return;
  const mounted=isHero&&ride,pal=isFox?companion():null;
- // These poses look to the left, the walk cycles look to the right.
- const flip=pal?(m.side??1)===1:m.dir===-1;
- const phase=walking?Math.floor(m.walk*2)%8:0,dir=Math.abs(m.dir),row=isWild?m.kind:isNPC?6:isFox?3+dir:dir,col=mounted?ride.col:pal?(minimal&&!walking?0:Math.floor(t*species[partnerKind][3])%8):isWild?Math.floor(t*species[m.kind][3]+m.phase)%8:isNPC?m.index:isFox&&!walking&&!minimal?Math.floor(t*3)%8:phase;
+ // The resting poses look to the left, the walk cycles look to the right.
+ const flip=pal&&pal.walk===undefined?(m.side??1)===1:m.dir===-1;
+ const phase=walking?Math.floor(m.walk*2)%8:0,dir=Math.abs(m.dir),row=isWild?m.kind:isNPC?6:isFox?3+dir:dir,col=mounted?ride.col:pal?(pal.walk?Math.floor(m.walk*2)%8:minimal&&!walking?0:Math.floor(t*species[partnerKind][3])%8):isWild?Math.floor(t*species[m.kind][3]+m.phase)%8:isNPC?m.index:isFox&&!walking&&!minimal?Math.floor(t*3)%8:phase;
  const grown=isFox&&partnerKind===7;
  const extra=isWild&&Adventure.extra[Adventure.ids[m.kind]];
  const [sheet,paintRow]=mounted?[ride.sheet,ride.row]:pal?[pal.sheet,pal.row]:extra?[ArenaArt.sheet(extra[1]),extra[2]]:isHero?costume(look,dir):grown?[evolved,4+dir]:[isWild?mons:actors,row],lift=mounted?ride.lift:m.lift||0;
- const cell=mounted?180:240,feet=mounted?.692:.766;
+ const cell=mounted?180:240,feet=mounted?.692:pal?pal.feet:.766;
  let size=mounted?4.7:isWild?m.size:isFox?(pal?.size??(grown?2.54:2.16)):isHero?2.83:m.small?1.83:2.31;
  const breathe=Math.sin(t*3.5+x)*.014;let tall=size*(1+(walking?0:breathe));
  if(isNPC)m.hit=[X+x*S,Y+(y-.29*tall)*S,Math.max(19,size*S*.245),Math.max(23,tall*S*.35)];

@@ -70,7 +70,7 @@ Jeder besiegte Gegner gibt doppelte EP und Taler gegenüber einem wilden Mon auf
 2. Tippe direkt auf ein wildes Mon und wähle den Kampf. Blubbi ist ein guter erster Gegner, weil Blatthieb gegen Wasser besonders stark ist. Jeder Zug zeigt dir die aktuelle Fangchance. Ein Fang zählt für deine Sammlung, ein Sieg für Rubens erste Aufgabe.
 3. Heilerin Lina neben dem roten Haus heilt alle kostenlos. Bei Mira am blauen Haus kaufst du Fangsteine, Supersteine und Heiltränke. Tippe auf die Figuren, um mit ihnen zu sprechen.
 4. Hole nach drei Siegen deine Belohnung bei Ruben ab. Für „Sammelfieber“ zählen vier verschiedene Arten einschließlich Laubfenn.
-5. Unter **Team** kannst du unter **Figur & Name ändern** deine Figur, dein Outfit und deinen Namen anpassen, deinen Fortschritt ansehen und den ersten Kämpfer wechseln. Ab dem siebten Mon landen Fänge in der Reserve. Auf der Karte folgt dir immer dein aktives Mon. Laubfenn und Hainfenn haben eigene Laufbilder für jede Richtung, alle anderen Mons nutzen ihre Animation aus der Wildnis.
+5. Unter **Team** kannst du unter **Figur & Name ändern** deine Figur, dein Outfit und deinen Namen anpassen, deinen Fortschritt ansehen und den ersten Kämpfer wechseln. Ab dem siebten Mon landen Fänge in der Reserve. Auf der Karte folgt dir immer dein aktives Mon. Alle 32 Formen haben eigene Laufbilder von vorn, von der Seite und von hinten. Im Stehen drehen sie sich zu dir um.
 
 Tippe auf einen Weg zum Laufen oder nutze „Zur Brücke“. Tippen neben oder unter der unteren Leiste löst wie im Hauptspiel keinen Laufbefehl aus. Tag, Nacht, Zoom und Grafikmodus bleiben umschaltbar. Unter „Mons“ kannst du alle 32 Porträts durchblättern. Besiegte und gefangene Mons tauchen nach 45 Sekunden wieder auf.
 
@@ -170,6 +170,16 @@ Die 3D-Modelle und die Beleuchtung wurden in Blender vorberechnet. Die Darstellu
 - `node quelle/world.mobile.test.cjs` prüft Reisen, Einkaufen, Kämpfe, die drei Etagen einer Höhle und die Darstellung aller zehn Biome in Chromium.
 - Optional prüft `node quelle/preview.test.cjs` mit `@napi-rs/canvas` die Zeichenfunktionen im Hochformat, das Antippen, alle 32 Porträts, die Bildränder der 56 neuen Einzelbilder und die Tour zur Brücke und zurück.
 - Die sechs zusätzlichen Mons stammen aus `quelle/mons.py`. Der Aufruf `blender -b -P mons.py` aus dem Ordner `quelle` erzeugt `/tmp/mons.png` mit acht Posen pro Reihe. Für die Webfassung im selben Ordner `magick /tmp/mons.png -blur 0x.47 -modulate 101,116,100 -quality 93 ../mons.webp` ausführen.
+
+### Laufbilder der Begleiter
+
+Die 29 Dateien `walk-*.webp` stammen aus den Blender-Modellen in `mons.py`, `evolutions.py`, `rivals.py` und `young.py`. Gerendert hat sie `walk.py` mit dem kleinen Pathtracer `trace.c`, der dieselbe Kamera und dasselbe Licht nachbildet. Die Farben sind an den vorhandenen Blender-Bildern abgeglichen (`tone.json`). Blender ist dafür nicht nötig, nur Python mit NumPy und Pillow sowie ein C-Compiler. Aus `quelle/` ausführen:
+
+```sh
+gcc -O3 -march=native -ffast-math trace.c -o /tmp/trace -lm
+python3 walk.py            # alle Formen
+python3 walk.py glutdrak   # eine einzelne Form
+```
 
 ### Grafiken erzeugen
 

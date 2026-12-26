@@ -32,6 +32,19 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
    return out;
   });
   assert.deepEqual(bad,[]);
+  // Walk cycles: every file loads, is used while moving, and gives way to the resting pose.
+  const walks=await p.evaluate(async()=>{
+   const out=[];
+   for(let k=0;k<species.length;k++){
+    if(k===6||k===7)continue;
+    partnerKind=k;fox.rest=9;const rest=companion();
+    try{await walkSheet().decode()}catch{out.push('missing '+Adventure.ids[k]);continue}
+    const img=walkSheet();fox.rest=0;fox.dir=2;const go=companion();
+    if(img.naturalWidth!==1920||img.naturalHeight!==720||go.sheet!==img||go.row!==2||rest.sheet===img||walks.size>3)out.push(Adventure.ids[k]);
+   }
+   return out;
+  });
+  assert.deepEqual(walks,[]);
   if(process.env.PREVIEW_DIR)for(const [id,dir] of [['glutdrak',1],['blubbon',-1],['sturmfalke',1],['honigfuerstin',-1],['pilzmeister',1],['mx1705',-1]]){
    await p.evaluate(([id,dir])=>{requestAnimationFrame=()=>0;partnerKind=Adventure.ids.indexOf(id);hero.dir=fox.dir=dir;hero.x=111.5;hero.y=follow.y=126.9;fox.x=hero.x-1.25*dir;fox.y=hero.y;wild.forEach(m=>m.homeX=m.x=m.homeX+(m.homeX<1000?1000:0));draw(1)},[id,dir]);
    await p.waitForTimeout(60);await p.evaluate(()=>draw(1));
