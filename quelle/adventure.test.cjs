@@ -75,3 +75,17 @@ assert.equal(legacy.potions,0);assert.equal(injured.hp,A.max(injured));
 assert(A.sell(legacy,injured));A.prepare(legacy);assert.equal(legacy.guide.pilzknirps.caught,2);
 assert.equal(s.guide.blubbi.defeated,3);assert.equal(s.guide.blubbi.fought,5);assert.equal(s.guide.blubbi.caught,1);
 console.log('Guide migration, encounter counts and potion limits OK');
+
+// Even fights stay short at every level, and potions keep their value.
+for(const level of [3,5,10,20,40,80,150,250])for(const [me,foe] of [['hainfenn','minzhopp'],['hainfenn','mx0391'],['glutdrak','sturmfalke']]){
+ const b=A.fresh(),m=b.team[0];Object.assign(m,{id:me,level});m.hp=A.max(m);A.prepare(b);
+ assert(A.start(b,20,A.ids.indexOf(foe),0,level));
+ let n=0,r;do{r=A.turn(b,'special',()=>.5,0);n++}while(r.result==='turn');
+ assert.equal(r.result,'win');assert(n>=2&&n<=7,me+' '+foe+' '+level+': '+n);
+}
+const tank=A.fresh(),big=tank.team[0];Object.assign(big,{level:80,hp:10});tank.superpotion=1;A.prepare(tank);
+assert.equal(A.usePotion(tank,big),A.potion(big));assert(A.potion(big)>160);
+assert(A.start(tank,20,1,0,2));
+assert.equal(A.turn(tank,'superpotion',()=>.5).healed>0,true);assert.equal(tank.superpotion,0);
+assert.equal(A.turn(tank,'superpotion'),null);
+console.log('Fight length, scaled potions and super potion in battle OK');

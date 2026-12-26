@@ -159,8 +159,32 @@ function createLandscape(){
   }
   return p;
  }
- let props=[];
+ let props=[],focus=[],ease=1,clock=0;
+ // Keep the hero, the route ahead, treasure and Mons visible through the canopy.
+ // Each entry: x, y, half width, depth, opacity of the scenery in front of it.
+ function spotlight(){
+  const now=performance.now();
+  ease=minimal?1:1-Math.exp(-Math.min(1000,now-clock)/130);clock=now;
+  focus=[[hero.x,hero.y,2.3,5.6,.1]];
+  if(next)focus.push([next.x,next.y,2,5,.13]);
+  for(let i=1;i<Math.min(route.length,18);i+=2)focus.push([route[i].x,route[i].y,1.7,4.7,.16]);
+  if(marker)focus.push([marker.x,marker.y,2,5,.13]);
+  for(const d of interactive)focus.push([d.x,d.y,2.5,5.2,.13]);
+  for(const m of localMons)focus.push([m.x,m.y,1.3,3.9,.3]);
+ }
+ function canopy(d){
+  let a=1;
+  for(const [x,y,w,h,o] of focus){
+   const depth=d.y-y;
+   if(depth<=0||depth>=h)continue;
+   const side=Math.abs(d.x-x);
+   if(side<w+.6)a=Math.min(a,o+(1-o)*clamp((side-w)/.6,0,1));
+  }
+  d.alpha=d.alpha===undefined?a:d.alpha+(a-d.alpha)*ease;
+  return d.alpha;
+ }
  function prepare(){
+  spotlight();
   const l=-X/S,r=(W-X)/S,t=-Y/S/sy,b=(H-Y)/S/sy;
   const dark=MW.isCave(hero.x,hero.y)?Math.max(.35,night):night;
   const key=[X,Y,S,W,H,dpr,dark].join('|');
@@ -228,8 +252,9 @@ function createLandscape(){
    }
    ctx.restore();return;
   }
-  const hides=(id<=8||d.c.house||id===19||id>=32||id>=10&&id<=12)&&Math.abs(hero.x-x)<(d.c.house?d.w*2.9:2.08)&&hero.y<d.y&&d.y-hero.y<(d.c.house?6.7:id<=8?5.4:2.9);
-  ctx.save();ctx.globalAlpha=fade*(hides?(d.c.house?.38:.13):1);
+  const near=Math.abs(hero.x-x)<(d.c.house?d.w*2.9:2.08)&&hero.y<d.y&&d.y-hero.y<(d.c.house?6.7:2.9);
+  const veil=id<=8?canopy(d):near&&(d.c.house||id===19||id>=32||id>=10&&id<=12)?(d.c.house?.38:.13):1;
+  ctx.save();ctx.globalAlpha=fade*veil;
   stamp(ctx,kit,d,x,y,1);
   if(night>.01){ctx.globalAlpha*=night;stamp(ctx,nightKit,d,x,y,1)}
   if(d.c.house&&night>.1){

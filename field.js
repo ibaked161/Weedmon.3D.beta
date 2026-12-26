@@ -75,7 +75,8 @@ function createField(A,W){
   if(id==='freundkeks')m.friend=Math.min(255,friend(m)+40);
   else if(id==='revive')m.hp=Math.ceil(A.max(m)/2);
   else{
-   if(id==='sternbonbon'){m.level++;m.xp=0}
+   // Collected EP stay below the higher threshold of the next level.
+   if(id==='sternbonbon')m.level++;
    m.hp=A.max(m);
   }
   s[id]--;return true;

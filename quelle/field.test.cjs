@@ -32,7 +32,7 @@ const m=mon('blubbi',8,0);s.reserve.push(m);
 assert(!F.use(s,'revive',{...m}));assert(!F.use(s,'sternbonbon',m));
 assert(F.use(s,'revive',m));assert.equal(m.hp,34);assert(!F.use(s,'revive',m));
 assert(F.use(s,'superpotion',m));assert.equal(m.hp,A.max(m));assert(!F.use(s,'superpotion',m));
-assert(F.use(s,'sternbonbon',m));assert(A.canEvolve(m));assert.equal(m.xp,0);assert.equal(m.hp,A.max(m));
+assert(F.use(s,'sternbonbon',m));assert(A.canEvolve(m));assert.equal(m.xp,4);assert.equal(m.hp,A.max(m));
 m.level=250;assert(!F.use(s,'sternbonbon',m));assert.equal(s.sternbonbon,1);
 m.friend=240;assert(F.use(s,'freundkeks',m));assert.equal(m.friend,255);assert(!F.use(s,'freundkeks',m));
 assert(A.start(s,0,0));assert(!F.use(s,'freundkeks',s.team[0]));

@@ -262,14 +262,17 @@ gameplay=(()=>{
   action('special',A.stats[a.id][4],statsType(a)+(f>1?' · stark':f<1?' · schwach':''),false,'main');
   action('basic','Ansturm','Neutral');
   if(!gym)action('stones','Fangstein × '+s.stones,Math.round(A.odds(b)*100)+' % Fangchance',!s.stones);
-  action('potions','Heiltrank × '+s.potions,'+25 KP',!s.potions||a.hp>=A.max(a));
+  action('potions','Heiltrank × '+s.potions,'+'+A.potion(a)+' KP',!s.potions||a.hp>=A.max(a));
+  if(s.superpotion)action('superpotion','Supertrank × '+s.superpotion,'Alle KP',a.hp>=A.max(a));
   if(gym){
    button('Wechseln',chooseFighter,'',grid,!s.team.slice(1).some(m=>m.hp>0));
-   button('Aufgeben',concede,'',grid);return;
+   const quit=button('Aufgeben',concede,'',grid);
+   if(grid.children.length%2)quit.style.gridColumn='1 / -1';
+   return;
   }
   if(s.super)action('super','Superstein × '+s.super,Math.round(A.odds(b,true)*100)+' % Fangchance');
   const run=action('run','Fliehen','');
-  if(!s.super)run.style.gridColumn='1 / -1';
+  if(grid.children.length%2)run.style.gridColumn='1 / -1';
  }
  function statsType(m){return A.stats[m.id][0]}
  function loadArena(gym,show){

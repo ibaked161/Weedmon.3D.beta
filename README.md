@@ -45,7 +45,7 @@ Die kurze Animation entfällt, wenn du auf deinem Gerät „Bewegung reduzieren�
 
 Tippe am Ziel auf das Hindernis. Von allen passenden Mons mit mindestens einem KP im Team hilft dir das mit dem höchsten Level. Bestätige die Feldfähigkeit und tippe anschließend auf die Truhe. Auch beim Fliegen musst du das Hindernis zuerst entfernen. Der Weg bleibt frei, wenn du den Browser schließt. Jede Truhe gibt nur einmal Beute.
 
-Du findest Taler, drei Fangsteine und zwei weitere Belohnungen, die auch gleich ausfallen können. Unter **Handy → Tasche → Schatzfunde** kannst du Gegenstände an Mons im Team und in der Reserve vergeben. Ein Supertrank füllt alle KP auf, ein Beleber weckt ein erschöpftes Mon mit halben KP und ein Sternbonbon gibt ein Level samt vollständiger Heilung. Ein Freundschaftskeks gibt 40 Freundschaftspunkte bis zum Maximum von 255. Die Beta zeigt den Wert im Team an. Weitere Freundschaftsboni sind noch offen. Supersteine benutzt du in wilden Kämpfen. Pro Gegenstand fasst die Tasche bis zu 420 Stück.
+Du findest Taler, drei Fangsteine und zwei weitere Belohnungen, die auch gleich ausfallen können. Unter **Handy → Tasche → Schatzfunde** kannst du Gegenstände an Mons im Team und in der Reserve vergeben. Ein Supertrank füllt alle KP auf, ein Beleber weckt ein erschöpftes Mon mit halben KP und ein Sternbonbon gibt ein Level samt vollständiger Heilung und lässt deine gesammelten EP stehen. Ein Freundschaftskeks gibt 40 Freundschaftspunkte bis zum Maximum von 255. Die Beta zeigt den Wert im Team an. Weitere Freundschaftsboni sind noch offen. Supertränke kannst du auch im Kampf einsetzen, das kostet einen Zug. Supersteine benutzt du in wilden Kämpfen. Pro Gegenstand fasst die Tasche bis zu 420 Stück.
 
 ## Dein erster Orden
 
@@ -58,7 +58,9 @@ Du findest Taler, drei Fangsteine und zwei weitere Belohnungen, die auch gleich 
 
 Beide Teams stammen aus dem Hauptspiel. In weiteren Städten trittst du gegen ein Dreierteam aus den verfügbaren 3D-Modellen des jeweiligen Typs an. Es gibt acht Arena-Typen. Die Mons der Arenaleitung kannst du im Arenakampf nicht fangen. In freier Wildbahn kannst du sie oder ihre Grundformen finden.
 
-Ein Wechsel oder ein Heiltrank kostet dich einen Zug. Fangsteine sind gesperrt. Wenn dein gesamtes Team erschöpft ist, wird es geheilt. Beim Neuladen setzt du den laufenden Kampf im selben Browser fort.
+Der Schaden wächst mit dem Level im gleichen Maß wie die KP. Kämpfe zwischen gleich starken Mons dauern dadurch auf jedem Level ähnlich lang.
+
+Ein Wechsel oder ein Trank kostet dich einen Zug. Fangsteine sind gesperrt. Wenn dein gesamtes Team erschöpft ist, wird es geheilt. Beim Neuladen setzt du den laufenden Kampf im selben Browser fort.
 
 Jeder besiegte Gegner gibt doppelte EP und Taler gegenüber einem wilden Mon auf demselben Level. Nach dem dritten Sieg bekommst du einen Talerbonus und beim ersten Mal den Orden der Stadt. Deine Orden siehst du im Handy. Rückkämpfe bringen erneut EP, Taler und den Bonus.
 
@@ -120,7 +122,7 @@ Tippe auf das Dach oder die Tür. Deine Figur läuft zum Eingang. Im Haus bewegs
 
 - **Karte** zeigt die Umgebung und deinen Standort in Türkis. In Sonnenruh kannst du zwischen der lokalen Übersicht, dem Dorf, dem Fluss und der Weltkarte wechseln. Tippe auf die Karte oder auf einen der acht Orte und starte den Weg. Bei einem Haus geht die Figur automatisch hinein. Das funktioniert auch von einem anderen Haus aus. „Anhalten“ pausiert die Route, „Weiter“ setzt sie fort und „×“ entfernt das Ziel. Nach dem Neuladen kannst du deinen Weg fortsetzen.
 - **Bestiarium** zeigt Laubfenn, deine entwickelten Formen und alle wilden Arten, gegen die du schon gekämpft hast. Tippe auf einen Eintrag, um Werte, Attacken, Typvorteile und Fundorte zu sehen. Die Fundorte öffnen die Karte. Unter „Mons“ kannst du weiterhin alle 32 Formen ansehen.
-- **Tasche** zeigt dein Geld, deine Steine und Heiltränke. Tippe bei einem verletzten Mon im Team oder in der Reserve auf die KP-Schaltfläche. Ein Trank heilt bis zu 25 KP. Bei 0 KP hilft Lina.
+- **Tasche** zeigt dein Geld, deine Steine und Heiltränke. Tippe bei einem verletzten Mon im Team oder in der Reserve auf die KP-Schaltfläche. Ein Trank heilt 40 % der maximalen KP, mindestens 25. Bei 0 KP hilft Lina.
 - **Schatzsuche** zeigt nahe Truhen, Hindernisse und passende Mons in deinem Team.
 - **Schnellreise** zeigt bekannte Heilhäuser und Wege zu neuen Zielen.
 - **Orden** zeigt deine gewonnenen Orden und führt dich zu Arenen in der Nähe.
@@ -139,7 +141,7 @@ Die 3D-Modelle und die Beleuchtung wurden in Blender vorberechnet. Die Darstellu
 - `world.js` und `preview.js` übernehmen Karte, Steuerung und Darstellung. Die ursprünglichen Figuren bleiben in `actors.webp` mit der Schattenebene `shade.webp`. Spielstände enthalten keine Grafikdaten.
 - `adventure.js` enthält die ausgewählten Regeln, Artenwerte und den Spielstand. `play.js` verbindet die Oberfläche mit der Szene, `play.css` gestaltet die Dialoge.
 - `evolution.js` zeichnet die Verwandlung. `evolutions.webp` enthält vier animierte Porträts und drei Laufzyklen für Hainfenn mit je acht Bildern.
-- `landscape.js` setzt den Boden und die Schatten in Abschnitten von 8 × 8 Feldern zusammen. Der Cache hält maximal 40 dieser Bilder. Bäume und Gebäude werden gemeinsam mit den Figuren nach Tiefe sortiert. Die Grafiken liegen in `ground.webp`, `landscape.webp` und `dusk.webp`.
+- `landscape.js` setzt den Boden und die Schatten in Abschnitten von 8 × 8 Feldern zusammen. Der Cache hält maximal 40 dieser Bilder. Bäume und Gebäude werden gemeinsam mit den Figuren nach Tiefe sortiert. Baumkronen vor deiner Figur, dem Weg vor dir, Truhen und wilden Mons werden weich ausgeblendet. Die Grafiken liegen in `ground.webp`, `landscape.webp` und `dusk.webp`.
 - `phone.js` enthält Dorfplan, Wegpunkte, Bestiarium, Tasche und Aufgaben. `atlas.js` zeichnet die Region, die Umgebung und die Höhlen. Die Wegsuche prüft je Ziel höchstens 18.000 Felder und akzeptiert Ziele bis zu einer Summe von 700 Feldern in beiden Achsen.
 - `rooms.js` verbindet Häuser in Sonnenruh und den generierten Orten mit den sieben Innenraumvorlagen. Nur beim Betreten wird das jeweilige Hintergrundbild geladen.
 - `fast-travel.js` ermittelt die Türen aus den gespeicherten Ortskennungen und steuert den Übergang zwischen Heilern.

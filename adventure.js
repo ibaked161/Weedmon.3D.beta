@@ -112,6 +112,10 @@ const Adventure=(()=>{
  }
  const prices={stones:12,super:35,potions:15};
  const max=m=>20+5*m.level+stats[m.id][1], threshold=m=>12+m.level*10;
+ // KP grow with every level. Damage grows at the same pace so that evenly
+ // matched fights take about as long at level 80 as they do at level 5.
+ const might=level=>Math.max(1,(4+level)/9);
+ const potion=m=>Math.max(25,Math.round(max(m)*.4));
  function mon(id,level){
   const m={id,level,xp:0};
   return {...m,hp:max(m)};
@@ -235,8 +239,8 @@ const Adventure=(()=>{
  }
  function hit(a,d,special,random){
   const data=stats[a.id],mult=special?factor(a,d):1;
-  const power=(special?data[5]:9)*.65+data[2]*.55+(a.level-d.level)*1.5-stats[d.id][3]*.45;
-  const damage=Math.min(d.hp,Math.max(2,Math.round(power*mult*(.9+random()*.2))));
+  const power=(special?data[5]:9)*.65+data[2]*.55-stats[d.id][3]*.45;
+  const damage=Math.min(d.hp,Math.max(2,Math.round((power*might(a.level)+(a.level-d.level)*1.5*Math.sqrt(might(a.level)))*mult*(.9+random()*.2))));
   d.hp-=damage;
   return damage;
  }
@@ -252,7 +256,7 @@ const Adventure=(()=>{
  }
  function usePotion(s,m){
   if(s.battle||!s.potions||(!s.team.includes(m)&&!s.reserve.includes(m))||!m.hp||m.hp>=max(m))return 0;
-  const restored=Math.min(max(m)-m.hp,25);
+  const restored=Math.min(max(m)-m.hp,potion(m));
   s.potions--;m.hp+=restored;return restored;
  }
  function buy(s,item){
@@ -285,9 +289,9 @@ const Adventure=(()=>{
     entry.caught++;r.result='catch';r.reserve=s.team.length>=6;
     (r.reserve?s.reserve:s.team).push(e);
    }else b.fails++;
-  }else if(action==='potions'){
-   if(!s.potions||a.hp>=max(a))return null;
-   s.potions--;r.healed=Math.min(max(a)-a.hp,25);a.hp+=r.healed;
+  }else if(action==='potions'||action==='superpotion'){
+   if(!s[action]||a.hp>=max(a))return null;
+   s[action]--;r.healed=action==='potions'?Math.min(max(a)-a.hp,potion(a)):max(a)-a.hp;a.hp+=r.healed;
   }else if(action==='basic'||action==='special'){
    r.dealt=hit(a,e,action==='special',random);
    if(!e.hp){
@@ -325,6 +329,6 @@ const Adventure=(()=>{
   }
   return r;
  }
- return {extra,areas,wildKind,wildLevel,arenaFor,startArena,rivals,types,ids,stats,lines,previous,partner,canEvolve,evolve,prices,key,prepare,gift,price,sell,usePotion,max,threshold,fresh,open,start,odds,factor,turn,progress,claim,buy,lead,heal,valid};
+ return {extra,areas,wildKind,wildLevel,arenaFor,startArena,rivals,types,ids,stats,lines,previous,partner,canEvolve,evolve,prices,key,prepare,gift,price,sell,usePotion,potion,max,threshold,fresh,open,start,odds,factor,turn,progress,claim,buy,lead,heal,valid};
 })();
 if(typeof module!=='undefined')module.exports=Adventure;

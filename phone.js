@@ -287,7 +287,7 @@ function createPhone({s,fast,save,screen,close,el,box,button,art,drawMon,health,
   for(const [key,label,symbol] of [['stones','Fangsteine','◆'],['super','Supersteine','◈'],['potions','Heiltränke','✚']]){
    const cell=box('supply '+key,supplies);el('span','',symbol,cell);el('b','',s[key],cell);el('small','',label,cell);
   }
-  el('p','guideHint','Steine kannst du im Kampf werfen. Ein Heiltrank stellt bis zu 25 KP wieder her.');
+  el('p','guideHint','Steine kannst du im Kampf werfen. Ein Heiltrank stellt 40 % der KP wieder her, mindestens 25.');
   const status=el('div','status',notice||(!s.potions?'Keine Heiltränke mehr. Mira verkauft Nachschub.':''));status.setAttribute('role','status');
   hunt.inventory();
   for(const [label,list] of [['Team',s.team],['Reserve',s.reserve]]){
@@ -297,7 +297,7 @@ function createPhone({s,fast,save,screen,close,el,box,button,art,drawMon,health,
     const row=box('box row member');drawMon(art(row),m);
     const info=box('',row);el('b','',name(m),info);el('small','',vitals(m),info);health(m,info);
     const missing=A.max(m)-m.hp;
-    button(!m.hp?'K. o.':!missing?'Fit':'+'+Math.min(25,missing)+' KP',()=>{
+    button(!m.hp?'K. o.':!missing?'Fit':'+'+Math.min(A.potion(m),missing)+' KP',()=>{
      const amount=A.usePotion(s,m);
      if(amount){save();bag(name(m)+' erhält '+amount+' KP.')}
     },'dose',row,!m.hp||!missing||!s.potions);
