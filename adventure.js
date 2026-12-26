@@ -23,8 +23,64 @@ const Adventure=(()=>{
   honigfuerstin:['Insekt',5,7,4,'Goldstich',15],
   pilzmeister:['Natur',9,5,6,'Sporenwolke',15]
  };
- const strong={Feuer:['Natur','Insekt'],Wasser:['Feuer','Stein'],Natur:['Wasser','Stein'],Stein:['Feuer'],Insekt:['Natur']};
- const weak={Feuer:['Wasser','Stein'],Wasser:['Natur'],Natur:['Feuer','Insekt'],Stein:['Wasser','Natur'],Insekt:['Feuer']};
+ // Opponents from the original roster have separate sheets and cannot be caught.
+ // [name, sheet, row, type, HP, attack, defense, move, power]
+ const rivals={
+  mx1428:['Erzwisp',0,0,'Stein',8,6,5,'Kristallstoß',16],
+  mx0391:['Granitwachtis',0,1,'Stein',9,7,4,'Kristallstoß',16],
+  mx1747:['Basaltiron',0,2,'Stein',15,13,8,'Kristallstoß',17],
+  mx0319:['Erzwacht',0,3,'Stein',11,8,7,'Kristallstoß',13],
+  mx0975:['Opalkolossis',0,4,'Stein',6,7,4,'Kristallstoß',16],
+  mx1705:['Jadeoson',0,5,'Stein',15,9,9,'Kristallstoß',18],
+  sturmfalke:['Sturmfalke',1,0,'Luft',4,8,3,'Sturzflug',15],
+  wolkenschaf:['Wolkenschaf',1,1,'Luft',7,3,5,'Wattewirbel',12],
+  daemmerflaum:['Dämmerflaum',1,2,'Luft',4,6,2,'Windstoß',13],
+  flockenrobbe:['Flockenrobbe',1,3,'Eis',8,4,4,'Schneeball',12],
+  gletscherrobbe:['Gletscherrobbe',1,4,'Eis',11,7,6,'Eiszahn',17],
+  pingeis:['Pingeis',1,5,'Eis',7,4,5,'Eisrutscher',12],
+  zitterigel:['Zitterigel',2,0,'Elektro',4,6,3,'Funkenstachel',13],
+  donnerigel:['Donnerigel',2,1,'Elektro',6,9,5,'Donnerrolle',18],
+  sturmling:['Sturmling',2,2,'Elektro',5,7,4,'Wolkenblitz',15],
+  glutling:['Glutling',2,3,'Feuer',3,7,2,'Funkenstoß',14],
+  glutferkel:['Glutferkel',2,4,'Feuer',6,5,3,'Glutschnaube',13],
+  teichkroet:['Teichkröt',2,5,'Wasser',7,5,4,'Zungenpeitsche',13],
+  hornkaefer:['Hornkäfer',2,6,'Insekt',6,6,6,'Hornstoß',14]
+ };
+ for(const [id,row] of Object.entries(rivals))stats[id]=row.slice(3);
+ const types=['Natur','Feuer','Wasser','Insekt','Stein','Luft','Elektro','Eis'];
+ const leaders=['Wilma','Bosse','Juna','Ferro','Kaja','Lasse','Smilla','Rune'];
+ const strong={Feuer:['Natur','Insekt','Eis'],Wasser:['Feuer','Stein'],Natur:['Wasser','Stein'],Stein:['Luft','Feuer','Eis'],Luft:['Insekt','Natur'],Insekt:['Natur'],Elektro:['Wasser','Luft'],Eis:['Natur','Luft']};
+ const weak={Feuer:['Wasser','Stein'],Wasser:['Natur'],Natur:['Feuer','Luft','Insekt'],Stein:['Wasser','Natur'],Luft:['Stein','Elektro'],Insekt:['Feuer','Luft'],Elektro:['Natur','Stein'],Eis:['Feuer','Wasser','Eis']};
+ const lineups={
+  Natur:['minzhopp','pilzknirps','pilzmeister'],Feuer:['glutling','glutferkel','glutdrak'],
+  Wasser:['blubbi','teichkroet','blubbon'],Insekt:['honigwirr','hornkaefer','honigfuerstin'],
+  Stein:['mooskrabb','mx0391','mx1705'],Luft:['wolkenschaf','daemmerflaum','sturmfalke'],
+  Elektro:['zitterigel','sturmling','donnerigel'],Eis:['flockenrobbe','pingeis','gletscherrobbe']
+ };
+ function arenaFor(town,hash){
+  if(!town?.town)return null;
+  const {ci,cj,x,y}=town,key='a'+ci+','+cj;
+  const type=types[Math.floor(hash(ci,cj,801)*8)],portrait=Math.floor(hash(ci,cj,803)*8);
+  const dist=Math.abs(x-111)+Math.abs(y-127);
+  const level=Math.min(246,dist<=1380?6+Math.floor(dist/20):75+Math.floor((dist-1380)/10));
+  const team=key==='a4,1'?['mx1428','mx0391','mx1747']:key==='a1,-1'?['mx0319','mx0975','mx1705']:lineups[type].slice();
+  return {key,type,portrait,leader:(portrait%2?'Arenaleiter ':'Arenaleiterin ')+leaders[portrait],town:town.name,level,team,bonus:150+level*10};
+ }
+ function startArena(s,town,hash){
+  if(s.battle)return false;
+  const arena=arenaFor(town,hash);
+  if(!arena)return false;
+  s.battle={arena,round:0,enemy:mon(arena.team[0],arena.level),fails:0,earnings:0};
+  return true;
+ }
+ const badgeOK=b=>b&&typeof b.key==='string'&&/^a-?\d+,-?\d+$/.test(b.key)&&types.includes(b.type)&&typeof b.town==='string'&&typeof b.leader==='string';
+ function validArena(b){
+  const a=b.arena;
+  return badgeOK(a)&&integer(a.portrait)&&a.portrait<8&&integer(a.level)&&a.level>=6&&a.level<=246&&
+   a.bonus===150+10*a.level&&Array.isArray(a.team)&&a.team.length===3&&a.team.every(id=>typeof id==='string'&&Object.hasOwn(stats,id)&&stats[id][0]===a.type)&&
+   integer(b.earnings)&&integer(b.round)&&b.round<3&&b.enemy?.id===a.team[b.round]&&
+   b.enemy.level===a.level+b.round*2&&b.enemy.xp===0&&integer(b.enemy.hp)&&b.enemy.hp>0&&b.enemy.hp<=max(b.enemy);
+ }
  const prices={stones:12,super:35,potions:15};
  const max=m=>20+5*m.level+stats[m.id][1], threshold=m=>12+m.level*10;
  function mon(id,level){
@@ -33,7 +89,7 @@ const Adventure=(()=>{
  }
  function fresh(){
   return {version:1,name:'',team:[mon('leafenn',3)],reserve:[],gold:30,stones:10,super:0,potions:2,
-   wins:0,quest:0,cooldown:{},battle:null,position:[111,126]};
+   wins:0,quest:0,badges:[],cooldown:{},battle:null,position:[111,126]};
  }
  const integer=n=>Number.isSafeInteger(n)&&n>=0;
  const validMon=m=>m&&ids.includes(m.id)&&integer(m.level)&&m.level>=1&&m.level<=250&&integer(m.xp)&&m.xp<threshold(m)&&integer(m.hp)&&m.hp<=max(m);
@@ -44,6 +100,7 @@ const Adventure=(()=>{
     !Array.isArray(s.position)||s.position.length!==2||!s.position.every(n=>Number.isSafeInteger(n)&&Math.abs(n)<12000000)||
     !s.cooldown||typeof s.cooldown!=='object'||Array.isArray(s.cooldown)||!Object.values(s.cooldown).every(integer))return false;
   const b=s.battle;
+  if(b?.arena)return validArena(b);
   return b===null||!!(b&&validMon(b.enemy)&&b.enemy.hp&&integer(b.slot)&&integer(b.fails));
  }
  function open(getStorage){
@@ -79,7 +136,7 @@ const Adventure=(()=>{
    if(!partner(base))guide[base].caught++;
    if(previous[m.id])guide[m.id].evolved=(guide[m.id].evolved||0)+1;
   }
-  if(s.battle)guide[s.battle.enemy.id].fought++;
+  if(s.battle&&!s.battle.arena)guide[s.battle.enemy.id].fought++;
   // Preserve every old entry individually when extending the roster.
   for(const id of ids){
    const old=s.guide?.[id];
@@ -92,6 +149,8 @@ const Adventure=(()=>{
   return s.guide=guide;
  }
  function prepare(s){
+  const keys=new Set();
+  s.badges=(Array.isArray(s.badges)?s.badges:[]).filter(b=>badgeOK(b)&&!keys.has(b.key)&&keys.add(b.key));
   if(![0,1,2,3].includes(s.look))s.look=0;
   if(!Array.isArray(s.gifts))s.gifts=[];
   if(!Array.isArray(s.exhibits))s.exhibits=[];
@@ -125,10 +184,15 @@ const Adventure=(()=>{
   s.exhibits.unshift(m);s.exhibits.length=Math.min(6,s.exhibits.length);
   return true;
  }
- function start(s,slot,kind,now=Date.now()){
-  if(s.battle||!integer(slot)||!integer(kind)||kind>=6||s.cooldown[slot]>now)return false;
+ function wildLevel(x,y,variation,cave=false){
+  const d=Math.abs(x-111)+Math.abs(y-130);
+  const base=d<=1632?2+Math.floor(d/24):70+Math.floor((d-1632)/12);
+  return Math.min(250,base+Math.floor(variation*3)+(cave?3:0));
+ }
+ function start(s,slot,kind,now=Date.now(),level=null){
+  if((level!==null&&(!integer(level)||level<2||level>250))||s.battle||!integer(slot)||!integer(kind)||kind>=6||s.cooldown[slot]>now)return false;
   journal(s)[ids[kind]].fought++;
-  s.battle={slot,enemy:mon(ids[kind],[4,2,2,2,3,2][kind]+(slot>=6?1:0)),fails:0};
+  s.battle={slot,enemy:mon(ids[kind],level??([4,2,2,2,3,2][kind]+(slot>=6?1:0))),fails:0};
   return true;
  }
  function odds(b,superstone=false){
@@ -174,11 +238,16 @@ const Adventure=(()=>{
   else{s.gold+=40;s.super=Math.min(420,s.super+3)}
   s.quest++;return true;
  }
- function turn(s,action,random=Math.random,now=Date.now()){
+ function turn(s,action,random=Math.random,now=Date.now(),swap=0){
   const b=s.battle;
   if(!b)return null;
   if(action==='run'){s.battle=null;return {result:'run'}}
-  const a=s.team[0],e=b.enemy,entry=journal(s)[e.id],r={action,result:'turn',dealt:0,taken:0};
+  if(b.arena&&(action==='stones'||action==='super'))return null;
+  if(action==='switch'){
+   if(!b.arena||!integer(swap)||!swap||!s.team[swap]?.hp)return null;
+   [s.team[0],s.team[swap]]=[s.team[swap],s.team[0]];
+  }
+  const a=s.team[0],e=b.enemy,entry=b.arena?null:journal(s)[e.id],r={action,result:'turn',dealt:0,taken:0};
   if(action==='stones'||action==='super'){
    if(!s[action])return null;
    s[action]--;
@@ -191,27 +260,41 @@ const Adventure=(()=>{
    s.potions--;r.healed=Math.min(max(a)-a.hp,25);a.hp+=r.healed;
   }else if(action==='basic'||action==='special'){
    r.dealt=hit(a,e,action==='special',random);
-   if(!e.hp){entry.defeated++;s.wins++;r.result='win';r.gold=6+3*e.level;s.gold+=r.gold}
-  }else return null;
+   if(!e.hp){
+    if(entry)entry.defeated++;
+    s.wins++;r.result='win';r.gold=(6+3*e.level)*(b.arena?2:1);s.gold+=r.gold;
+   }
+  }else if(action!=='switch')return null;
   if(r.result!=='turn'){
    const level=a.level;
-   r.xp=r.result==='win'?12+4*e.level:8+2*e.level;
+   r.xp=r.result==='win'?(12+4*e.level)*(b.arena?2:1):8+2*e.level;
    a.xp+=r.xp;
    while(a.level<250&&a.xp>=threshold(a)){a.xp-=threshold(a);a.level++;a.hp=max(a)}
    a.xp=Math.min(a.xp,threshold(a)-1);
    r.levelUp=a.level>level;
-   s.cooldown[b.slot]=now+45000;
+   if(b.arena){
+    const gym=b.arena;
+    b.earnings+=r.gold;
+    if(b.round<2){
+     b.round++;b.enemy=mon(gym.team[b.round],gym.level+b.round*2);
+     r.result='next';return r;
+    }
+    const {key,type,town,leader}=gym;
+    r.first=!s.badges.some(b=>b.key===key);
+    if(r.first)s.badges.push({key,type,town,leader,t:now});
+    s.gold+=gym.bonus;r.total=b.earnings+gym.bonus;
+   }else s.cooldown[b.slot]=now+45000;
    s.battle=null;
   }else{
    r.taken=hit(e,a,random()<.6,random);
    if(!a.hp){
     const i=s.team.findIndex(m=>m.hp>0);
     if(i<0){r.result='loss';s.battle=null;heal(s)}
-    else{r.switched=true;[s.team[i],s.team[0]]=[s.team[0],s.team[i]]}
+    else{r.switched=true;r.previous=i;[s.team[i],s.team[0]]=[s.team[0],s.team[i]]}
    }
   }
   return r;
  }
- return {ids,stats,lines,previous,partner,canEvolve,evolve,prices,key,prepare,gift,price,sell,usePotion,max,threshold,fresh,open,start,odds,factor,turn,progress,claim,buy,lead,heal,valid};
+ return {wildLevel,arenaFor,startArena,rivals,types,ids,stats,lines,previous,partner,canEvolve,evolve,prices,key,prepare,gift,price,sell,usePotion,max,threshold,fresh,open,start,odds,factor,turn,progress,claim,buy,lead,heal,valid};
 })();
 if(typeof module!=='undefined')module.exports=Adventure;

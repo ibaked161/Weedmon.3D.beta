@@ -1,23 +1,24 @@
 'use strict';
-// Tile coordinates in the six cutaway renders. The exterior position always
+// Tile coordinates in the cutaway renders. The exterior position always
 // remains at the threshold, including when a room is restored after a reload.
 function createRooms(state,save,visit,drawMon){
  const plans=[
   ['Heilhaus','Lina',4,3],['Laden','Mira',4,3],
   ['Wohnhaus','Taler',5,5,'oak'],['Wohnhaus','Theo',3,4],
-  ['Wohnhaus','Fangsteine',2,6,'south'],['Ankauf','Bodo',4,3]
+  ['Wohnhaus','Fangsteine',2,6,'south'],['Ankauf','Bodo',4,3],['Arena','',4,3]
  ];
  const images=[],indoor=$('indoors'),action=$('interact');
  let pending=null,id=-1,person=null,player=null,path=[],event=null,unit=1,left=0,top=0;
  const hasTarget=()=>person&&!state.gifts.includes(person.gift);
  function load(i){
   if(!images[i]){
-   const img=images[i]=photo('room'+i);
-   img.onerror=()=>{
+   const img=images[i]=i===6?ArenaArt.image('room6'):photo('room'+i);
+   if(i===6)ArenaArt.image('leaders');
+   img.addEventListener('error',()=>{
     if(images[i]!==img)return;
     images[i]=null;
     if(pending?.id===i){cancel();message('Das Haus konnte nicht geladen werden. Tippe erneut darauf.')}
-   };
+   });
   }
   return images[i];
  }
@@ -25,7 +26,7 @@ function createRooms(state,save,visit,drawMon){
  let local=null;
  function plan(h){
   const home=MW.houses.indexOf(h);
-  return home>=0?home:({heal:0,shop:1,collector:5})[h.kind]??3;
+  return home>=0?home:({heal:0,shop:1,collector:5,arena:6})[h.kind]??3;
  }
  function outside(x,y){
   const u=(x-X)/S,v=(y-Y)/S;
@@ -38,7 +39,6 @@ function createRooms(state,save,visit,drawMon){
  }
  function enter(which,auto=false){
   const h=typeof which==='number'?MW.houses[which]:which;
-  if(h.kind==='arena'){message('Die Arena ist noch geschlossen.');return false}
   const i=plan(h),d=h.door;
   if(go(d.x,d.y,auto)){
    pending={id:i,h};load(i);if(!auto)message('Zum Haus · '+plans[i][0]);return true;
@@ -50,7 +50,7 @@ function createRooms(state,save,visit,drawMon){
   if(!Array.isArray(r)||r.length!==3)return false;
   const [i,x,y]=r,u=Math.floor(hero.x),v=Math.floor(hero.y);
   const h=MW.housesIn(u,v-1,u,v).find(h=>h.door.x===u&&h.door.y===v);
-  if(!h||h.kind==='arena'||i!==plan(h))return false;
+  if(!h||i!==plan(h))return false;
   pending={id:i,x,y,h};load(i);return true;
  }
  function arrive(){
@@ -61,16 +61,17 @@ function createRooms(state,save,visit,drawMon){
   id=i;
   const [label,defaultName,x,y,gift]=plans[id];
   const town=MW.settlementAt(d.x,d.y);
-  local=town&&id!==5?town.npcs.find(n=>n.role===(id===0?'healer':id===1?'merchant':'villager')):null;
-  const name=local?.name||defaultName;
-  person={name,x:x+.5,y:y+.5,gift};
+  local=id===6?town:town&&id!==5?town.npcs.find(n=>n.role===(id===0?'healer':id===1?'merchant':'villager')):null;
+  const leader=id===6?Adventure.arenaFor(town,MW.hash):null;
+  const name=leader?.leader||local?.name||defaultName;
+  person={name,leader,x:x+.5,y:y+.5,gift};
   player={x:4.5,y:6.5,walk:0,dir:2};
   if(free(pending.x,pending.y)){player.x=pending.x+.5;player.y=pending.y+.5}
   cancel();quiet();
   document.body.classList.add('inside');indoor.hidden=false;
   $('place').textContent=label;
   canvas.setAttribute('aria-label',label+' erkunden. Zum Verlassen die Treppe antippen.');
-  action.textContent=gift?'Einsammeln':'Mit '+name+' reden';
+  action.textContent=leader?'Mit '+name.split(' ').at(-1)+' reden':gift?'Einsammeln':'Mit '+name+' reden';
   updateActions();remember();return true;
  }
  function updateActions(){
@@ -93,6 +94,7 @@ function createRooms(state,save,visit,drawMon){
   if(x===4&&y===7)return true;
   if(y<3||y>6||x<1||x>7)return false;
   if(hasTarget()&&x===person.x-.5&&y===person.y-.5)return false;
+  if(id===6)return x>=1&&x<=7;
   if(id===5)return y<5||x>=2&&x<=6;
   if(x===1||x===7)return false;
   if(id>=2&&(x===2&&(y===3||y===4)))return false;
@@ -163,6 +165,8 @@ function createRooms(state,save,visit,drawMon){
   let sheet,row,col,size;
   if(human){
    [sheet,row]=costume(look,Math.abs(m.dir));col=path.length?Math.floor(m.walk*2)%8:0;size=2.83;
+  }else if(id===6){
+   sheet=ArenaArt.image('leaders');row=0;col=person.leader.portrait;size=2.68;
   }else{
    sheet=id<2?actors:wardrobe;row=id<2?6:9;col=[1,2,0,1,0,0][id];size=2.42;
   }

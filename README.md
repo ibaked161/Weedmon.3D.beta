@@ -21,7 +21,24 @@ Die zehn Biome sind Wiese, Wald, Tannenwald, Schneefeld, Wüste, Vulkanland, Sum
 
 Die Weltkarte markiert einen nahen **Höhleneingang** mit einem Dreieck, wenn es in der Region einen gibt. Tippe nach der Ankunft auf den Eingang. Die Höhlenkarte zeigt die Treppen und auf der letzten Ebene die Schatztruhe. Tippe vor Ort auf die Treppe bzw. die Truhe. Jede Höhle gibt einmal 35 Taler.
 
-Die Beta enthält die beiden ersten Aufgaben und elf Formen. Arenakämpfe, Feldfähigkeiten für versteckte Truhen, weitere Abenteuer des Hauptspiels und Onlinefunktionen sind noch offen.
+Je weiter du dich von Sonnenruh entfernst, desto stärker werden die wilden Mons. In Höhlen richtet sich ihre Stärke nach dem Eingang und steigt um drei Level. Auf dem Kampfknopf siehst du vor der Begegnung das Level der wilden Mons in der offenen Welt.
+
+Die Beta enthält die beiden ersten Aufgaben, elf spielbare Formen und 19 zusätzliche Arena-Gegner. Feldfähigkeiten für versteckte Truhen, weitere Abenteuer des Hauptspiels und Onlinefunktionen sind noch offen.
+
+## Dein erster Orden
+
+Öffne **Handy → Orden**. Wähle eine Stadt in deiner Umgebung und tippe auf **Zum Haus und hinein**. Sprich in der Arena mit der Leitung. Vor dem Kampf siehst du alle drei Gegner und ihre Level. Für die ersten beiden Stein-Arenen sind Hainfenn und Blubbon eine gute Wahl.
+
+| Stadt | Leitung | Team | Taler bei drei Siegen |
+| --- | --- | --- | ---: |
+| Silberbrück | Juna | Erzwacht (14), Opalkolossis (16), Jadeoson (18) | 614 |
+| Bärenburg | Smilla | Erzwisp (16), Granitwachtis (18), Basaltiron (20) | 670 |
+
+Beide Teams stammen aus dem Hauptspiel. In weiteren Städten trittst du gegen ein Dreierteam aus den verfügbaren 3D-Modellen des jeweiligen Typs an. Es gibt acht Arena-Typen. Die 19 zusätzlichen Gegner kannst du bisher nur in der Arena sehen.
+
+Ein Wechsel oder ein Heiltrank kostet dich einen Zug. Fangsteine sind gesperrt. Wenn dein gesamtes Team erschöpft ist, wird es geheilt. Beim Neuladen setzt du den laufenden Kampf im selben Browser fort.
+
+Jeder besiegte Gegner gibt doppelte EP und Taler gegenüber einem wilden Mon auf demselben Level. Nach dem dritten Sieg bekommst du einen Talerbonus und beim ersten Mal den Orden der Stadt. Deine Orden siehst du im Handy. Rückkämpfe bringen erneut EP, Taler und den Bonus.
 
 ## Dein erster Ausflug
 
@@ -61,8 +78,9 @@ Tippe auf das Dach oder die Tür. Deine Figur läuft zum Eingang. Im Haus bewegs
 Öffne **Handy** draußen oder in einem Haus.
 
 - **Karte** zeigt die Umgebung und deinen Standort in Türkis. In Sonnenruh kannst du zwischen der lokalen Übersicht, dem Dorf, dem Fluss und der Weltkarte wechseln. Tippe auf die Karte oder auf einen der acht Orte und starte den Weg. Bei einem Haus geht die Figur automatisch hinein. Das funktioniert auch von einem anderen Haus aus. „Anhalten“ pausiert die Route, „Weiter“ setzt sie fort und „×“ entfernt das Ziel. Nach dem Neuladen kannst du deinen Weg fortsetzen.
-- **Bestiarium** zeigt Laubfenn, deine entwickelten Formen und alle Arten, gegen die du schon gekämpft hast. Tippe auf einen Eintrag, um Werte, Attacken, Typvorteile und Fundorte zu sehen. Die Fundorte öffnen die Karte. Unter „Mons“ kannst du weiterhin alle elf Formen ansehen.
+- **Bestiarium** zeigt Laubfenn, deine entwickelten Formen und alle wilden Arten, gegen die du schon gekämpft hast. Tippe auf einen Eintrag, um Werte, Attacken, Typvorteile und Fundorte zu sehen. Die Fundorte öffnen die Karte. Unter „Mons“ kannst du weiterhin alle elf Formen ansehen.
 - **Tasche** zeigt dein Geld, deine Steine und Heiltränke. Tippe bei einem verletzten Mon im Team oder in der Reserve auf die KP-Schaltfläche. Ein Trank heilt bis zu 25 KP. Bei 0 KP hilft Lina.
+- **Orden** zeigt deine gewonnenen Orden und führt dich zu Arenen in der Nähe.
 - **Aufgaben** zeigt Rubens Aufträge und deinen Fortschritt. Ein goldener Punkt am Handy markiert eine verfügbare Belohnung. Du kannst sie hier oder bei Ruben einmal abholen.
 
 Bei älteren Spielständen stammen die ersten Fangzahlen aus Team, Reserve und Bodos letzten sechs Ankäufen. Ältere Kämpfe und Siege können keiner Art zugeordnet werden. Die Gesamtzahl der Siege bleibt erhalten.
@@ -80,13 +98,17 @@ Die 3D-Modelle und die Beleuchtung wurden in Blender vorberechnet. Die Darstellu
 - `evolution.js` zeichnet die Verwandlung. `evolutions.webp` enthält vier animierte Porträts und drei Laufzyklen für Hainfenn mit je acht Bildern.
 - `landscape.js` setzt den Boden und die Schatten in Abschnitten von 8 × 8 Feldern zusammen. Der Cache hält maximal 40 dieser Bilder. Bäume und Gebäude werden gemeinsam mit den Figuren nach Tiefe sortiert. Die Grafiken liegen in `ground.webp`, `landscape.webp` und `dusk.webp`.
 - `phone.js` enthält Dorfplan, Wegpunkte, Bestiarium, Tasche und Aufgaben. `atlas.js` zeichnet die Region, die Umgebung und die Höhlen. Die Wegsuche prüft je Ziel höchstens 18.000 Felder und akzeptiert Ziele bis zu einer Summe von 700 Feldern in beiden Achsen.
-- `rooms.js` verbindet Häuser in Sonnenruh und den generierten Orten mit den sechs Innenraumvorlagen. Nur beim Betreten wird das jeweilige Hintergrundbild geladen.
+- `rooms.js` verbindet Häuser in Sonnenruh und den generierten Orten mit den sieben Innenraumvorlagen. Nur beim Betreten wird das jeweilige Hintergrundbild geladen.
+- `arena.js` zeichnet Orden und lädt die passenden Gegnerbilder erst beim Besuch der jeweiligen Arenaleitung.
+- `node quelle/arena.test.cjs` prüft alle acht Arena-Typen, Teams, Wechsel, Niederlagen, Belohnungen, Spielstände und Level in der Wildnis.
+- `node quelle/arena.art.test.cjs` prüft mit `@napi-rs/canvas` alle 152 Posen der Gegner und acht Porträts.
+- `node quelle/arena.mobile.test.cjs` testet die Reise zu Smilla und Juna, den ersten Orden, Neuladen, Teamwechsel und Rückkampf in Chromium.
 - `quelle/` enthält die Modell-, Szenen- und Hilfsdateien.
 - `node quelle/check.cjs` prüft Wege, Grafikdateien und die Trennung von Darstellung und Speicherung.
 - `node quelle/adventure.test.cjs` prüft Kampf, Fangen, Erfahrung, Aufgaben, Handel und Speicherfehler.
 - `node quelle/mobile.test.cjs` testet die Touch-Bedienung mit Playwright und Chromium. Optional gibt `CHROMIUM` den Pfad zum Browser an.
 - `node quelle/rooms.test.cjs` testet die Charakterauswahl, alle sechs Türen, Räume und Interaktionen sowie die Übernahme eines Spielstands aus der ersten Beta.
-- `node quelle/phone.test.cjs` testet die vier Handy-Apps und das Fortsetzen einer angehaltenen Route nach dem Neuladen mit Playwright und Chromium.
+- `node quelle/phone.test.cjs` testet die ersten vier Handy-Apps und das Fortsetzen einer angehaltenen Route nach dem Neuladen mit Playwright und Chromium.
 - `node quelle/evolution.test.cjs` prüft die vier Entwicklungsreihen, Spielstände, KP, EP und den Schutz des Begleiters beim Verkauf.
 - `node quelle/evolution.mobile.test.cjs` prüft den Levelaufstieg im Kampf, die Bestätigung, die Vorschau, die Reserve und das Neuladen mit Playwright und Chromium.
 - `node quelle/world.test.cjs` prüft die vier Verbindungen ab Sonnenruh, Hin- und Rückwege, Zugänge und die Speicherung negativer Koordinaten.
@@ -99,6 +121,14 @@ Die 3D-Modelle und die Beleuchtung wurden in Blender vorberechnet. Die Darstellu
 Aus `quelle/` mit Blender und ImageMagick ausführen. Die Kamera und die Grundformen verwenden dieselben Einstellungen wie die Außenwelt.
 
 ```sh
+blender -b -P arena.py
+magick /tmp/room6.png -blur 0x.42 -modulate 101,116,100 -quality 94 ../room6.webp
+blender -b -P arena.py -- --leaders
+magick /tmp/leaders.png -blur 0x.42 -modulate 101,116,100 -quality 95 ../leaders.webp
+for i in 0 1 2; do
+  blender -b -P rivals.py -- "$i"
+  magick "/tmp/rivals$i.png" -blur 0x.42 -modulate 101,116,100 -quality 94 "../rivals$i.webp"
+done
 blender -b -P landscape.py
 magick /tmp/landscape.png -blur 0x.42 -modulate 101,116,100 -quality 94 ../landscape.webp
 magick ../landscape.webp -resize 50% -fill '#132552' -colorize 60% -quality 87 ../dusk.webp

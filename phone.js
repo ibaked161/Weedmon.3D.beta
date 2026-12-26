@@ -11,7 +11,7 @@ function createPhone({s,save,screen,close,el,box,button,art,drawMon,health,vital
   const stop=places.find(d=>d.x===x&&d.y===y);
   if(stop)return stop;
   if(MW.cell(x,y).object==='cave')return {x,y,label:'Höhleneingang',entrance:true};
-  const h=MW.settlementAt(x,y)?.houses.find(h=>h.door.x===x&&h.door.y===y&&h.kind!=='arena');
+  const h=MW.settlementAt(x,y)?.houses.find(h=>h.door.x===x&&h.door.y===y);
   if(h)return {x,y,label:h.name||'Wohnhaus',house:h};
   return regionalStops(Math.floor(hero.x),Math.floor(hero.y)).find(d=>d.x===x&&d.y===y)||{x,y,label:'Wegpunkt'};
  }
@@ -26,6 +26,7 @@ function createPhone({s,save,screen,close,el,box,button,art,drawMon,health,vital
   back.hidden=!parent;back.onclick=parent;
  }
  const glyphs={
+  medals:'M7 3h10v6a5 5 0 0 1-10 0ZM7 5H3v2q0 5 5 5M17 5h4v2q0 5-5 5M12 14v5M7 21h10',
   map:'M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3ZM9 2v17M15 5v17',
   guide:'M12 6Q7 2 2 4v15q5-2 10 2 5-4 10-2V4q-5-2-10 2Zm0 0v15M5 8l4 1M5 12l4 1M15 9l4-1M15 13l4-1',
   bag:'M5 10V7a7 5 0 0 1 14 0v3M4 10q0-3 4-3h8q4 0 4 3v9q0 3-3 3H7q-3 0-3-3ZM8 18v-4h8v4M10 10h4',
@@ -42,6 +43,7 @@ function createPhone({s,save,screen,close,el,box,button,art,drawMon,health,vital
   $('phone').classList.toggle('reward',due);
   $('phone').setAttribute('aria-label',due?'Handy · Belohnung verfügbar':'Handy');
  }
+ const medals=arenaBook({s,page,box,el,art,button,map});
  function home(){
   page('Mein Handy',null,locationName());
   const card=box('phoneCard'),g=art(card,720);g.canvas.height=238;
@@ -64,6 +66,7 @@ function createPhone({s,save,screen,close,el,box,button,art,drawMon,health,vital
   app('guide','Bestiarium',found()+' / '+A.ids.length+' entdeckt',guide);
   app('bag','Tasche',s.potions+(s.potions===1?' Heiltrank':' Heiltränke'),()=>bag());
   app('tasks','Aufgaben',s.quest+' / 2 erledigt',()=>tasks());
+  app('medals','Orden',s.badges.length+' gewonnen · Arenen finden',medals);
   const task=button('',()=>tasks(),'wide phoneTask');
   const face=art(task);face.drawImage(actors,2,1442,236,236,-24,-17,168,168);
   const detail=box('',task);el('b','',titles[s.quest],detail);el('small','',objective(),detail);el('span','','›',task);
@@ -297,5 +300,5 @@ function createPhone({s,save,screen,close,el,box,button,art,drawMon,health,vital
   }
   if(notice)$('play').scrollTop=scroll;
  }
- return {draw,arrived,pause,onExit,badge,world,clear};
+ return {draw,arrived,pause,onExit,badge,world,clear,medals};
 }

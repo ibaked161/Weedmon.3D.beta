@@ -63,13 +63,17 @@ function drawAtlas({page,home,el,box,button,art,initial,plan,navigate,local,clea
   const btn=button(d.label,()=>{chosen=d;zoom=detail;paint()},'',list);
   buttons.push([btn,d]);
  }
- if(town)for(const h of town.houses.filter(h=>h.kind&&h.kind!=='arena'))option({...h.door,label:h.name,house:h},true);
+ if(town)for(const h of town.houses.filter(h=>h.kind))option({...h.door,label:h.name,house:h},true);
  for(const d of stops)option(d,cave);
  if(hasWaypoint)button('Wegpunkt entfernen',clear,'wide');
  const paper=document.createElement('canvas');paper.width=c.width;paper.height=c.height;
  const bg=paper.getContext('2d');
  function project(){
   let cx=zoom||!center?hx:127,cy=zoom||!center?hy:127,width=zoom?52:520;
+  if(!zoom&&initial&&(Math.abs(initial.x-cx)>240||Math.abs(initial.y-cy)>185)){
+   cx=(hx+initial.x)/2;cy=(hy+initial.y)/2;
+   width=Math.max(width,Math.abs(initial.x-hx)+48,(Math.abs(initial.y-hy)+48)*c.width/c.height);
+  }
   if(cave){
    const {origin}=MW.caveFromPoint(hx,hy);cx=origin.x+32;cy=origin.y+24;width=70;
   }
@@ -116,7 +120,7 @@ function drawAtlas({page,home,el,box,button,art,initial,plan,navigate,local,clea
     g.strokeStyle='#173e39';g.lineWidth=12;g.strokeText(d.label,tx,ty);g.fillStyle='#fff8de';g.fillText(d.label,tx,ty);
    }
   }else if(town){
-   for(const h of town.houses)if(h.kind&&h.kind!=='arena')dot(h.door.x,h.door.y,12,h.roof);
+   for(const h of town.houses)if(h.kind)dot(h.door.x,h.door.y,12,h.roof);
   }
   if(chosen)dot(chosen.x,chosen.y,22,'#dd4535');
   dot(hx,hy,16,'#09cbd8');
@@ -128,7 +132,7 @@ function drawAtlas({page,home,el,box,button,art,initial,plan,navigate,local,clea
  c.onclick=e=>{
   const r=c.getBoundingClientRect(),{x0,y0,k}=view;
   const x=Math.floor(x0+(e.clientX-r.left)*c.width/r.width/k),y=Math.floor(y0+(e.clientY-r.top)*c.height/r.height/k);
-  const townHouse=zoom&&town?.houses.find(h=>h.kind!=='arena'&&x>=h.x&&x<h.x+h.w&&y>=h.y&&y<=h.door.y);
+  const townHouse=zoom&&town?.houses.find(h=>x>=h.x&&x<h.x+h.w&&y>=h.y&&y<=h.door.y);
   const dist=d=>Math.hypot(x-d.x,y-d.y)*k;
   const stop=stops.filter(d=>dist(d)<45).sort((a,b)=>dist(a)-dist(b))[0];
   if(townHouse)chosen={...townHouse.door,label:townHouse.name||'Wohnhaus',house:townHouse};

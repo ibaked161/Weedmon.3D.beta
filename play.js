@@ -9,7 +9,7 @@ gameplay=(()=>{
  }
  syncPartner();
  const dialog=$('play'),content=$('content'),leave=$('leave');
- const index=m=>A.ids.indexOf(m.id),name=m=>species[index(m)][0];
+ const index=m=>A.ids.indexOf(m.id),name=m=>A.rivals[m.id]?.[0]||species[index(m)][0];
  const [px,py]=s.position;
  if(!Array.isArray(s.treasure))s.treasure=[];
  for(const slot of Object.keys(s.cooldown))if(s.cooldown[slot]<=Date.now())delete s.cooldown[slot];
@@ -28,18 +28,24 @@ gameplay=(()=>{
  document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
  function ready(){
   save();
-  if(s.battle)fight('Dein Kampf geht weiter.');
+  if(s.battle?.arena){
+   rooms.restore();
+   loadArena(s.battle.arena,()=>{
+    if(rooms.arrive())rooms.draw(0);
+    fight('Dein Arenakampf geht weiter.');
+   });
+  }else if(s.battle)fight('Dein Kampf geht weiter.');
   else if(store.isNew)customize(true);
   else if(rooms.restore())return;
   else if(!onSquare())message(MW.isCave(hero.x,hero.y)?'Tippe auf die Treppen oder öffne die Höhlenkarte':'Tippe auf den Boden zum Laufen oder öffne die Weltkarte',3600);
-  else message('Neue Orte unter Handy → Karte → Weltkarte',5000);
+  else message('Arenen findest du unter Handy → Orden',5000);
  }
  function close(){
   if(s.battle){A.turn(s,'run');save()}
   dialog.close();
  }
  leave.onclick=close;
- dialog.oncancel=e=>{e.preventDefault();close()};
+ dialog.oncancel=e=>{e.preventDefault();if(!s.battle?.arena)close();else if(arena)concede()};
  dialog.onclose=()=>{last=0;prev=performance.now();frames=0};
  function screen(kicker,title,battle=false){
   quiet();
@@ -63,7 +69,8 @@ gameplay=(()=>{
   const c=el('canvas','','',parent);c.width=c.height=size;return c.getContext('2d');
  }
  function drawMon(g,m,col=0,x=0,y=0,size=120,mirror=false){
-  paintMon(g,index(m),col,x,y,size,mirror);
+  if(A.rivals[m.id])ArenaArt.draw(g,A.rivals[m.id],col,x,y,size,mirror);
+  else paintMon(g,index(m),col,x,y,size,mirror);
  }
  function health(m,parent){
   const bar=box('hp',parent),ratio=m.hp/A.max(m);
@@ -196,9 +203,15 @@ gameplay=(()=>{
   preview.onclick=()=>{dex.close();showEvolution(A.previous[from]||from,true,()=>{close();showMon(selected,m)})};
   const button=$('challenge');button.hidden=!m;button.onclick=null;
   if(!m)return;
-  button.textContent='Gegen '+species[m.kind][0]+' kämpfen';
+  let level=null;
+  if(m.slot!=null){
+   const x=Math.floor(m.homeX),y=Math.floor(m.homeY);
+   const cave=MW.isCave(x,y)?MW.caveFromPoint(x,y).entrance:null;
+   level=A.wildLevel(cave?.x??x,cave?.y??y,MW.hash(x,y,75),!!cave);
+  }
+  button.textContent='Gegen '+species[m.kind][0]+' kämpfen'+(level?' · Lv. '+level:'');
   button.onclick=()=>{
-   if(!A.start(s,slotOf(m),m.kind))return;
+   if(!A.start(s,slotOf(m),m.kind,Date.now(),level))return;
    dex.close();save();fight('Schwäche dein Gegenüber, um die Fangchance zu erhöhen.');
   };
  }
@@ -215,7 +228,9 @@ gameplay=(()=>{
   const g=arena,a=s.team[0],e=s.battle.enemy;
   const bg=night>.5&&dark.naturalWidth?dark:day;
   // Use the same render for battles on the village square and by the bridge.
-  if(s.battle.slot>=9&&$('terrain').width>1){
+  if(s.battle.arena){
+   g.drawImage(ArenaArt.image('room6'),85,289,790,527,0,0,720,480);
+  }else if(s.battle.slot>=9&&$('terrain').width>1){
    const terrain=$('terrain'),w=Math.min(terrain.width,terrain.height*1.5);
    g.drawImage(terrain,(terrain.width-w)/2,(terrain.height-w/1.5)/2,w,w/1.5,0,0,720,480);
   }else g.drawImage(bg,s.battle.slot>=6?2530:770,657,816,544,0,0,720,480);
@@ -223,13 +238,14 @@ gameplay=(()=>{
   const kick=minimal?0:Math.max(0,1-(now-impact)/300);
   for(const [m,x,y,size,mirror] of [[e,528,168,287,false],[a,193,318,322,true]]){
    g.fillStyle='#18302255';g.beginPath();g.ellipse(x,y+size*.22,size*.31,size*.071,0,0,2*PI);g.fill();
-   const k=index(m),col=minimal?0:Math.floor(now*species[k][3]/1000)%8;
+   const k=index(m),col=minimal?0:Math.floor(now*(species[k]?.[3]||8)/1000)%8;
    drawMon(g,m,col,x-size/2+kick*24,y-size/2-kick*12,size,mirror);
   }
  }
  function fight(log){
   const b=s.battle,a=s.team[0],e=b.enemy;
-  screen('Wildes Weedmon · '+statsType(e),name(e)+' · Lv. '+e.level,true);
+  const gym=b.arena;
+  screen(gym?gym.town+' · '+gym.type+' · '+(b.round+1)+' / 3':'Wildes Weedmon · '+statsType(e),name(e)+' · Lv. '+e.level,true);
   const stage=box('arena');arena=art(stage,720);arena.canvas.height=480;lastFrame=-1;
   plate(e,'enemy',stage);plate(a,'ally',stage);animate(performance.now());
   const controls=box('controls'),status=el('p','',log,controls);status.id='log';status.setAttribute('role','status');
@@ -238,23 +254,108 @@ gameplay=(()=>{
   const f=A.factor(a,e);
   action('special',A.stats[a.id][4],statsType(a)+(f>1?' · stark':f<1?' · schwach':''),false,'main');
   action('basic','Ansturm','Neutral');
-  action('stones','Fangstein × '+s.stones,Math.round(A.odds(b)*100)+' % Fangchance',!s.stones);
+  if(!gym)action('stones','Fangstein × '+s.stones,Math.round(A.odds(b)*100)+' % Fangchance',!s.stones);
   action('potions','Heiltrank × '+s.potions,'+25 KP',!s.potions||a.hp>=A.max(a));
+  if(gym){
+   button('Wechseln',chooseFighter,'',grid,!s.team.slice(1).some(m=>m.hp>0));
+   button('Aufgeben',concede,'',grid);return;
+  }
   if(s.super)action('super','Superstein × '+s.super,Math.round(A.odds(b,true)*100)+' % Fangchance');
   const run=action('run','Fliehen','');
   if(!s.super)run.style.gridColumn='1 / -1';
  }
  function statsType(m){return A.stats[m.id][0]}
- function act(id){
+ function loadArena(gym,show){
+  arena=null;
+  screen('Arena · '+gym.town,gym.leader,!!s.battle);
+  const note=el('p','','Die Arena wird vorbereitet …');
+  ArenaArt.load(gym).then(()=>{
+   if(dialog.open&&note.isConnected)show();
+  },()=>{
+   if(!dialog.open||!note.isConnected)return;
+   note.textContent='Die Arena konnte nicht geladen werden. Dein Spielstand bleibt erhalten.';
+   button('Erneut versuchen',()=>loadArena(gym,show),'wide main');
+   if(s.battle)button('Kampf aufgeben',close);
+  });
+ }
+ function gymInfo(town){
+  const gym=A.arenaFor(town,MW.hash);
+  loadArena(gym,()=>{
+   const won=s.badges.some(b=>b.key===gym.key);
+   screen(gym.type+'-Arena · '+gym.town,gym.leader);
+   const intro=box('box row captain');
+   art(intro,180).drawImage(ArenaArt.image('leaders'),gym.portrait*240+55,25,130,165,19,0,142,180);
+   const bio=box('',intro);
+   el('b','',won?'Bereit für eine Revanche?':'Drei Mons, ein Orden',bio);
+   el('small','',won?'Deinen Orden hast du schon. Du kannst erneut EP und Taler verdienen.':'Besiege mein Team und hol dir den '+gym.type+'-Orden!',bio);
+   const line=box('lineup');
+   gym.team.forEach((id,i)=>{
+    const card=box('',line);drawMon(art(card,180),{id},0,0,0,180);
+    el('b','',name({id}),card);el('small','','Lv. '+(gym.level+i*2),card);
+   });
+   const good=[...new Set(A.ids.filter(id=>A.factor({id},{id:gym.team[0]})>1).map(id=>A.stats[id][0]))];
+   const tip=good.length?'Stark gegen '+gym.type+' · '+good.reverse().join(' und '):'Natur und Stein nehmen weniger Elektro-Schaden';
+   el('p','guideHint',tip+'. Bei einem Sieg bekommst du zusätzlich '+gym.bonus+' Taler.');
+   const active=s.team[0];el('small','','Dein Start-Mon · '+name(active)+' · '+vitals(active));
+   button(won?'Rückkampf':'Herausfordern',()=>{
+    if(!A.startArena(s,town,MW.hash))return;
+    save();fight(gym.leader+' schickt '+name(s.battle.enemy)+' in den Kampf.');
+   },'wide main').id='challengeGym';
+   button('Team ansehen',team,'wide');
+  });
+ }
+ function chooseFighter(){
+  arena=null;
+  screen('Arenakampf','Mon wechseln',true);
+  el('p','guideHint','Der Wechsel kostet einen Zug. Das neue Mon wird direkt angegriffen.');
+  s.team.forEach((m,i)=>{
+   const row=box('box row member');drawMon(art(row),m);
+   const info=box('',row);el('b','',name(m),info);el('small','',vitals(m),info);health(m,info);
+   if(i)button('Einsetzen',()=>act('switch',i),'',row,!m.hp);
+   else el('span','status','Aktiv',row);
+  });
+  button('Zurück',()=>fight('Dein Zug.'),'wide');
+ }
+ function concede(){
+  arena=null;
+  screen('Arena · '+s.battle.arena.town,'Kampf aufgeben?',true);
+  el('p','','Beim nächsten Versuch beginnst du wieder mit dem ersten Gegner. Verdiente EP und Taler behältst du.');
+  button('Weiterkämpfen',()=>fight('Dein Zug.'),'wide main');
+  button('Ja, aufgeben',close);
+ }
+ function gymResult(gym,r,a){
+  arena=null;
+  const won=r.result==='win';
+  screen('Arena · '+gym.town,won?(r.first?gym.type+'-Orden erhalten!':'Rückkampf gewonnen!'):'Dein Team ist erschöpft');
+  if(won){
+   const prize=box('prize');
+   ArenaArt.medal(art(prize,320),gym.type);
+   el('b','',gym.leader+' besiegt',prize);
+   el('p','status','+'+r.total+' Taler insgesamt · davon '+gym.bonus+' Bonus');
+   el('small','',name(a)+' erhält für den letzten Sieg '+r.xp+' EP.'+(r.levelUp?' Jetzt Level '+a.level+'!':''));
+   if(A.canEvolve(a))offer(a);
+   button('Meine Orden',phone.medals,'wide main');
+  }else{
+   el('p','','Dein Team wurde geheilt. Trainiere unterwegs oder wähle ein anderes Start-Mon und fordere '+gym.leader+' erneut heraus.');
+   button('Team ansehen',team,'wide main');
+  }
+  button('Zurück in die Arena',close,'wide');
+ }
+ function act(id,swap=0){
   if(!s.battle)return;
-  const a=s.team[0],e=s.battle.enemy,r=A.turn(s,id);
+  const e=s.battle.enemy,gym=s.battle.arena,r=A.turn(s,id,Math.random,Date.now(),swap);
+  const a=s.team[0];
   if(!r)return;
   save();
   if(r.result==='run'){close();return}
+  if(r.result==='next'){
+   fight(name(e)+' besiegt! +'+r.xp+' EP · +'+r.gold+' Taler. Jetzt kämpft '+name(s.battle.enemy)+'.');return;
+  }
+  if(gym&&r.result!=='turn'){gymResult(gym,r,a);return}
   if(r.result==='turn'){
-   const log=r.dealt?name(e)+' verliert '+r.dealt+' KP.':r.healed?'+'+r.healed+' KP geheilt.':name(e)+' bricht aus!';
+   const log=id==='switch'?'Mon gewechselt.':r.dealt?name(e)+' verliert '+r.dealt+' KP.':r.healed?'+'+r.healed+' KP geheilt.':name(e)+' bricht aus!';
    impact=performance.now();
-   fight(log+' '+name(a)+' verliert '+r.taken+' KP.'+(r.switched?' '+name(s.team[0])+' übernimmt.':''));
+   fight(log+' '+name(r.switched?s.team[r.previous]:a)+' verliert '+r.taken+' KP.'+(r.switched?' '+name(s.team[0])+' übernimmt.':''));
    return;
   }
   const won=r.result==='win',caught=r.result==='catch';
@@ -324,6 +425,7 @@ gameplay=(()=>{
   }
  }
  function visit(id,local){
+  if(id===6){gymInfo(local);return}
   if(local){talk(id<2?id+1:3,'',local);return}
   if(id===0||id===1){talk(id+1);return}
   if(id===5){collector();return}
