@@ -1,5 +1,5 @@
 // Optional integration test with real canvas rendering. Requires @napi-rs/canvas.
-const {createCanvas,Image:Bitmap}=require('@napi-rs/canvas');
+const {createCanvas,Path2D,Image:Bitmap}=require('@napi-rs/canvas');
 const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict');
 const read=f=>fs.readFileSync(__dirname+'/../'+f);
 const elements={},events={},decoded=[];
@@ -11,7 +11,7 @@ for(const [,id] of read('index.html').toString().matchAll(/ id="([^"]+)"/g)){
 }
 let frame;
 const context=vm.createContext({
- MW:require('../world'),performance,innerWidth:390,innerHeight:844,devicePixelRatio:3,
+ Path2D,MW:require('../world'),performance,innerWidth:390,innerHeight:844,devicePixelRatio:3,
  document:{getElementById:id=>elements[id],createElement:()=>canvas(),querySelectorAll:()=>[],addEventListener(){}},
  window:{addEventListener(){}},matchMedia:()=>({matches:false}),
  requestAnimationFrame(fn){frame=fn},setTimeout(){},clearTimeout(){},

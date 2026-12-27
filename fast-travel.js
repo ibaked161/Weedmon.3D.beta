@@ -41,7 +41,7 @@ function createFastTravel({s,network,save,screen,close,button,el,box}){
   return h.x===x&&h.y===y?network.get(h.key):null;
  }
  function menu(here=atDoor(),back=null){
-  screen(here?'Heilhaus · '+here.name:'Heilhäuser · '+s.healers.length+' bekannt','Schnellreise');
+  screen(here?'Heilhaus · '+here.name:'Heilhäuser · '+s.healers.length+' bekannt','Schnellreise',false,!!back);
   $('appBack').hidden=!back;$('appBack').onclick=back;
   if(MW.isCave(hero.x,hero.y)){
    el('p','guideHint','Verlasse die Höhle und besuche ein Heilhaus, um zu reisen.');return;

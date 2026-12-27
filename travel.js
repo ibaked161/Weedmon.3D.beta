@@ -61,10 +61,10 @@ function createTravel({s,screen,button,box,el,art,name,drawMon,save,close,team})
    stop();refresh(u,v);message('Du bist wieder auf sicherem Boden.');
   }
  }
- function change(k,id){
+ function change(k,id,back){
   const x=Math.floor(hero.x),y=Math.floor(hero.y);
   if(k!=='fly'&&k!=='swim'&&!MW.passable(x,y,swimmer?'swim':'walk')){
-   show('Fliege zum Landen über einen freien Weg oder eine Wiese.');return;
+   show('Fliege zum Landen über einen freien Weg oder eine Wiese.',back);return;
   }
   if(k==='fly'&&!canFly(x,y))return;
   if(k&& !available(k).some(m=>m.id===id))return;
@@ -74,13 +74,13 @@ function createTravel({s,screen,button,box,el,art,name,drawMon,save,close,team})
   save();close();
   message(k==='swim'?name(swimmer)+' trägt dich automatisch übers Wasser.':k?travelNames[k]+' mit '+name(current):'Wieder zu Fuß');
  }
- function show(note=''){
+ function show(note='',back=null){
   refresh(Math.floor(hero.x),Math.floor(hero.y));
-  screen(locationName()+' · '+s.badges.length+' Orden','Reittiere');
-  $('appBack').hidden=false;$('appBack').onclick=team;
+  screen(locationName()+' · '+s.badges.length+' Orden','Reittiere',false,!!back);
+  $('appBack').hidden=false;$('appBack').onclick=back||team;
   const indoor=rooms.active,cave=MW.isCave(hero.x,hero.y);
   el('p','guideHint',note||(indoor?'Geh zum Aufsteigen nach draußen.':'Ein gesundes Mon im Team kann dich tragen. Tippe auf das Pfotensymbol, um zu wechseln.'));
-  if(current)button(s.ride==='fly'?'Landen':'Absteigen',()=>change(null),'wide main',undefined,indoor).id='dismount';
+  if(current)button(s.ride==='fly'?'Landen':'Absteigen',()=>change(null,null,back),'wide main',undefined,indoor).id='dismount';
   const hints={land:'Fange Glutdrak in Sonnenruh oder entwickle Laubfenn auf Level 9.',swim:'Entwickle Blubbi auf Level 9 oder Flockenrobbe auf Level 13.',fly:'Mit Sturmfalke oder Glutdrak und vier Orden kannst du abheben.'};
   for(const k of ['land','swim','fly']){
    const list=available(k),locked=k==='fly'&&(s.badges.length<4||cave);
@@ -96,7 +96,7 @@ function createTravel({s,screen,button,box,el,art,name,drawMon,save,close,team})
     const row=box('box row member'+(active?' active':''));
     drawMon(art(row),m);
     const info=box('',row);el('b','',name(m),info);el('small','','Lv. '+m.level,info);
-    const b=button(active?k==='swim'?'Automatisch':'Aktiv':k==='swim'?'Wählen':travelNames[k],()=>change(k,m.id),'',row,active||locked||indoor);
+    const b=button(active?k==='swim'?'Automatisch':'Aktiv':k==='swim'?'Wählen':travelNames[k],()=>change(k,m.id,back),'',row,active||locked||indoor);
     b.dataset.ride=k+'-'+m.id;
    }
   }

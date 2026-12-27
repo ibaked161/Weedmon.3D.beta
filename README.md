@@ -45,7 +45,7 @@ Die kurze Animation entfällt, wenn du auf deinem Gerät „Bewegung reduzieren�
 
 Tippe am Ziel auf das Hindernis. Von allen passenden Mons mit mindestens einem KP im Team hilft dir das mit dem höchsten Level. Bestätige die Feldfähigkeit und tippe anschließend auf die Truhe. Auch beim Fliegen musst du das Hindernis zuerst entfernen. Der Weg bleibt frei, wenn du den Browser schließt. Jede Truhe gibt nur einmal Beute.
 
-Du findest Taler, drei Fangsteine und zwei weitere Belohnungen, die auch gleich ausfallen können. Unter **Handy → Tasche → Schatzfunde** kannst du Gegenstände an Mons im Team und in der Reserve vergeben. Ein Supertrank füllt alle KP auf, ein Beleber weckt ein erschöpftes Mon mit halben KP und ein Sternbonbon gibt ein Level samt vollständiger Heilung und lässt deine gesammelten EP stehen. Ein Freundschaftskeks gibt 40 Freundschaftspunkte bis zum Maximum von 255. Die Beta zeigt den Wert im Team an. Weitere Freundschaftsboni sind noch offen. Supertränke kannst du auch im Kampf einsetzen, das kostet einen Zug. Supersteine benutzt du in wilden Kämpfen. Pro Gegenstand fasst die Tasche bis zu 420 Stück.
+Du findest Taler, drei Fangsteine und zwei weitere Belohnungen, die auch gleich ausfallen können. Unter **Handy → Items → Schatzfunde** kannst du Gegenstände an Mons im Team und in der Reserve vergeben. Ein Supertrank füllt alle KP auf, ein Beleber weckt ein erschöpftes Mon mit halben KP und ein Sternbonbon gibt ein Level samt vollständiger Heilung und lässt deine gesammelten EP stehen. Ein Freundschaftskeks gibt 40 Freundschaftspunkte bis zum Maximum von 255. Die Beta zeigt den Wert im Team an. Weitere Freundschaftsboni sind noch offen. Supertränke kannst du auch im Kampf einsetzen, das kostet einen Zug. Supersteine benutzt du in wilden Kämpfen. Pro Gegenstand fasst die Tasche bis zu 420 Stück.
 
 ## Dein erster Orden
 
@@ -118,11 +118,19 @@ Tippe auf das Dach oder die Tür. Deine Figur läuft zum Eingang. Im Haus bewegs
 
 ## Handy
 
-Öffne **Handy** draußen oder in einem Haus.
+Öffne **Handy** draußen oder in einem Haus. Der weiße Balken unten bringt dich zum Startbildschirm zurück. Mit × schließt du das Handy.
+
+Halte ein Symbol gedrückt oder wähle **Einstellungen → Apps anordnen**. Ziehe eine App an den Rand eines Symbols, um die Reihenfolge zu ändern, oder in seine Mitte für einen Ordner. Tippe auf den Ordnernamen, um ihn zu ändern. Ziehe eine App aus dem Ordner heraus, um sie wieder einzeln anzuzeigen. **Standard** setzt die Anordnung zurück.
+
+- **Einstellungen** bietet 17 Designs für die Apps und 19 Hintergründe für den Startbildschirm. Je fünf kosten Taler. Du siehst den Preis vor der Bestätigung. Käufe, Anordnung und Auswahl bleiben im lokalen Spielstand der Beta.
+- **Outfits** öffnet die Figurenauswahl mit Waldgrün und Nachtblau. **Reittiere** zeigt die Reit-, Schwimm- und Flugmöglichkeiten deines Teams.
+- **Nachrichten** zeigt Hinweise von Ruben, Lina und der Arenaliga. **Erfolge** und **Statistik** zeigen deinen Fortschritt.
+- **Radar** führt dich über die Karte zu den Fundorten von wilden Mons in der Nähe. **Kamera** speichert einen Schnappschuss deiner Spielszene ohne die Menüleisten.
+- **Bonus** bietet jeden Tag eine Belohnung. Nach einem ausgelassenen Tag beginnt die Reihe von vorn. Am siebten Tag erhältst du 2.500 Taler und sechs Sternbonbons.
 
 - **Karte** zeigt die Umgebung und deinen Standort in Türkis. In Sonnenruh kannst du zwischen der lokalen Übersicht, dem Dorf, dem Fluss und der Weltkarte wechseln. Tippe auf die Karte oder auf einen der acht Orte und starte den Weg. Bei einem Haus geht die Figur automatisch hinein. Das funktioniert auch von einem anderen Haus aus. „Anhalten“ pausiert die Route, „Weiter“ setzt sie fort und „×“ entfernt das Ziel. Nach dem Neuladen kannst du deinen Weg fortsetzen.
 - **Bestiarium** zeigt Laubfenn, deine entwickelten Formen und alle wilden Arten, gegen die du schon gekämpft hast. Tippe auf einen Eintrag, um Werte, Attacken, Typvorteile und Fundorte zu sehen. Die Fundorte öffnen die Karte. Unter „Mons“ kannst du weiterhin alle 32 Formen ansehen.
-- **Tasche** zeigt dein Geld, deine Steine und Heiltränke. Tippe bei einem verletzten Mon im Team oder in der Reserve auf die KP-Schaltfläche. Ein Trank heilt 40 % der maximalen KP, mindestens 25. Bei 0 KP hilft Lina.
+- **Items** öffnet die Tasche und zeigt dein Geld, deine Steine und Heiltränke. Tippe bei einem verletzten Mon im Team oder in der Reserve auf die KP-Schaltfläche. Ein Trank heilt 40 % der maximalen KP, mindestens 25. Bei 0 KP hilft Lina.
 - **Schatzsuche** zeigt nahe Truhen, Hindernisse und passende Mons in deinem Team.
 - **Schnellreise** zeigt bekannte Heilhäuser und Wege zu neuen Zielen.
 - **Orden** zeigt deine gewonnenen Orden und führt dich zu Arenen in der Nähe.
@@ -163,6 +171,7 @@ Die 3D-Modelle und die Beleuchtung wurden in Blender vorberechnet. Die Darstellu
 - `node quelle/adventure.test.cjs` prüft Kampf, Fangen, Erfahrung, Aufgaben, Handel und Speicherfehler.
 - `node quelle/mobile.test.cjs` testet die Touch-Bedienung mit Playwright und Chromium. Optional gibt `CHROMIUM` den Pfad zum Browser an.
 - `node quelle/rooms.test.cjs` testet die Charakterauswahl, alle sechs Türen, Räume und Interaktionen sowie die Übernahme eines Spielstands aus der ersten Beta.
+- `node quelle/handset.mobile.test.cjs` prüft alle 16 Apps, Designkauf, Bonus, Ordner und gespeicherte Einstellungen.
 - `node quelle/phone.test.cjs` testet die ersten vier Handy-Apps und das Fortsetzen einer angehaltenen Route nach dem Neuladen mit Playwright und Chromium.
 - `node quelle/evolution.test.cjs` prüft die neun Entwicklungsreihen, Spielstände, KP, EP und den Schutz des Begleiters beim Verkauf.
 - `node quelle/evolution.mobile.test.cjs` prüft den Levelaufstieg im Kampf, die Bestätigung, die Vorschau, die Reserve und das Neuladen mit Playwright und Chromium.

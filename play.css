@@ -70,24 +70,6 @@
 #play #appBack{border-radius:50%;padding:0;min-width:44px}
 #play #appBack:not([hidden])+div{margin-right:auto}
 #play header div{min-width:0;overflow-wrap:anywhere}
-.phoneCard{position:relative;overflow:hidden;border-radius:18px;border:1px solid #fff3bd33;background:#193431}
-#play .phoneCard>canvas{display:block;width:100%;height:auto}
-.phoneUser{display:flex;gap:12px;align-items:center;position:absolute;inset:0;padding:16px;background:linear-gradient(90deg,#0d292af5,#0d292ab8 55%,#0d292a12)}
-#play .phoneUser canvas{width:63px;height:63px;border:1px solid #ffde8a;border-radius:50%;background:#437567}
-.phoneUser b{font-size:19px;overflow-wrap:anywhere}.phoneUser div{min-width:0}
-#play .phoneUser small{color:#ffebbe;font-weight:650}
-.apps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
-#play .app{padding:15px 3px;flex-direction:column;gap:1px;background:linear-gradient(150deg,#ffffff13,#ffffff06)}
-#play .app:hover{background:#ffffff1a}
-#play .app b{font-size:15px}#play .app small{font-size:12px;color:#deeee5;margin-top:3px}
-.appIcon{display:grid;place-items:center;width:49px;height:49px;border-radius:15px;box-shadow:inset 0 1px 2px #fff5,0 4px 10px #021f2455;margin-bottom:8px}
-.appIcon svg{width:27px;height:27px;stroke-width:1.75}
-.map .appIcon{background:linear-gradient(145deg,#67c479,#17765f)}
-.guide .appIcon{background:linear-gradient(145deg,#b98be7,#6855ad)}
-.bag .appIcon{background:linear-gradient(145deg,#f7ad52,#b3502f)}
-.tasks .appIcon{background:linear-gradient(145deg,#69cfd7,#287496)}
-#play .phoneTask{margin:0;text-align:left;justify-content:flex-start;padding:5px 12px 5px 4px}
-#play .phoneTask small{margin-top:5px;font-size:12px}#play .phoneTask span{margin-left:auto;font-size:23px;color:#ffde86}
 #play .questCard h3{margin:4px 0}#play .questCard .status{margin:4px 0}
 #play #areaMap{width:100%;height:auto;display:block;border-radius:14px;cursor:crosshair;outline:1px solid #ffedb542}
 .mapFilters,.destinations,.guideGrid,.dexStats,.supplies{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 10px}
@@ -134,7 +116,6 @@
 #play .atlasLink{color:#ffe598;border-color:#ffe59870}
 .atlasStops{grid-template-columns:1fr 1fr}
 #play .atlasStops button:last-child:nth-child(even){grid-column:auto}
-.medals .appIcon{background:linear-gradient(145deg,#ffd761,#ad4c0d)}
 #play .gymRoute{justify-content:space-between;text-align:left}
 #play .gymRoute small{color:#ffe49d}
 #play .captain,#play .medalRow{justify-content:flex-start;gap:12px}
@@ -156,7 +137,6 @@
 #play #riders{margin:0 0 6px}
 @media(max-width:520px){#mount{left:10px;top:calc(max(env(safe-area-inset-top),18px) + 108px)}}
 @media(max-height:460px){#mount{top:114px}}
-.treasure .appIcon{background:linear-gradient(145deg,#fda475,#bb3d47)}
 #play .findSpot{padding:7px 10px 7px 3px;text-align:left;gap:6px}
 #play .findSpot>div{flex:1}
 #play .findSpot small{margin-top:4px;font-size:12px;line-height:1.26}
@@ -175,9 +155,6 @@
 #warp{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:transparent;overflow:hidden;touch-action:none}
 #warp::backdrop{background:transparent}
 #warp canvas{cursor:wait}
-#play .fast{grid-column:1/-1;flex-direction:row;gap:12px;padding:7px 10px}
-.fast .appIcon{background:linear-gradient(145deg,#38dbc3,#257a86);width:38px;height:38px;border-radius:12px;margin:0}
-#play .fast small{margin:0 0 0 auto}
 #play .fastRow{gap:7px;padding:9px 10px}
 .fastRow div{min-width:0;overflow-wrap:anywhere}
 .fastRow button{flex:none}

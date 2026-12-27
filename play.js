@@ -45,7 +45,11 @@ gameplay=(()=>{
  leave.onclick=close;
  dialog.oncancel=e=>{e.preventDefault();if(!s.battle?.arena)close();else if(arena)concede()};
  dialog.onclose=()=>{last=0;prev=performance.now();frames=0};
- function screen(kicker,title,battle=false){
+ function screen(kicker,title,battle=false,handset=false){
+  dialog.classList.toggle('handset',handset);
+  dialog.classList.remove('launcher');
+  (handset?$('phoneBar'):dialog.querySelector('header')).append(leave);
+  content.scrollTop=0;
   quiet();
   $('appBack').hidden=true;
   $('eyebrow').textContent=kicker;$('heading').textContent=title;
@@ -81,8 +85,9 @@ gameplay=(()=>{
   const count=A.progress(s),goal=[3,4][s.quest];
   return count>=goal?'Belohnung bei Ruben abholen':(s.quest===0?'Siege gegen wilde Mons':'Verschiedene Arten')+' · '+count+' / '+goal;
  }
- function customize(first){
-  screen(first?'Sonnenruh · Neues Abenteuer':'Mein Profil','Deine Figur');
+ function customize(first,back){
+  screen(first?'Sonnenruh · Neues Abenteuer':'Mein Profil',back?'Outfits':'Deine Figur',false,!!back);
+  if(back){$('appBack').hidden=false;$('appBack').onclick=back}
   let choice=look;
   const form=el('form','creator'),stage=box('heroStage',form);
   const g=art(stage,320),select=box('grid',form),colors=box('grid',form);
@@ -111,7 +116,7 @@ gameplay=(()=>{
   form.onsubmit=e=>{
    e.preventDefault();s.name=input.value.trim();s.look=look=choice;save();
    if(first){close();message('Tippe auf Ruben, ein Haus oder ein Mon',5000)}
-   else team();
+   else if(back)back();else team();
   };
  }
  function team(){
@@ -484,6 +489,6 @@ gameplay=(()=>{
  }
  rooms=createRooms(s,save,visit,drawMon,network);
  const fast=createFastTravel({s,network,save,screen,close,button,el,box});
- const phone=createPhone({s,fast,save,screen,close,el,box,button,art,drawMon,health,vitals,name,objective,titles,resting});
+ const phone=createPhone({s,fast,travel,customize,save,screen,close,el,box,button,art,drawMon,health,vitals,name,objective,titles,resting});
  return {fast,travel,ready,save,explore,challenge,hint,tapHint,resting,talk,animate,phone};
 })();

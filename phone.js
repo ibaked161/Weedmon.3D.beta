@@ -1,7 +1,7 @@
 'use strict';
 // The phone shares the team's dialog. The map projects the same orthographic
 // image as preview.js, including the vertical foreshortening of the ground.
-function createPhone({s,fast,save,screen,close,el,box,button,art,drawMon,health,vitals,name,objective,titles,resting}){
+function createPhone({s,fast,travel,customize,save,screen,close,el,box,button,art,drawMon,health,vitals,name,objective,titles,resting}){
  const A=Adventure,back=$('appBack'),trip=$('trip'),resume=$('resume');
  const places=MW.houses.map((h,i)=>({...h.door,house:i,label:['Heilhaus','Laden','Westhaus','Bei Theo','Südhaus','Ankauf'][i]}));
  const ruben={x:112,y:125,label:'Ruben'},bridge={x:141,y:127,label:'Silberflussbrücke'};
@@ -22,23 +22,8 @@ function createPhone({s,fast,save,screen,close,el,box,button,art,drawMon,health,
  if(Array.isArray(s.waypoint)&&s.waypoint.length===2&&s.waypoint.every(Number.isSafeInteger)&&MW.passable(...s.waypoint,s.ride==='fly'?'fly':s.team.some(m=>m.hp&&skills(m.id).includes('swim'))?'swim':'walk'))target=at(...s.waypoint);
  else delete s.waypoint;
  function page(title,parent=home,kicker='Mein Handy'){
-  screen(kicker,title);
+  screen(kicker,title,false,parent!==null);
   back.hidden=!parent;back.onclick=parent;
- }
- const glyphs={
-  fast:'M5 6h14m-5-4 5 4-5 4M19 18H5m5-4-5 4 5 4',
-  treasure:'M3 11V8a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v3M3 11v9h18v-9h-7m-4 0H3m7-2h4v5h-4zm-4-4v6m12-6v6',
-  medals:'M7 3h10v6a5 5 0 0 1-10 0ZM7 5H3v2q0 5 5 5M17 5h4v2q0 5-5 5M12 14v5M7 21h10',
-  map:'M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3ZM9 2v17M15 5v17',
-  guide:'M12 6Q7 2 2 4v15q5-2 10 2 5-4 10-2V4q-5-2-10 2Zm0 0v15M5 8l4 1M5 12l4 1M15 9l4-1M15 13l4-1',
-  bag:'M5 10V7a7 5 0 0 1 14 0v3M4 10q0-3 4-3h8q4 0 4 3v9q0 3-3 3H7q-3 0-3-3ZM8 18v-4h8v4M10 10h4',
-  tasks:'M5 3h14q2 0 2 2v11q0 2-2 2h-7l-6 4v-4H5q-2 0-2-2V5q0-2 2-2Zm3 7 3 3 5-6'
- };
- function icon(parent,id){
-  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
-  const path=document.createElementNS(svg.namespaceURI,'path');
-  svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');
-  path.setAttribute('d',glyphs[id]);svg.append(path);parent.append(svg);
  }
  function badge(){
   const due=s.quest<2&&A.progress(s)>=3+s.quest;
@@ -47,35 +32,11 @@ function createPhone({s,fast,save,screen,close,el,box,button,art,drawMon,health,
  }
  const hunt=createHunt({s,page,world,save,close,art,button,box,el,name,drawMon,vitals,bag});
  const medals=arenaBook({s,page,box,el,art,button,map});
- function home(){
-  page('Mein Handy',null,locationName());
-  const card=box('phoneCard'),g=art(card,720);g.canvas.height=238;
-  const bg=night>.5&&dark.naturalWidth?dark:day;
-  if(onSquare())g.drawImage(bg,hero.x>134?2260:460,390,1360,450,0,0,720,238);
-  else{
-   const tile=$('terrain'),h=Math.min(tile.height,tile.width/3);
-   g.drawImage(tile,0,(tile.height-h)/2,tile.width,h,0,0,720,238);
-  }
-  const info=box('phoneUser',card),portrait=art(info,150),[sheet,row]=costume(look,0);
-  portrait.drawImage(sheet,2,240*row+2,236,236,-49,-10,248,248);
-  const copy=box('',info);el('b','',s.name||(look%2?'Trainerin':'Trainer'),copy);
-  el('small','',s.gold+' Taler · '+s.wins+(s.wins===1?' Sieg':' Siege'),copy);
-  const apps=box('apps');
-  function app(key,title,desc,fn){
-   const b=button('',fn,'app '+key,apps);b.id='app-'+key;
-   icon(box('appIcon',b),key);el('b','',title,b);el('small','',desc,b);
-  }
-  app('map','Karte',target?.label||'Weltkarte & Ziele',()=>map());
-  app('guide','Bestiarium',found()+' / '+A.ids.length+' entdeckt',guide);
-  app('bag','Tasche',s.potions+(s.potions===1?' Heiltrank':' Heiltränke'),()=>bag());
-  app('tasks','Aufgaben',s.quest+' / 2 erledigt',()=>tasks());
-  app('medals','Orden',s.badges.length+' gewonnen',medals);
-  app('treasure','Schatzsuche',hunt.count()+' geöffnet',()=>hunt.list());
-  app('fast','Schnellreise',s.healers.length+(s.healers.length===1?' Heilhaus':' Heilhäuser'),()=>fast.menu(undefined,home));
-  const task=button('',()=>tasks(),'wide phoneTask');
-  const face=art(task);face.drawImage(actors,2,1442,236,236,-24,-17,168,168);
-  const detail=box('',task);el('b','',titles[s.quest],detail);el('small','',objective(),detail);el('span','','›',task);
- }
+ const launcher=createHandset({s,save,close,screen,page,el,box,button,art,home,found,hunt,resting,objective,titles,
+  actions:{map:()=>map(),guide,bag:()=>bag(),tasks:()=>tasks(),medals,treasure:()=>hunt.list(),
+   fast:()=>fast.menu(undefined,home),skins:()=>customize(false,home),rides:()=>travel.show('',home),
+   locate:d=>map(d,launcher.radar)}});
+ function home(){launcher.open()}
  $('phone').onclick=home;
 
  function tasks(note=''){
@@ -281,7 +242,7 @@ function createPhone({s,fast,save,screen,close,el,box,button,art,drawMon,health,
   }
  }
  function bag(notice=''){
-  const scroll=$('play').scrollTop;
+  const scroll=$('content').scrollTop;
   page('Tasche',home,s.gold+' Taler');
   const supplies=box('supplies');
   for(const [key,label,symbol] of [['stones','Fangsteine','◆'],['super','Supersteine','◈'],['potions','Heiltränke','✚']]){
@@ -311,7 +272,7 @@ function createPhone({s,fast,save,screen,close,el,box,button,art,drawMon,health,
     button(title,()=>map(d,()=>bag()),'wide');
    }
   }
-  if(notice)$('play').scrollTop=scroll;
+  if(notice)$('content').scrollTop=scroll;
  }
  return {draw,arrived,pause,forgetRoute,onExit,badge,world,clear,medals,inspect:hunt.inspect};
 }
