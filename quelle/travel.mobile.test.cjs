@@ -49,14 +49,33 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
   });
   await reload();await advance(135,120);await advance(139,120);await frame(3,1.4);await snap('water');
   await reload();await frame(3,1.4);assert.deepEqual((await state()).position,[139,120]);
-  await tap('#mount');await tap('[data-ride="swim-gletscherrobbe"]');await frame(4,1.4);
+  await tap('#team');await tap('#riders');await tap('[data-ride="swim-gletscherrobbe"]');await frame(4,1.4);
   await advance(143,120);await frame(1,1.8);
-  await tap('#mount');await tap('[data-ride="land-mx0975"]');await frame(2,1.8);
-  await tap('#mount');await tap('[data-ride="fly-glutdrak"]');await frame(6,2.4);
+  await tap('#team');await tap('#riders');await tap('[data-ride="land-mx0975"]');await frame(2,1.8);
+  await tap('#team');await tap('#riders');await tap('[data-ride="fly-glutdrak"]');await frame(6,2.4);
   await advance(135,123);await reload();await frame(6,2.4);await snap('wings');
-  await tap('#mount');await tap('#dismount');assert.match(await p.innerText('#content'),/zum Landen/);
+  await tap('#team');await tap('#riders');await tap('#dismount');assert.match(await p.innerText('#content'),/zum Landen/);
   await tap('[data-ride="fly-sturmfalke"]');await frame(5,2.4);await snap('falcon');
-  await advance(137,123);await tap('#mount');await tap('#dismount');assert.equal((await state()).ride,null);
+  await advance(137,123);await tap('#team');await tap('#riders');await tap('#dismount');assert.equal((await state()).ride,null);
+  // The paw rides at once: first Mon of the team, then flight, then back on foot.
+  const lead=async id=>{
+   await p.evaluate(id=>{
+    const s=JSON.parse(localStorage.getItem(Adventure.key)),i=s.team.findIndex(m=>m.id===id);
+    s.team.unshift(...s.team.splice(i,1));const raw=JSON.stringify(s);
+    addEventListener('pagehide',()=>localStorage.setItem(Adventure.key,raw));
+   },id);
+   await reload();
+  };
+  const open=()=>p.evaluate(()=>document.querySelector('#play').open);
+  await lead('mx0975');await tap('#mount');assert.equal(await open(),false);await frame(2,1.8);
+  await tap('#mount');assert.equal((await state()).ride,'fly');
+  await advance(135,123);await tap('#mount');assert.equal((await state()).ride,'fly');
+  assert.match(await p.innerText('#tip'),/nicht landen/);
+  await advance(137,123);await tap('#mount');assert.equal((await state()).ride,null);
+  await lead('glutdrak');await tap('#mount');await frame(1,1.8);await tap('#mount');await frame(6,2.4);await tap('#mount');
+  // A first Mon that cannot carry anyone leaves the ride to the next one.
+  await lead('leafenn');await tap('#mount');assert.equal((await state()).ride,'land');await tap('#mount');await tap('#mount');
+  assert.equal((await state()).ride,null);
   await advance(140,123);
   await p.evaluate(()=>{
    const s=JSON.parse(localStorage.getItem(Adventure.key));s.team=s.team.slice(0,3);

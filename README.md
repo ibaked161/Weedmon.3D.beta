@@ -78,7 +78,7 @@ Tippe auf einen Weg zum Laufen. Weitere Ziele wie die Brücke findest du unter *
 
 ## Reiten, Schwimmen und Fliegen
 
-Fange **Glutdrak** auf dem Platz in Sonnenruh. Öffne **Team → Reittiere** oder tippe auf die Pfote unter dem Teamknopf und wähle **Reiten**. Ein Mon braucht dafür mindestens einen KP und einen Platz im Team. Mons aus der Reserve kannst du ins Team tauschen.
+Fange **Glutdrak** auf dem Platz in Sonnenruh. Tippe auf die Pfote unter dem Teamknopf und du reitest sofort los. Dein erstes Mon im Team hat Vorrang, wenn es dich tragen kann. Mit vier Orden hebt ihr beim nächsten Tippen ab, danach steigst du wieder ab. Unter **Team → Reittiere** kannst du ein bestimmtes Mon wählen. Ein Mon braucht dafür mindestens einen KP und einen Platz im Team. Mons aus der Reserve kannst du ins Team tauschen.
 
 | Fortbewegung | Weedmons | Tempo |
 | --- | --- | --- |

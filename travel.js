@@ -15,6 +15,10 @@ function createTravel({s,screen,button,box,el,art,name,drawMon,save,close,team})
  const canFly=(x,y)=>s.badges.length>=4&&!MW.isCave(x,y)&&!!pick('fly');
  if(!s.riders||typeof s.riders!=='object'||Array.isArray(s.riders))s.riders={};
  let mode='walk',current=null,swimmer=null;
+ // The paw works as in the main game: ride, then fly if possible, then walk again.
+ // The first Mon of the team goes first. In the air the ridden Mon carries on.
+ const carrier=k=>[k==='fly'&&s.ride==='land'?current:null,s.team[0]].find(m=>m&&available(k).includes(m))||pick(k);
+ const following=(x,y)=>s.ride!=='fly'&&canFly(x,y)&&(s.ride==='land'||!pick('land'))?'fly':!s.ride&&pick('land')?'land':null;
  function sheet(page){
   if(!assets.has(page)){
    const img=photo('mount'+page,'webp?v=22');
@@ -30,15 +34,16 @@ function createTravel({s,screen,button,box,el,art,name,drawMon,save,close,team})
   mode=s.ride==='fly'?'fly':swimmer?'swim':'walk';
   if(current)sheet(rides[s.ride][current.id]);
   if(swimmer)sheet(rides.swim[swimmer.id]);
-  quick.hidden=!current&&!swimmer&&!pick('land')&&!pick('fly');
-  quick.setAttribute('aria-label',current?name(current)+' · Reittiere':'Reittiere');
+  quick.hidden=!current&&!pick('land')&&!canFly(x,y);
+  const k=following(x,y);
+  quick.setAttribute('aria-label',k?travelNames[k]+' mit '+name(carrier(k)):s.ride==='fly'?'Landen':'Absteigen');
   quick.classList.toggle('mounted',!!current);
  }
  function stop(){
   route=[];next=null;marker=null;tour=false;arrival=null;
   rooms?.cancel();gameplay?.phone.pause();
   hero.x=Math.floor(hero.x)+.5;hero.y=Math.floor(hero.y)+.5;
-  fox.x=hero.x-.57;fox.y=hero.y;trail=[{x:hero.x,y:hero.y}];
+  fox.x=hero.x-.7;fox.y=hero.y-.3;trail=[{x:hero.x,y:hero.y}];
  }
  function restore(){
   const [x,y]=s.position;
@@ -79,7 +84,7 @@ function createTravel({s,screen,button,box,el,art,name,drawMon,save,close,team})
   screen(locationName()+' · '+s.badges.length+' Orden','Reittiere',false,!!back);
   $('appBack').hidden=false;$('appBack').onclick=back||team;
   const indoor=rooms.active,cave=MW.isCave(hero.x,hero.y);
-  el('p','guideHint',note||(indoor?'Geh zum Aufsteigen nach draußen.':'Ein gesundes Mon im Team kann dich tragen. Tippe auf das Pfotensymbol, um zu wechseln.'));
+  el('p','guideHint',note||(indoor?'Geh zum Aufsteigen nach draußen.':'Ein gesundes Mon im Team kann dich tragen. Die Pfote oben links setzt dich sofort auf dein erstes Mon, wenn es dich tragen kann.'));
   if(current)button(s.ride==='fly'?'Landen':'Absteigen',()=>change(null,null,back),'wide main',undefined,indoor).id='dismount';
   const hints={land:'Fange Glutdrak in Sonnenruh oder entwickle Laubfenn auf Level 9.',swim:'Entwickle Blubbi auf Level 9 oder Flockenrobbe auf Level 13.',fly:'Mit Sturmfalke oder Glutdrak und vier Orden kannst du abheben.'};
   for(const k of ['land','swim','fly']){
@@ -101,7 +106,14 @@ function createTravel({s,screen,button,box,el,art,name,drawMon,save,close,team})
    }
   }
  }
- quick.onclick=()=>show();
+ quick.onclick=()=>{
+  if(rooms.active)return;
+  const x=Math.floor(hero.x),y=Math.floor(hero.y);
+  refresh(x,y);
+  const k=following(x,y);
+  if(!k&&!MW.passable(x,y,swimmer?'swim':'walk')){message('Hier kannst du nicht landen. Flieg über einen freien Weg oder eine Wiese.');return}
+  change(k,k&&carrier(k).id);
+ };
  function water(){return mode==='swim'&&MW.terrain(Math.floor(hero.x),Math.floor(hero.y))===MW.T.WATER}
  function speed(){return mode==='fly'?2.4:water()?1.4:current?1.8:1}
  function frame(t){
