@@ -23,7 +23,7 @@ def rgb(c):
  if isinstance(c,str):return np.array([int(c[i:i+2],16)/255 for i in (0,2,4)])**2.2
  return np.asarray(c,float)
 def mix(a,b,t):return rgb(a)*(1-t)+rgb(b)*t
-MATTE,GLOW,METAL,GEM,SATIN=0,1,2,3,4
+MATTE,GLOW,METAL,GEM,SATIN,FIRE=0,1,2,3,4,5
 class Skin:
  """One smooth body. k is the softness of the joints between its parts."""
  def __init__(s,k=.05):s.p=[];s.c=[];s.k=k;s.w=[]
@@ -61,7 +61,7 @@ class Skin:
   L.each(fp(P),len(P),fp(q),ctypes.c_long(len(q)),fp(o))
   w=np.exp(-(o-o.min(1,keepdims=True))/soft);w/=w.sum(1,keepdims=True);return w@np.array(s.c)
 class Model:
- def __init__(m):m.parts=[];m.scale=1;m.lift=0;m.sy=1;m.cy=0;m.necks=[];m.idle=None
+ def __init__(m):m.parts=[];m.scale=1;m.lift=0;m.sy=1;m.cy=0;m.necks=[];m.idle=None;m.view=None
  def neck(m,p,d,scale=1.,soft=.22):
   """Everything beyond p in direction d belongs to the head: it may turn and grow."""
   m.necks.append((V(p),unit(d),scale,soft))
@@ -158,6 +158,22 @@ class Model:
    o=V(cos(a),sin(a),0)*r*(.55 if i else 0);s=np.linspace(0,1,12);sw=.13*l*sin(t+i*1.7+seed)
    pts=[V(p)+o*(1-.3*q)+V(lean)*l*q*q+V(sw*sin(q*4+i),sw*cos(q*3+i)*.6,l*k*q) for q in s]
    m.loft(pts,[max(.004,r*w*(sin(min(1,(q+.012)/.27)*pi/2) if q<.26 else (1-(q-.26)/.74)**1.15)) for q in s],[mix(cols[0],cols[1],min(1,q*2.1)) if q<.48 else mix(cols[1],cols[2],(q-.48)/.52) for q in s],14,GLOW)
+ def blaze(m,p,size,t):
+  """Large fire with one tall curling tongue and smaller ones around it."""
+  s=Skin(.024);p=V(p);z=size;r=.20*z;s.blob(p+V(0,0,.22*z),(r*1.25,r*1.25,.24*z),'ffd23a')
+  for a,l,w,ph in((0,1.0,.15,0),(.5,.60,.10,1.3),(1.57,.50,.09,2.6),(2.7,.68,.10,4.0),(3.75,.48,.09,5.1),(4.71,.56,.09,3.2),(5.75,.46,.085,.6)):
+   o=V(cos(a),sin(a),0)*(0 if l==1 else r*.95);k=np.linspace(0,1,8);g=.06*z*sin(t+ph)
+   pts=[p+o*(1+.62*sin(q*pi*.62)-.25*q*q)+V(g*q*q+(.10*z*sin(q*5.2+.4) if l==1 else 0),(-.10*z*sin(q*5.2+.4) if l==1 else 0)+g*q,.12*z+l*z*q*(1+.05*sin(t+ph*2))) for q in k]
+   s.tube(pts,[max(.006,w*z*(1-q)**.85) for q in k],'ffd23a')
+  def paint(v,n,c):
+   q=np.clip((v[:,2]-p[2])/(1.15*z),0,1);d=np.hypot(v[:,0]-p[0],v[:,1]-p[1])/z
+   a=np.clip(q*2.1+d*.55,0,1)[:,None];b=np.clip(q*1.9-.75,0,1)[:,None]
+   return (rgb('fff3a6')*(1-a)+rgb('ffab14')*a)*(1-b)+rgb('f0400c')*b
+  m.skin(s,paint,h=.022,kind=FIRE)
+ def blade(m,p,d,l,w,c='c23c0e',tip='ffb428',bend=(0,0,0),normal=(1,0,0),flat=.42,ridges=5):
+  """Thick, ribbed horn plate."""
+  d=unit(d)*l;b=V(bend)*l;q=np.linspace(0,1,ridges*3+1)
+  m.loft([V(p)+d*i+b*i*i for i in q],[max(.004,w*(.50+.50*sin(min(1,i/.36)*pi/2))*(1-max(0,i-.30)/.70)**.80*(1.05 if j%3==1 else .97)) for j,i in enumerate(q)],[mix(c,tip,min(1,.12+i*1.15))*(.66 if j%3==0 else 1) for j,i in enumerate(q)],14,SATIN,flat,normal)
  def flower(m,p,d,r,c,heart,n=5,up=.35,tip=None):
   d=unit(d);a=unit(np.cross(d,(.3,.5,.8)));b=np.cross(d,a)
   for i in range(n):

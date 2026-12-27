@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id),canvas=$('scene'),ctx=canvas.getContext(
 const clamp=(x,a,b)=>Math.max(a,Math.min(x,b)),{sin,cos,PI}=Math,rand=i=>MW.hash(i,53,18);
 const hero={x:111.5,y:126.5,dir:0,walk:0},fox={x:110.37,y:126.58,dir:0,walk:0},follow={x:111.5,y:125.54};
 let trail=[{...fox}],route=[],next=null,marker=null,tour=false,night=0,targetNight=0,mode=1,zoom=.8,goalZoom=.8,W,H,S,dpr,X,Y,last=0,prev=0,frames=0,autoScale=1.65,minimal=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const photo=(file,ext='webp')=>{const i=new Image();i.src=file+'.'+ext;return i},day=photo('town'),actors=photo('actors','webp?v=20'),mons=photo('mons','webp?v=21'),dark=photo('night');
+const photo=(file,ext='webp')=>{const i=new Image();i.src=file+'.'+ext;return i},day=photo('town'),actors=photo('actors','webp?v=20'),mons=photo('mons','webp?v=22'),dark=photo('night');
 const field=createField(Adventure,MW),treasureArt=photo('treasure');
 const land=createLandscape();
 const heightImage=photo("height","png"),shade=photo('shade','webp?v=20');
@@ -187,7 +187,7 @@ function walkSheet(kind=partnerKind){
  let img=walks.get(id);
  if(img)walks.delete(id);
  else{
-  img=photo('walk-'+id,'webp?v=21');
+  img=photo('walk-'+id,'webp?v=22');
   img.onerror=()=>{setTimeout(()=>{if(walks.get(id)===img)walks.delete(id)},8000)};
  }
  // Most recently used last. The limit covers the species of two neighbouring biomes.

@@ -101,6 +101,65 @@ def dragon(t,walk=0,big=True):
  claws(m,F,.10*K,'fff0d8',.12*K,.036*K)
  m.flame(V(tail[-1])+V(0,0,-.02),.72 if big else .66,.20 if big else .165,t)
  return m
+def ridged(v,f,s=0):
+ """Thin wandering cracks."""
+ x,y,z=v.T;a=np.sin(x*f+1.7*np.sin(y*f*.7+s))+np.sin(y*f*1.1+1.5*np.sin(z*f*.8+s*2))+np.sin(z*f*1.2+1.6*np.sin(x*f*.9+s*3));return np.abs(a)
+def drake(t,walk=0):
+ """Glutdrak: low, broad and armoured, with an open jaw and a blazing tail."""
+ m=Model();s=Skin(.042);red,dk,be='b8371a','4a222b','e9a94f'
+ b=.014*sin(t);sw=.10*sin(t);m.sy=.85;m.cy=-.06;m.scale=.94
+ s.tube([(0,-.62,.46),(0,-.15,.50+b),(0,.30,.56+b)],[.28,.33,.335],red)
+ s.tube([(0,.36,.62),(0,.56,.84+b),(0,.68,1.0+b)],[.29,.235,.20],red)
+ tail=[(0,-.70,.44),(sw*.3,-1.02,.38),(sw*.7,-1.32,.44),(sw,-1.52,.66),(sw*1.2,-1.55,.94),(sw*1.3,-1.42,1.16)]
+ s.tube(tail,[.25,.20,.165,.13,.09,.04],red)
+ H=V(0,.80,1.12+b);m.neck((0,.56,.88),(0,1,.8),1.34);m.view=(1.12,-.38,-radians(29))
+ s.blob(H,(.235,.25,.19),red);s.tube([H+V(0,.12,.02),H+V(0,.34,-.005),H+V(0,.50,-.03)],[.165,.125,.098],red)
+ for h in(-1,1):
+  s.blob(H+V(h*.055,.545,.015),(.045,.05,.04),red);s.blob(H+V(h*.17,.03,-.09),(.08,.13,.09),red)
+  s.blob((h*.27,-.50,.46),(.17,.27,.25),red);s.blob((h*.30,.30,.56),(.17,.21,.20),red)
+ F=legs(s,t,walk,[((h*.32,y,.50),(h*.47,y+q,.31),(h*.48,y+e,0),(.19,.158,.135),ph,red) for h,y,q,e,ph in[(-1,.30,-.02,.12,0),(1,.30,-.02,.12,pi)]]+[((h*.31,-.50,.42),(h*.42,-.52,.27),(h*.44,-.42,0),(.19,.145,.125),ph,red) for h,ph in((-1,pi),(1,0))],dk)
+ def paint(v,n,c):
+  x,y,z=v.T;under=np.clip((-n[:,2]-.05)*5,0,1)*(np.abs(x)<.24)*(z>.10)*(z<.62)*(np.abs(x)<.21)
+  front=np.clip((n[:,1]-.30)*6,0,1)*np.clip((.175-np.abs(x))*40,0,1)*(z<H[2]-.16)*(z>.2)*(y>.28)
+  tl=np.clip((-n[:,2]-.25)*5,0,1)*(y<-.7)*(np.abs(x-sw*.8)<.16);tl=np.maximum(tl,np.clip((-n[:,1]-.30)*5,0,1)*(y<-1.35)*(np.abs(x-sw)<.10)*(z<1.05))
+  u=np.maximum(np.maximum(under,front),tl);groove=np.clip(1.5-np.abs(np.sin((y*(y>-.7)+z)*19))*5.5,0,1)
+  scale=1+.24*np.sin(x*50+y*50)*np.sin(z*50-y*50+x*9)
+  low=np.clip((.36-z+.05*noise_(v,11))*6,0,1)*(y>-.95);c=c*(scale*(.90+.16*np.clip(n[:,2],0,1)))[:,None]
+  c=c*(1-low[:,None])+rgb(dk)*(scale*1.15)[:,None]*low[:,None]
+  crack=np.clip(1-ridged(v,10.5,.4)*4.2,0,1)*np.clip((z-.24)*6,0,1)*np.clip(noise_(v,4.2)*1.6+.45,0,1)*(1-u)*(1-.75*((y>.72)&(z>.8)))
+  heat=np.clip(1-ridged(v,10.5,.4)*1.1,0,1)*np.clip((z-.24)*6,0,1)*np.clip(noise_(v,4.2)*1.6+.5,0,1)*(1-u)*(1-.8*((y>.72)&(z>.8)))
+  c=c*(1-.55*heat[:,None])+rgb('f06a14')*.55*heat[:,None];c=c*(1-crack[:,None])+rgb('ffc22c')*crack[:,None]
+  mouth=(y>H[1]+.10)*(n[:,2]<-.35)*(np.abs(x)<.12)*(z>H[2]-.2);c=np.where(mouth[:,None],rgb('8a2430'),c)
+  plate=rgb(be)*(1-.55*groove)[:,None]*(.93+.07*scale)[:,None];return c*(1-u[:,None])+plate*u[:,None]
+ m.skin(s,paint,h=.0165,kind=MATTE,soft=.05)
+ # lower jaw, hanging open
+ g=.03*sin(t);hinge=H+V(0,.03,-.155);tip_=H+V(0,.40,-.335+g);j=Skin(.03)
+ for h in(-1,1):j.tube([hinge+V(h*.095,0,0),(hinge+tip_)/2+V(h*.085,0,-.01),tip_+V(h*.035,0,0)],[.075,.062,.058],be)
+ j.tube([hinge+V(0,0,-.05),tip_+V(0,-.02,-.02)],[.085,.05],be);m.skin(j,lambda v,n,c:np.where((n[:,2:3]>.45)&(np.abs(v[:,:1])<.085),rgb('8a2430'),c*(.94+.06*np.sin(v[:,1:2]*60))),h=.018,kind=SATIN)
+ m.ball(hinge+V(0,.07,.03),(.115,.13,.10),'6e1624',0,18);d=unit(tip_-hinge);m.ball((hinge+tip_)/2+V(0,.03,.045),(.058,.135,.026),'e8636c',SATIN,16,np.cross((1,0,0),d),d)
+ for h in(-1,1):
+  for y,l in((.475,.105),(.36,.06),(.27,.055)):
+   p=s.march([H+V(h*(.062 if y>.4 else .088),y,-.45)],(0,0,1))[0];m.horn(p+V(0,0,.012),(h*.08,.05,-1),l,.022 if y<.4 else .028,'fff6e0',n=8,steps=5,kind=SATIN)
+  for q,l in((.90,.08),(.62,.05)):p=hinge*(1-q)+tip_*q+V(h*(.055 if q>.8 else .092),0,.045);m.horn(p,(h*.1,.05,1),l,.021,'fff6e0',n=8,steps=5,kind=SATIN)
+  eye(m,s,H+V(0,.07,.01),(h*.80,.52,.20),.083,'f08a10',white='fff0c4',slit=True,tall=.92,look=(0,.02),lid='8f2412')
+  p=H+V(h*.062,.575,.035);m.ball(p,(.016,.02,.013),'2a0d10')
+  # brow ridge that sweeps into the longest crest plate
+  m.blade(H+V(h*.125,.27,.105),(h*.36,-1,.42),.86 if not RIDE[0] else .66,.112,bend=(0,-.06,.02),normal=(h*.8,0,.6),flat=.62,ridges=7)
+  for (x,y,z),d_,l,w in[((.075,.0,.15),(.14,-1,.74),.60,.120),((.17,-.09,.06),(.44,-1,.20),.58,.122),((.19,-.10,-.05),(.55,-1,-.10),.44,.105)]:m.blade(H+V(h*x,y,z),(h*d_[0],d_[1],d_[2]),l*(1+.02*sin(t))*(.72 if RIDE[0] else 1),w,bend=(0,-.06,.05),normal=(h*.9,.15,.35),flat=.45)
+  # cheek thorns
+  for y,z,a,l in((-.02,-.10,-.10,.30),(.02,-.19,-.55,.24)):m.blade(H+V(h*.18,y,z),(h*.75,-.95,a),l,.085,'8f2212','c9471c',normal=(h*.4,.2,1),flat=.5,ridges=3)
+  # stone plates on shoulders, forearms and thighs
+  for c0,d0,dr,l,w in[((h*.2,.30,.56),(h,.05,.62),(h*.12,-1,.22),.38,.135),((h*.40,.32,.36),(h,.35,.30),(h*.1,-.25,1),.22,.075),((h*.24,-.48,.46),(h,.22,.30),(h*.05,-.35,1),.27,.095)]:
+   p,n=s.at(c0,d0);dr=unit(V(dr)-n*np.dot(dr,n));m.blade(p-dr*l*.42+n*.012,dr,l,w,'3d2830','8b6a70',(0,0,0),n,.36,3)
+ for y,z,l in((.34,.12,.20),(.21,.16,.29),(.07,.18,.40)):m.blade(H+V(0,y,z-.02),(0,-.95,.80),l,.085,normal=(1,0,0),flat=.55,ridges=4)
+ for y,l in((.50,.26),(.28,.40),(.02,.44),(-.24,.38),(-.48,.30),(-.70,.22),(-.90,.16),(-1.08,.12)):
+  if RIDE[0] and -.36<y<.40:continue
+  z=s.march([[sw*max(0,-y-.7),y,2.]],(0,0,-1))[0][2];m.blade((sw*max(0,-y-.7),y+.09,z-.05),(0,-1,.58),l,.150*(l/.44)**.6,bend=(0,0,.10),normal=(1,0,0),flat=.42,ridges=4)
+ for f in F:
+  for i in(-1,0,1):m.horn(V(f)+V(i*.105,.20-abs(i)*.035,.085),(i*.22,1,-.30),.19,.058,'fff3d8','ffffff',(0,-.05,-.28),SATIN,10,7,power=.62)
+ m.blaze(V(tail[-1])+V(0,.02,-.10),.78,t);return m
+def noise_(v,f=6,s=0):
+ x,y,z=v.T;return (np.sin(x*f+s)*np.sin(y*f*1.13+s*2)+np.sin(y*f*.9+z*f*1.3+s)*np.sin(x*f*1.7-z*f*.6+s*.7)+np.sin(z*f*2.1+x*f*.8)*.5)/1.6
 def seal(t,walk=0,big=False):
  """Blubbi / Blubbon"""
  m=Model();s=Skin(.055);bl,cr,lt='28589c' if not big else '1b2f7c','fff1dc','7cc4ee'
@@ -142,4 +201,4 @@ def crown(m,p,r,gem,tilt=0,h=.17):
  for i in range(5):
   a=2*pi*i/5;m.ball(p+V(r*1.19*sin(a),r*1.19*cos(a),.07+h+.02),.03,'ffd765',METAL,10)
   m.ball(p+V(r*1.10*sin(a),r*1.10*cos(a),.085),(.036,.045,.02),gem if i%2==0 else 'e23b3b',GEM,10,(sin(a),cos(a),0))
-A={'leafenn':lambda t,w=0:fox(t,w),'hainfenn':lambda t,w=0:fox(t,w,True),'glutdrak':lambda t,w=0:dragon(t,w),'glutling':lambda t,w=0:dragon(t,w,False),'blubbi':lambda t,w=0:seal(t,w),'blubbon':lambda t,w=0:seal(t,w,True)}
+A={'leafenn':lambda t,w=0:fox(t,w),'hainfenn':lambda t,w=0:fox(t,w,True),'glutdrak':drake,'glutling':lambda t,w=0:dragon(t,w,False),'blubbi':lambda t,w=0:seal(t,w),'blubbon':lambda t,w=0:seal(t,w,True)}

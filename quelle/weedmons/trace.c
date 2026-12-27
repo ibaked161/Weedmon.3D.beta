@@ -43,7 +43,9 @@ static V trace(V o,V d,int depth,float*al){
  if(!depth)*al=1;T*z=t+h;V p=add(o,mul(d,q)),g=z->n,n=norm(add(mul(z->na,1-u-w),add(mul(z->nb,u),mul(z->nc,w))));
  if(dot(g,d)>0)g=mul(g,-1);if(dot(n,g)<0)n=mul(n,-1);if(dot(n,d)>-.02f)n=norm(add(n,mul(d,-(dot(n,d)+.02f))));
  V col=add(mul(z->ca,1-u-w),add(mul(z->cb,u),mul(z->cc,w)));int kk=z->k;float rough=kk==2?.18f:kk==3?.30f:kk==4?.34f:.6f,met=kk==2?.25f:0,a=rough*rough;V F0=add(v(.034f*(1-met),.034f*(1-met),.034f*(1-met)),mul(col,met)),df=mul(col,(1-met)*.955f);
- if(kk==1)return mul(col,depth?1.6f:1.9f);V c=v(0,0,0);V po=add(p,mul(g,2e-4f));V e=mul(d,-1);
+ if(kk==1)return mul(col,depth?1.6f:1.9f);
+ if(kk==5){ // fire: bright where it is thick, red along its outline
+  float q=fabsf(dot(n,d)),r=q<.18f?0:q>.80f?1:(q-.18f)/.62f;r=r*r*(3-2*r);V rim=v(.78f,.055f,.004f);return mul(add(mul(rim,1-r),mul(col,r)),depth?1.3f:1.75f);}V c=v(0,0,0);V po=add(p,mul(g,2e-4f));V e=mul(d,-1);
  // sun with small angular radius
  V ta,tb;frame(sund,&ta,&tb);float r=.055f*sqrtf(R()),ph=6.2831853f*R();V l=norm(add(sund,add(mul(ta,r*cosf(ph)),mul(tb,r*sinf(ph)))));
  float nl=dot(n,l);if(nl>0&&dot(g,l)>0&&hit(po,l,1,&q,&u,&w)<0){V hh=norm(add(l,e));float nh=dot(n,hh),nv=fmaxf(.02f,dot(n,e)),lh=dot(l,hh);float dd=nh*nh*(a*a-1)+1,D=a*a/(3.14159f*dd*dd);float k=a/2,G=1/((nl*(1-k)+k)*(nv*(1-k)+k)*4);float fr=powf(1-lh,5);V F=add(F0,mul(sub(v(1,1,1),F0),fr));

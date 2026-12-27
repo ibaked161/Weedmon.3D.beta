@@ -23,7 +23,7 @@ SHEETS={
 }
 people=open(HERE+'../people.py').read()
 def resting(id,j):
- m=ALL[id](j*pi/4);turn,look=(.98,-.42) if m.idle is None else (m.idle,0);return shoot(m,turn,look=look)
+ m=ALL[id](j*pi/4);turn,look,pitch=m.view or ((.98,-.42,PITCH) if m.idle is None else (m.idle,0,PITCH));return shoot(m,turn,look=look,pitch=pitch)
 def walking(id,j):
  m=ALL[id](j*pi/4,1);return [shoot(m,a) for a in(0,-pi/2,pi)]
 def rider(look,t):
@@ -34,14 +34,14 @@ def rider(look,t):
 def saddle(m,y,z,h=0):
  m.ball((0,y,z),(.33,.30,.10),'6a3420',SATIN,24);m.ball((0,y,z+.045),(.27,.25,.085),'e2993a',SATIN,24)
 def wings(m,t):
- fl=sin(t);O=V(0,.02,.92)
+ fl=sin(t);O=V(0,.10,.78)
  for h in(-1,1):
   up=.30+.55*fl;BK=unit((0,-.85,-.42));D=lambda a:unit((h*cos(a),-.12,sin(a)));sh=O+V(h*.22,0,0);arm=[sh,sh+D(up+.25)*.42,sh+D(up+.25)*.42+D(up-.05)*.56];m.loft(arm,[.085,.065,.02],'7d2416',10)
   for i in range(8):
    q=i/7;o=arm[0]*(1-q*2)+arm[1]*q*2 if q<.5 else arm[1]*(2-2*q)+arm[2]*(2*q-1);d=unit(D(up)*(.10+.85*q)+BK*(1.05-.65*q));N=unit(np.cross(D(up),BK));N=N if N[2]>0 else -N
    m.leaf(o,d,.54+.16*sin(q*pi),.15,'c93413','ffb12c',N,.06,.12,.72,peak=.55);m.leaf(o+N*.03,d,.32,.10,'ef6a1a','ffd04a',N,.06,.12,.85,peak=.5)
 R=['hainfenn','glutdrak','mx0975','blubbon','gletscherrobbe','sturmfalke','glutdrak']
-SEAT=[(-.10,1.00),(-.02,.965),(-.05,1.03),(-.10,.74),(-.08,.60),(-.08,.86),(-.02,.965)]
+SEAT=[(-.10,1.00),(.0,.83),(-.05,1.03),(-.10,.74),(-.08,.60),(-.08,.86),(.0,.83)]
 GROW=[1.50,1.50,1.40,1.38,1.34,1.55,1.36]
 def pair(k,look,j):
  t=j*pi/4;modelle_a.RIDE[0]=True;m=ALL[R[k]](t,1 if k<3 or k==5 else 0);y,z=SEAT[k]
