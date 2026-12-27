@@ -5,6 +5,13 @@ const Adventure=(()=>{
  const key='weedmon.3d.beta.sonnenruh.v1';
  const ids=['glutdrak','blubbi','honigwirr','pilzknirps','mooskrabb','minzhopp','leafenn','hainfenn','blubbon','honigfuerstin','pilzmeister'];
  const lines={
+  kleeotter:{into:'kleehain',level:12},reifpanda:{into:'reifschweif',level:23},
+  sternwelpe:{into:'kosmowacht',level:24},frostluchs:{into:'gletscherluchs',level:13},
+  hagelhirsch:{into:'eisgeweih',level:21},mondkauz:{into:'mondorakel',level:19},
+  polarmotte:{into:'auroramotte',level:23},mw271:{into:'mw281',level:16},
+  mw196:{into:'mw206',level:20},mw286:{into:'lavastachler',level:23},
+  mw191:{into:'mw201',level:20},mw195:{into:'mw205',level:20},
+  mw279:{into:'mw289',level:16},mw300:{into:'mw310',level:20},
   pingeis:{into:'kaiserpingeis',level:15},glutferkel:{into:'glutkeiler',level:12},
   glimmraupe:{into:'funkenfalter',level:10},flossling:{into:'wellenhai',level:14},
   flockenrobbe:{into:'gletscherrobbe',level:13},zitterigel:{into:'donnerigel',level:12},
@@ -80,28 +87,49 @@ const Adventure=(()=>{
   mw196:['Knospenweber',null,0,'Insekt',10,9,5,'Flügelklinge',16],
   mw289:['Bronzewächter',null,0,'Stein',8,10,8,'Basaltwucht',18],
   mw286:['Lavadachser',null,0,'Feuer',9,7,3,'Lavaschlag',12],
-  mw310:['Rotdrakon',null,0,'Feuer',10,10,8,'Lavaschlag',17]
+  mw310:['Rotdrakon',null,0,'Feuer',10,10,8,'Lavaschlag',17],
+  kleehain:['Kleehain',null,0,'Natur',8,8,6,'Hainwoge',16],
+  reifschweif:['Reifschweif',null,0,'Eis',10,8,6,'Frostrolle',19],
+  kosmowacht:['Kosmowacht',null,0,'Luft',8,10,6,'Sternensturm',19],
+  gletscherluchs:['Gletscherluchs',null,0,'Eis',11,8,6,'Frostpranke',18],
+  eisgeweih:['Eisgeweih',null,0,'Eis',8,7,8,'Hagelkrone',17],
+  mw281:['Flammenlöwe',null,0,'Feuer',10,8,6,'Lavaschlag',18],
+  mondorakel:['Mondorakel',null,0,'Luft',6,8,5,'Mondsichelflug',17],
+  auroramotte:['Auroramotte',null,0,'Eis',10,8,8,'Schneefaltersturm',17],
+  mw206:['Rosendornweber',null,0,'Insekt',13,11,7,'Chitinstoß',19],
+  lavastachler:['Lavastachler',null,0,'Feuer',11,10,5,'Kristallwall',16],
+  mw191:['Dornkeiler',null,0,'Natur',9,6,6,'Wurzelwucht',14],
+  mw195:['Wiesenmotte',null,0,'Insekt',11,9,4,'Sichelhieb',16],
+  mw279:['Lavasteinwacht',null,0,'Stein',5,8,6,'Runenhieb',15],
+  mw300:['Pyrowyrm',null,0,'Feuer',7,8,6,'Glutorkan',14],
+  nachtgalopp:['Nachtgalopp',null,0,'Luft',9,10,4,'Nachtorkan',20],
+  donnerrabe:['Donnerrabe',null,0,'Elektro',5,8,3,'Donnerfeder',14],
+  mw210:['Orchideenwyrm',null,0,'Natur',9,10,6,'Dornenhagel',17],
+  mx2086:['Basaltschildwacht',null,0,'Stein',10,11,7,'Runenramme',21],
+  mx0700:['Arktishorn',null,0,'Eis',9,7,3,'Frostsplitter',16],
+  sonnenphoenix:['Sonnenphönix',null,0,'Feuer',5,8,3,'Sonnenbrand',14]
  };
  ids.push(...Object.keys(extra));
  for(const [id,row] of Object.entries(extra))stats[id]=row.slice(3);
  // Keep the six original wild slots in Sonnenruh. Glutdrak can also evolve from Glutling.
  const habitats={
   Wiese:['minzhopp','blubbi','honigwirr','wolkenschaf','zitterigel','glutferkel','glimmraupe','kieselkatz','kleeotter','sternwelpe','sturmfalke'],
-  Wald:['pilzknirps','honigwirr','minzhopp','daemmerflaum','hornkaefer','zitterigel','glimmraupe','schattling','mondkauz','mw196','mw201'],
-  Tannenwald:['pilzknirps','daemmerflaum','hornkaefer','flockenrobbe','wolkenschaf','mx1704','raureiffuchs','kieselkatz','mondkauz','frostluchs','mw201'],
-  Schneefeld:['flockenrobbe','pingeis','wolkenschaf','sturmling','sturmfalke','raureiffuchs','kristallis','reifpanda','frostluchs','hagelhirsch','polarmotte'],
-  Wüste:['glutling','mx0319','mooskrabb','mx1746','mx1428','kieselkatz','mw271','mw286'],
-  Vulkanland:['glutdrak','glutferkel','glutling','mx1428','mx1746','irrlicht','mw271','mw286','mw310'],
-  Sumpf:['teichkroet','pilzknirps','blubbi','mx1704','hornkaefer','flossling','irrlicht'],
-  Blütenwiese:['honigwirr','minzhopp','wolkenschaf','hornkaefer','zitterigel','teichkroet','glimmraupe','kleeotter','mw196','mw205'],
-  Bergland:['mx0975','mx0391','sturmfalke','sturmling','mx1746','mx0319','kieselkatz','sternwelpe','hagelhirsch','mw289','mw310'],
+  Wald:['pilzknirps','honigwirr','minzhopp','daemmerflaum','hornkaefer','zitterigel','glimmraupe','schattling','mondkauz','mw196','mw201','mw191','mw210'],
+  Tannenwald:['pilzknirps','daemmerflaum','hornkaefer','flockenrobbe','wolkenschaf','mx1704','raureiffuchs','kieselkatz','mondkauz','frostluchs','mw201','mw191'],
+  Schneefeld:['flockenrobbe','pingeis','wolkenschaf','sturmling','sturmfalke','raureiffuchs','kristallis','reifpanda','frostluchs','hagelhirsch','polarmotte','mx0700'],
+  Wüste:['glutling','mx0319','mooskrabb','mx1746','mx1428','kieselkatz','mw271','mw286','mw279'],
+  Vulkanland:['glutdrak','glutferkel','glutling','mx1428','mx1746','irrlicht','mw271','mw286','mw310','mw300','sonnenphoenix','mw279'],
+  Sumpf:['teichkroet','pilzknirps','blubbi','mx1704','hornkaefer','flossling','irrlicht','mw210'],
+  Blütenwiese:['honigwirr','minzhopp','wolkenschaf','hornkaefer','zitterigel','teichkroet','glimmraupe','kleeotter','mw196','mw205','mw195'],
+  Bergland:['mx0975','mx0391','sturmfalke','sturmling','mx1746','mx0319','kieselkatz','sternwelpe','hagelhirsch','mw289','mw310','donnerrabe','mx2086','nachtgalopp','mw300'],
   See:['blubbi','teichkroet','flockenrobbe','pingeis','sturmling','flossling','kleeotter','reifpanda'],
-  Höhle:['mx0391','mx0975','mx1704','mx1428','mooskrabb','mx1746','daemmerflaum','mondflatter','schattling','kristallis','mw286','mw289']
+  Höhle:['mx0391','mx0975','mx1704','mx1428','mooskrabb','mx1746','daemmerflaum','mondflatter','schattling','kristallis','mw286','mw289','mw279','mx2086']
  };
  const pools=Object.fromEntries(Object.entries(habitats).map(([k,v])=>[k,v.map(id=>ids.indexOf(id))]));
  const wildKinds=new Set(Object.values(pools).flat());
+ const wildForm=id=>wildKinds.has(ids.indexOf(id));
  // Strong forms only live where wild Mons have reached this level.
- const minLevel={mw196:10,mw289:16,mw201:20,mw205:20,mw310:20};
+ const minLevel={mw279:6,mx0700:8,mw191:10,mw195:10,mw196:10,mw300:10,mw289:16,mx2086:16,mw201:20,mw205:20,mw210:20,mw310:20,nachtgalopp:32};
  function wildKind(area,roll,level=250){
   const pool=(pools[area]||pools.Wiese).filter(k=>(minLevel[ids[k]]||0)<=level);
   return pool[Math.floor(roll*pool.length)];
@@ -197,7 +225,8 @@ const Adventure=(()=>{
   if(!refresh&&s.guide&&ids.every(id=>s.guide[id]))return s.guide;
   const guide=Object.fromEntries(ids.map(id=>[id,{fought:0,defeated:0,caught:0}]));
   for(const m of [...s.team,...s.reserve,...(s.exhibits||[])]){
-   const base=m.id==='glutdrak'&&!m.evolvedFrom?m.id:previous[m.id]||m.id;
+   // Some evolved forms also live in the wild; only the evolved ones remember their origin.
+   const base=wildForm(m.id)&&!m.evolvedFrom?m.id:previous[m.id]||m.id;
    if(!partner(base))guide[base].caught++;
    if(base!==m.id)guide[m.id].evolved=(guide[m.id].evolved||0)+1;
   }
@@ -229,7 +258,7 @@ const Adventure=(()=>{
  function evolve(s,m){
   if(s.battle||!canEvolve(m)||(!s.team.includes(m)&&!s.reserve.includes(m)))return null;
   const from=m.id,into=lines[from].into,ratio=m.hp/max(m),entry=journal(s)[into];
-  if(into==='glutdrak')m.evolvedFrom=from;
+  if(wildForm(into))m.evolvedFrom=from;
   m.id=into;
   m.hp=ratio?Math.max(1,Math.round(ratio*max(m))):0;
   entry.evolved=(entry.evolved||0)+1;
@@ -362,6 +391,6 @@ const Adventure=(()=>{
   }
   return r;
  }
- return {extra,areas,minLevel,wildKind,wildLevel,arenaFor,startArena,rivals,types,ids,stats,lines,previous,partner,canEvolve,evolve,prices,key,prepare,gift,price,sell,usePotion,potion,max,threshold,fresh,open,start,odds,factor,turn,progress,claim,buy,lead,heal,valid};
+ return {extra,areas,minLevel,wildForm,wildKind,wildLevel,arenaFor,startArena,rivals,types,ids,stats,lines,previous,partner,canEvolve,evolve,prices,key,prepare,gift,price,sell,usePotion,potion,max,threshold,fresh,open,start,odds,factor,turn,progress,claim,buy,lead,heal,valid};
 })();
 if(typeof module!=='undefined')module.exports=Adventure;

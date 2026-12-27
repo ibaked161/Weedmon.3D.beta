@@ -189,7 +189,27 @@ const fieldNotes={
  mw196:'Seine scharfen Gliedmaßen dienen auch der Verteidigung.',
  mw289:'Mit jedem Kampf verhärtet sich seine steinerne Rüstung.',
  mw286:'Bei Gefahr steigen goldene Funken aus seinem Körper.',
- mw310:'Seine Flügel glühen nach jedem Flug noch lange nach.'
+ mw310:'Seine Flügel glühen nach jedem Flug noch lange nach.',
+ kleehain:'Lässt auf seinen Wegen ganze Kleefelder entstehen.',
+ reifschweif:'Sein dichter Ringelschweif schützt ihn vor dem beißendsten Schneesturm.',
+ kosmowacht:'Sein Fell funkelt wie ein klarer Sternenhimmel.',
+ gletscherluchs:'Jagt über Gletscher, ohne ins Eis einzubrechen.',
+ eisgeweih:'Sein vielverzweigtes Eisgeweih wächst in jeder Winternacht weiter.',
+ mw281:'Bei Gefahr steigen goldene Funken aus seiner Mähne.',
+ mondorakel:'Die leuchtende Sichel auf der Brust dient nachts als verlässlicher Wegweiser.',
+ auroramotte:'Ihre Flügel zeichnen Schneekristalle in die eiskalte Nachtluft.',
+ mw206:'Erkennt andere Weedmons an ihren Schwingungen.',
+ lavastachler:'Die orangefarbenen Kristallplatten auf seinem Rücken leuchten im Dunkeln.',
+ mw191:'Verschmilzt mit der Vegetation, solange er ungestört bleibt.',
+ mw195:'Spürt schon aus der Ferne, wenn sich jemand der Wiese nähert.',
+ mw279:'Wanderer erkennen es an den schweren Spuren im Boden.',
+ mw300:'Hinterlässt warme, rauchende Spuren.',
+ nachtgalopp:'Galoppiert lautlos durch dunkle Schluchten.',
+ donnerrabe:'Kreist bei Gewitter über hohen Bergen.',
+ mw210:'Im tiefen Wald schützt es junge Triebe vor wilden Unwettern.',
+ mx2086:'Kristalle haben sich um seinen gepanzerten Rücken gelegt.',
+ mx0700:'In seiner Wolkenmähne knistern selbst bei Schneefall kleine Blitze.',
+ sonnenphoenix:'Schwingt sich aus der Wärme eines Vulkans empor.'
 };
 const accents=['#adf18d','#ffb17a','#94dfff','#ffdc7f','#efbd99','#87f3de','#ffe87c','#a1eeff'];
 for(const [id,[name,,,type]] of Object.entries(Adventure.extra)){
@@ -221,7 +241,7 @@ function walkSheet(kind=partnerKind){
  return img;
 }
 const formSizes=[3.2,2.5,2.25,2.1,2.75,2.35,2.5,3,3,2.6,2.6];
-const formSize=kind=>formSizes[kind]??({mx1747:2.85,mx0319:2.7,mx0975:2.95,mx1705:2.95,sturmfalke:3,gletscherrobbe:2.65,donnerigel:2.6,glutling:2.6,kaiserpingeis:2.75,glutkeiler:2.85,wellenhai:3,funkenfalter:2.7,reifpanda:2.6,hagelhirsch:3,mw271:2.7,mw201:2.9,mw205:2.7,mw196:2.7,mw289:3,mw286:2.6,mw310:3.8}[Adventure.ids[kind]]||2.4);
+const formSize=kind=>formSizes[kind]??({mx1747:2.85,mx0319:2.7,mx0975:2.95,mx1705:2.95,sturmfalke:3,gletscherrobbe:2.65,donnerigel:2.6,glutling:2.6,kaiserpingeis:2.75,glutkeiler:2.85,wellenhai:3,funkenfalter:2.7,reifpanda:2.6,hagelhirsch:3,mw271:2.7,mw201:2.9,mw205:2.7,mw196:2.7,mw289:3,mw286:2.6,mw310:3.8,kleehain:2.8,reifschweif:3,kosmowacht:3,gletscherluchs:2.8,eisgeweih:3.7,mw281:2.8,mondorakel:2.7,auroramotte:3,mw206:2.9,lavastachler:3,mw191:2.7,mw195:2.7,mw279:2.7,mw300:3.2,nachtgalopp:3.4,donnerrabe:3.3,mw210:3.3,mx2086:2.9,mx0700:3.1,sonnenphoenix:3.7}[Adventure.ids[kind]]||2.4);
 // Newer forms keep their resting pose in a small file of their own. It is fetched when
 // the form first appears, so the roster can grow without a longer start.
 const rests=new Map();
@@ -246,7 +266,7 @@ function pose(kind,moving,dir,size){
  return {sheet,row,size,feet:.766};
 }
 const companion=()=>pose(partnerKind,(fox.rest??9)<.45,fox.dir,formSize(partnerKind));
-const flying=new Set(['honigwirr','honigfuerstin','mx0391','sturmling','sturmfalke','daemmerflaum','funkenfalter','flossling','wellenhai','schattling','mondflatter','irrlicht','mw205','polarmotte'].map(id=>Adventure.ids.indexOf(id)));
+const flying=new Set(['honigwirr','honigfuerstin','mx0391','sturmling','sturmfalke','daemmerflaum','funkenfalter','flossling','wellenhai','schattling','mondflatter','irrlicht','mw205','polarmotte','auroramotte','mw195','donnerrabe','sonnenphoenix'].map(id=>Adventure.ids.indexOf(id)));
 const monReady=kind=>restingSheet(kind)[0].naturalWidth>0;
 function hover(kind,u){
  return species[kind][0]==='Sturmfalke'?.34+.09*sin(u):kind===5?.24*Math.max(0,sin(u))**2:kind===2||kind===9?.2+.07*sin(u*2):0;

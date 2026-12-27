@@ -16,7 +16,11 @@ function playEvolution(g,from,into,drawMon,skip,complete){
   blubbon:['#47dafa','#c4faff','#153770'],
   honigfuerstin:['#ffac29','#fff0a2','#642c1a'],
   pilzmeister:['#cf87fd','#ffceef','#47246a']
- }[into];
+ }[into]||{
+  Natur:['#8fe05a','#f6ffb8','#1d4a24'],Feuer:['#ff7a24','#ffe9a0','#6b150c'],Wasser:['#47b4fa','#d2f3ff','#14305e'],
+  Insekt:['#f58ab8','#fff0c0','#4a2240'],Stein:['#ffa03a','#fff0c8','#3f332c'],Luft:['#a884ff','#fff2b0','#241c58'],
+  Elektro:['#ffd52a','#fffab7','#2c2a72'],Eis:['#8fdcff','#ffffff','#1b4c96']
+ }[Adventure.stats[into][0]];
  const full=PI*2,started=performance.now(),duration=2950;
  let lastFrame=-1,ended=false;
  const ease=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
