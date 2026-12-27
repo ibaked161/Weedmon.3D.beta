@@ -193,7 +193,7 @@ python3 walk.py glutdrak   # eine einzelne Form
 
 ### Figuren aus dem Original
 
-Die vier Trainer-Varianten und 20 weitere Figuren sind in `quelle/people.py` modelliert. Der ursprüngliche Neon Scout belegt die beiden bisherigen grünen Outfitplätze. Die Nummern für Trainer und Trainerin sowie Nachtblau bleiben erhalten. Die Spielfigur nutzt dieselben Modelle auf den sieben Reit-, Schwimm- und Flugaufnahmen. Acht Laufphasen pro Richtung werden in Blender gerendert. Die linke Seite entsteht durch Spiegeln im Spiel.
+Die vier Trainer-Varianten und 20 weiteren Figuren nutzen die schlankeren Proportionen aus der Blender-Studie. `quelle/people.py` enthält die Modelle. Der ursprüngliche Neon Scout belegt die beiden bisherigen grünen Outfitplätze. Die Nummern für Trainer und Trainerin sowie Nachtblau bleiben erhalten. Die Spielfigur nutzt dieselben Modelle auf den sieben Reit-, Schwimm- und Flugaufnahmen. Acht Laufphasen pro Richtung werden in Blender gerendert. Die linke Seite entsteht durch Spiegeln im Spiel.
 
 `gallery.py` speichert alle Figuren als bearbeitbare Blender-Szene. Jede Figur hat getrennte Objekte für Kopf, Hals, Kleidung, Arme und Beine. Die Posen entstehen per Skript. Die Szene enthält kein Skelett.
 

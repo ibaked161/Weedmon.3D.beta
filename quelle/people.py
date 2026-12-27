@@ -1,6 +1,7 @@
 # Blender modelling helpers in the same local coordinates as model.py.
 # +Y faces the viewer, Z is height. Keep the 240px foot anchor at y=175.
 base_add=add
+partname=None
 eye_detail=False
 head_pose=None
 def add(v,f,c,s=False):
@@ -8,8 +9,13 @@ def add(v,f,c,s=False):
   z0,y0,scale,tilt=head_pose
   if eye_detail:
    v=[(x,.375+(y-.375)*.59-.44*(x*x-.035),z) for x,y,z in v]
+  # Jaw narrows below the cheekbones. Keep the brow and hair wide.
+  v=[(x*(.96-.12*max(0,min(1,(-z-.09)/.34))),y*.95,z) for x,y,z in v]
   a,b=cos(tilt),sin(tilt)
   v=[(x*scale,y0+scale*(a*y-b*z),z0+scale*(b*y+a*z)) for x,y,z in v]
+ elif partname=='coat':
+  # Vary the cut independently at shoulders, waist and hem.
+  v=[(x*(.935-.108*max(0,1-abs(z-hipZ-.184)/.37)),y*.82,z) for x,y,z in v]
  base_add(v,f,c,s)
 
 def pos(i,j,a):
@@ -34,14 +40,14 @@ def strand(a,b,d,width,depth,c,normal=(0,1,0)):
  # Swept locks taper to separate, slightly curved points.
  a,b,d=map(Vector,(a,b,d));N=Vector(normal).normalized()
  verts=[];faces=[];n=10
- for i,(t,r) in enumerate([(0,.5),(.17,.91),(.36,1),(.62,.83),(.81,.53),(.95,.21),(1,.012)]):
+ for i,(t,r) in enumerate([(0,.5),(.17,.93),(.34,1),(.60,.71),(.8,.417),(.95,.122),(1,.012)]):
   center=a*(1-t)**2+2*t*(1-t)*b+d*t*t
   tangent=((1-t)*(b-a)+t*(d-b)).normalized()
   u=tangent.cross(N).normalized()
   v=tangent.cross(u)
   for j in range(n):
    ang=j*2*pi/n
-   verts.append(center+u*(width*r*cos(ang))+v*(depth*r*sin(ang)))
+   verts.append(center+u*(width*r*cos(ang))+v*(depth*r*.78*sin(ang)))
    k=i*n+j;l=i*n+(j+1)%n
    if i:faces.append((k-n,l-n,l,k))
  faces.extend([tuple(reversed(range(n))),tuple(range(len(verts)-n,len(verts)))])
@@ -58,7 +64,7 @@ def head(who,hair,skin,accent):
  lady=who in ('girl','lina','mira','elli','wilma','juna','kaja','smilla','villager')
  child=who=='tom';light=palette(hair,1.22);deep=palette(hair,.66)
  # Tapered jaw, rounded cheeks and a wider forehead.
- loft([(-.412,0,.103,.08,.105),(-.38,0,.086,.211,.204),(-.308,0,.05,.334,.296),
+ loft([(-.398,0,.117,.09,.116),(-.38,0,.086,.211,.204),(-.308,0,.05,.334,.296),
        (-.19,0,.037,.416,.358),(-.037,0,.013,.444,.395),(.14,0,-.013,.443,.39),
        (.33,0,-.048,.36,.33),(.445,0,-.06,.185,.21),(.49,0,-.05,.03,.05)],skin,32,.92)
  for h in [-1,1]:
@@ -66,10 +72,10 @@ def head(who,hair,skin,accent):
   ball(.454*h,.08,-.13,.044,.031,.067,palette(skin,.77),10)
   if lady and who!='girl':ball(.453*h,.101,-.216,.036,.035,.045,brass,12)
   eye_detail=True
-  x=h*.192;z=-.079 if not child else -.1
+  x=h*.181;z=-.063 if not child else -.1
   iris='854428' if lady or elder or child else '356856'
   # Curved almond eyes, dark upper lids and two tiny glints.
-  r=.76 if elder else 1.01 if lady or child else .9
+  r=.74 if elder else .937 if lady or child else .814
   ball(x,.372,z,.092,.043,.125*r,white,20)
   ball(x-.004*h,.406,z+.012,.071,.032,.115*r,'231821',20)
   ball(x-.004*h,.429,z-.012,.053,.019,.082*r,iris,16)
@@ -79,7 +85,7 @@ def head(who,hair,skin,accent):
   strand((x-.093*h,.405,z+.073*r),(x,.445,z+.166*r),(x+.139*h,.392,z+.108*r),.026 if lady else .02,.019,ink)
   strand((x-.105*h,.419,.132 if elder or lady else .085),(x+.008*h,.419,.19),(x+.127*h,.395,.126),.043 if elder else .026,.017,deep)
   eye_detail=False
-  ball(.289*h,.336,-.197,.064,.023,.026,'e99072',14)
+  ball(.289*h,.336,-.197,.044,.023,.018,'e99072',14)
   if elder:
    ball(.18*h,.24,-.302,.237,.172,.158,hair,20)
    strand((.025*h,.417,-.213),(.135*h,.513,-.25),(.325*h,.39,-.291),.071,.058,light)
@@ -97,10 +103,10 @@ def head(who,hair,skin,accent):
    cord(pts,.014,'~8e4c23')
   pipe((-.06,.47,-.073),(.06,.47,-.073),.017,brass)
  # Hair cap, crown and hairline.
- ball(0,-.126,.096,.511,.439,.501,deep,28)
- ball(0,-.109,.256,.525,.455,.379,hair,28)
+ ball(0,-.108,.096,.485,.409,.478,deep,24)
+ ball(0,-.093,.261,.493,.438,.341,hair,24)
  for h in [-1,1]:
-  ball(h*.405,.014,.134,.125,.246,.309,hair,18)
+  ball(h*.398,.014,.134,.104,.206,.271,hair,18)
   strand((h*.35,.206,.32),(h*.434,.28,.082),(h*.39,.195,-.17),.09,.092,deep)
  if who in ('mira','juna','smilla','villager'):
   for h in [-1,1]:
@@ -108,33 +114,38 @@ def head(who,hair,skin,accent):
    strand((h*.376,.167,.355),(h*.563,.302,-.161),(h*.458,.19,-.384),.119,.09,light)
    strand((h*.42,.019,.27),(h*.578,.12,-.262),(h*.649,.02,-.278),.088,.131,hair)
   ball(0,-.319,-.093,.486,.282,.374,hair,22)
+ if who in ('girl','elli','lina','mira','villager'):
+  strand((.186,.188,.444),(-.204,.42,.558),(-.594,.178,.243),.112,.115,light)
+  strand((.191,.206,.442),(.454,.291,.421),(.47,.142,.094),.085,.102,hair)
  if boy or elder and who!='jost':
   # Strong side sweep, star-shaped silhouette like the original trainer.
   for h in [-1,1]:
    for i in range(3):
     v=.13+i*.156
-    strand((h*.293,-.055,v),(h*.445,-.022,v-.047),(h*(.601-.04*i),.005,v+.043),.119,.175,hair if i!=1 else light)
+    strand((h*.293,-.055,v),(h*.445,-.022,v-.047),(h*(.611-.03*i),.005,v+.014+(.063 if i==1 else 0)),.097,.157,hair if i!=1 else light)
   for h in [-1,1]:
    for i in [0,1,2]:
     strand((h*(.25-i*.07),-.36,.4-i*.106),(h*.376,-.545,.214-i*.092),(h*(.525-i*.125),-.392,-.006-i*.121),.152,.084,hair if i!=1 else light,(0,-1,0))
   if not elder:
-   for j in range(3):
-    strand((.255-j*.14,-.024,.412),(.223-j*.165,.006,.617),(-.037-j*.18,.069,.706-.056*j),.131,.186,light if j==0 else hair)
-   strand((.2,.19,.39),(-.18,.394,.69),(-.705,.275,.466),.179,.154,light)
+   for j in range(4):
+    strand((.273-j*.117,.035,.416),(.2-j*.092,.127,.586),(.046-j*.172,.156,.777-.065*j),.094,.119,light if j==0 else hair)
+   strand((.21,.096,.455),(.4,.096,.494),(.541,.01,.518),.105,.122,hair)
+   strand((.22,.184,.396),(-.05,.316,.58),(-.56,.354,.578),.105,.102,hair)
+   strand((.2,.19,.39),(-.18,.394,.69),(-.708,.271,.412),.122,.121,light)
  if who in ('girl','lina','elli','wilma','kaja'):
   length=.99 if who in ('girl','elli') else .74
-  ball(.348,-.264,.456,.202,.169,.154,accent,20)
-  ball(.443,-.402,.46,.206,.23,.21,hair,18)
-  strand((.398,-.407,.474),(.874,-.477,.237),(.586,-.399,.462-length),.207,.182,hair)
-  strand((.468,-.414,.464),(.901,-.488,.021),(.734,-.435,-.289),.129,.098,light)
+  ball(.348,-.264,.456,.164,.149,.124,accent,20)
+  ball(.443,-.402,.46,.178,.189,.189,hair,18)
+  strand((.398,-.407,.474),(.888,-.477,.237),(.586,-.399,.366-length),.164,.148,hair)
+  strand((.468,-.414,.464),(.868,-.488,.021),(.752,-.435,-.371),.092,.078,light)
  # Side part with distinct temple locks, not a row of spherical curls.
  if who=='jost':
   for h in [-1,1]:strand((h*.291,.21,.25),(h*.412,.369,.211),(h*.478,.165,-.093),.104,.092,light)
  elif who!='bodo':
-  strand((.184,.216,.417),(.398,.388,.352),(.45,.235,-.046),.131,.108,hair)
-  strand((.142,.253,.447),(-.272,.461,.395),(-.56,.23,.032),.159,.117,hair)
-  strand((.137,.317,.41),(-.243,.543,.279),(-.336,.335,-.027),.137,.082,light)
-  strand((.109,.345,.382),(-.042,.496,.192),(-.064,.43,-.048 if not elder else .069),.104,.064,hair)
+  strand((.184,.216,.417),(.422,.368,.325),(.46,.229,-.075),.114,.089,hair)
+  strand((.142,.253,.447),(-.272,.463,.356),(-.601,.228,.094),.127,.106,hair)
+  strand((.137,.317,.41),(-.217,.526,.279),(-.388,.347,-.064),.119,.067,light)
+  strand((.109,.345,.382),(-.072,.484,.211),(-.101,.433,-.046 if not elder else .069),.089,.061,hair)
   if boy:strand((.04,.346,.339),(.088,.488,.221),(.046,.415,.046),.061,.052,light)
  else:
   for h in [-1,1]:
@@ -178,7 +189,7 @@ for j,k in enumerate(leaders):
           ['e7ab73','bf8256','e6a988','d49362','ad683a','ecb589','f3bd9e','c38967'][j],'232139','392542')
 looks=['scout','girl','scout-blue','girl-blue']
 def character(step,style='scout',riding=False,part=None):
- global head_pose
+ global head_pose,partname,hipZ
  who=style.split('-')[0]
  jacket,trim,hair,skin,pants,tee=cast[who]
  if style.endswith('-blue'):jacket,trim,tee='1c2550','!55dfff','32416c'
@@ -193,21 +204,21 @@ def character(step,style='scout',riding=False,part=None):
  boots='182336' if hero else '622b1e'
  soleC='e2ebe4' if hero else sole
  stride=sin(step);bob=(.044*stride**2 if not riding else .012*stride)
- z=.78+bob
+ z=hipZ=(.78 if riding else .845 if child else .935)+bob
  w=.346 if who=='bodo' else .309 if elder else .249 if who in ('girl','lina','mira','elli') else .272
  # Separate shoes with a heel, toe cap, outsole and cuff.
  for h in [-1,1]:
   k=h*stride;lift=.195*max(0,h*cos(step))*(abs(stride)**.6)
-  x=.153*h;y=k*.343
+  x=.159*h;y=k*.343
   if riding:x=.494*h;y=.25;lift=.135
-  hip=(h*.135,0,z);knee=(h*(.413 if riding else .154),.329 if riding else k*.176+.056,.45+lift*.71)
+  hip=(h*.124,0,z);knee=(h*(.413 if riding else .154),.329 if riding else k*.176+.056,.504+lift*.71)
   ankle=(x,y,.153+lift)
-  pipe(hip,knee,.141,pants,.122,14);ball(*knee,.126,.126,.128,pants,16)
-  pipe(knee,ankle,.119,skin if child else pants,.085,14)
-  if child:pipe(hip,knee,.151,pants,.134,14)
+  pipe(hip,knee,.119,pants,.096,14);ball(*knee,.097,.098,.097,pants,16)
+  pipe(knee,ankle,.095,skin if child else pants,.078,14)
+  if child:pipe(hip,knee,.122,pants,.108,14)
   soleZ=.018+lift
   def shoe(rows,c):
-   loft([(soleZ+a,x,y+b,cx,cy) for a,b,cx,cy in rows],c,14)
+   loft([(soleZ+a*.91,x,y+b,cx*.83,cy*.93) for a,b,cx,cy in rows],c,12,.66)
   shoe([(0,.046,.128,.179),(.032,.059,.151,.218),(.075,.056,.152,.215)],soleC)
   shoe([(.068,.056,.15,.213),(.134,.049,.147,.207),(.189,.006,.132,.138),(.249,0,.115,.118)],boots)
   if hero:
@@ -218,6 +229,7 @@ def character(step,style='scout',riding=False,part=None):
    shoe([(.188,0,.133,.137),(.308,0,.146,.149)],boots)
    shoe([(.26,0,.154,.152),(.305,0,.154,.152)],honey)
  if part:part('Beine und Schuhe')
+ partname="coat"
  # Shaped jacket with separate front panels, hem and collar.
  def torso(rows,c):loft([(z+a,0,0,b,d) for a,b,d in rows],c)
  torso([(-.106,w+.016,.202),(.033,w+.013,.222),(.343,w-.01,.201),(.563,w+.036,.229),(.665,w-.041,.173)],jacket)
@@ -231,7 +243,7 @@ def character(step,style='scout',riding=False,part=None):
   for h in [-1,1]:
    cord([(h*.095,front,z-.07),(h*.073,.226,z+.266),(h*.115,.224,z+.551)],.017,trim if hero or royal else palette(jacket,.64))
    if hero or child:
-    pipe((h*.175,.199,z+.157),(h*.246,.159,z+.029),.025,trim,n=10)
+    pipe((h*.175,.199,z+.157),(h*.246,.159,z+.029),.018,trim,n=10)
     pipe((h*.16,.222,z+.486),(h*.164,.212,z+.32),.016,trim)
    if vest:
     for zz in ([.103,.309] if who=='jost' else [.104]):
@@ -256,11 +268,11 @@ def character(step,style='scout',riding=False,part=None):
   box(0,.238,z+.45,.345,.015,.029,trim)
   box(0,.241,z+.555,.314,.03,.105,white)
  if hero or child or who=='elli':
-  ball(0,-.093,z+.623,.364,.326,.164,jacket,22)
+  loft([(z+.537,0,-.066,.293,.25),(z+.647,0,-.094,.343,.285),(z+.715,0,-.107,.277,.233)],jacket,18)
   if hero:cord([(-.208,.201,z+.604),(0,.224,z+.527),(.208,.201,z+.604)],.018,trim)
   for h in [-1,1]:
-   pipe((h*.242,.126,z+.521),(h*.282,.149,z+.724),.074,jacket,n=14)
-   pipe((h*.229,.193,z+.559),(h*.311,.137,z+.666),.031,trim,n=14)
+   loft([(z+.51,h*.194,.133,.067,.062),(z+.593,h*.208,.112,.104,.082),(z+.665,h*.225,.074,.086,.084)],jacket,10,.5)
+   cord([(h*.194,.201,z+.578),(h*.267,.149,z+.61),(h*.284,.094,z+.67)],.014,trim)
    if child:pipe((h*.092,.212,z+.545),(h*.111,.241,z+.289),.014,'fff4cf')
  if medic:
   for h in [-1,1]:pipe((h*.206,.174,z+.61),(0,.255,z+.337),.038,trim)
@@ -294,37 +306,39 @@ def character(step,style='scout',riding=False,part=None):
    box(.321,.262,z+.087,.272,.092,.122,honey)
    box(.321,.313,z+.048,.064,.03,.067,brass)
  if part:part('Kleidung und Zubehör')
+ partname=None
  # Shoulders, elbows and wrists follow the opposite leg.
  for h in [-1,1]:
   k=-h*stride;reach=who=='ruben' and h==-1
-  elbow=(h*(w+.121),k*.168,z+.274)
-  hand=(h*(w+.12),.065+k*.328,z+.036+abs(k)*.107)
+  elbow=(h*(w+.099),k*.169,z+.26)
+  hand=(h*(w+.105),.035+k*.328,z-.014+abs(k)*.118)
   if not riding and who in ('elli','mira','lina','bodo','wilma','kaja','tom','bosse') and h==(-1 if who in ('mira','lina','tom') else 1):
-   elbow=(h*(w+.197),.11,z+.253);hand=(h*(w-.021),.292,z+(.134 if who!='elli' else .242))
+   elbow=(h*(w+.158),.11,z+.253);hand=(h*(w-.041),.24,z+(.134 if who!='elli' else .242))
   if not riding and who=='jost' and h==-1:hand=(-.167,.276,z+.178)
   if riding:hand=(.33*h,.417,z+.093)
-  if reach:hand=(-.49,.332,z+.29)
-  shoulder=(h*(w+.012),0,z+.495)
+  if reach:hand=(-.49,.332,z+.203)
+  shoulder=(h*(w-.004),0,z+.511)
   upper=Vector(shoulder);lower=Vector(elbow);tip=Vector(hand)
-  ball(*shoulder,.151,.158,.147,sleeve,16)
-  pipe(shoulder,elbow,.151,sleeve,.128,16)
-  ball(*elbow,.133,.136,.14,sleeve,14)
-  if hero or child:pipe(upper.lerp(lower,.31),upper.lerp(lower,.437),.155,trim,.151,14)
-  pipe(elbow,hand,.137,skin if vest else sleeve,.096,14)
-  pipe(lower.lerp(tip,.51),lower.lerp(tip,.79),.137,tee if vest else (trim if not hero else '15232b'),.123,16)
-  if hero or royal:pipe(lower.lerp(tip,.65),lower.lerp(tip,.763),.138,trim,.131,14)
-  ball(*hand,.096,.114,.116,skin,16)
-  ball(hand[0]-h*.063,hand[1]+.067,hand[2]+.026,.046,.057,.069,skin,12)
+  # Angular sleeve seams and tapered cuffs.
+  ball(*shoulder,.118,.123,.114,sleeve,14)
+  pipe(shoulder,elbow,.121,sleeve,.09,12)
+  ball(*elbow,.098,.097,.104,sleeve,12)
+  if hero or child:pipe(upper.lerp(lower,.31),upper.lerp(lower,.404),.116,trim,.113,12)
+  pipe(elbow,hand,.097,skin if vest else sleeve,.067,12)
+  pipe(lower.lerp(tip,.53),lower.lerp(tip,.8),.096,tee if vest else (trim if not hero else '15232b'),.087,12)
+  if hero or royal:pipe(lower.lerp(tip,.657),lower.lerp(tip,.743),.096,trim,.093,12)
+  ball(*hand,.071,.085,.097,skin,14)
+  ball(hand[0]-h*.056,hand[1]+.052,hand[2]+.016,.031,.034,.052,skin,10)
  if who=='ruben':
   pole(-.492,.339,.022,1.321,.035,leather,n=14)
   ball(-.492,.339,1.338,.09,.087,.09,gold,18)
   ball(-.492,.339,1.406,.066,.062,.097,'~34baad',18)
  if part:part('Arme')
- pole(0,0,z+.609,.33,.138,skin,n=16)
- scale=1.025 if child else .94 if elder else .96
+ pole(0,0,z+.605,.333,.105,skin,n=16)
+ scale=.921 if child else .814 if elder else .796
  tilt=.495 if who in ('scout','tom','theo','lina','girl') else .548
  if part:part('Hals')
- head_pose=(z+1.249-(.054 if elder else .03 if child else 0),-.043 if not riding else -.028,scale,tilt)
+ head_pose=(z+1.133-(.014 if elder else -.026 if child else 0),-.043 if not riding else -.028,scale,tilt)
  head(who,hair,skin,'39de8d' if hero else trim)
  head_pose=None
  if part:part('Kopf und Haare')

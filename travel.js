@@ -17,7 +17,7 @@ function createTravel({s,screen,button,box,el,art,name,drawMon,save,close,team})
  let mode='walk',current=null,swimmer=null;
  function sheet(page){
   if(!assets.has(page)){
-   const img=photo('mount'+page,'webp?v=19');
+   const img=photo('mount'+page,'webp?v=20');
    assets.set(page,img);
    img.onerror=()=>{assets.delete(page);message('Reitbild fehlt. Öffne Reittiere zum erneuten Laden.')};
   }
