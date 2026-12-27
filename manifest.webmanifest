@@ -1,0 +1,15 @@
+{
+  "name": "Weedmon 3D Beta",
+  "short_name": "Weedmon 3D",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#162e2c",
+  "theme_color": "#172d2c",
+  "icons": [
+    { "src": "icons/emerald-3d-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/emerald-3d-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/emerald-3d-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
