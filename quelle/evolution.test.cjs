@@ -58,7 +58,7 @@ const s=A.fresh();
 s.guide=Object.fromEntries(A.ids.slice(0,7).map(id=>[id,{fought:4,defeated:2,caught:1}]));
 s.reserve.push({id:'blubbi',level:20,hp:0,xp:28});
 A.prepare(s);
-assert.equal(Object.keys(s.guide).length,110);
+assert.equal(Object.keys(s.guide).length,121);
 assert.deepEqual(s.guide.blubbi,{fought:4,defeated:2,caught:1});
 assert(A.evolve(s,s.reserve[0]));assert.equal(s.reserve[0].hp,0);
 assert(!A.canEvolve({id:'glutdrak',level:250}));

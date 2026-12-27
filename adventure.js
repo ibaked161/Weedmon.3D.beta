@@ -155,29 +155,40 @@ const Adventure=(()=>{
   voltmaus:['Voltmaus',null,0,'Elektro',4,6,3,'Spannungsstoß',12],
   voltknall:['Voltknall',null,0,'Elektro',8,9,6,'Spannungswelle',17],
   stromhase:['Stromhase',null,0,'Elektro',5,6,4,'Stromsprung',13],
-  blitzlaeufer:['Blitzläufer',null,0,'Elektro',9,9,4,'Blitzsprint',18]
+  blitzlaeufer:['Blitzläufer',null,0,'Elektro',9,9,4,'Blitzsprint',18],
+  rankennatter:['Rankennatter',null,0,'Natur',5,7,3,'Rankenbiss',14],
+  felsbrock:['Felsbrock',null,0,'Stein',10,5,8,'Felsklotz',14],
+  kaktling:['Kaktling',null,0,'Natur',7,5,6,'Stachelregen',13],
+  sandskorp:['Sandskorp',null,0,'Insekt',5,7,5,'Stachelhieb',14],
+  eichhorni:['Eichhorni',null,0,'Natur',4,6,3,'Eichelwurf',12],
+  rindenbaer:['Rindenbär',null,0,'Natur',11,8,6,'Rindenpranken\u00adschlag',17],
+  felsbock:['Felsbock',null,0,'Stein',7,7,6,'Hornramme',15],
+  maulwurz:['Maulwurz',null,0,'Stein',7,6,5,'Grabkralle',13],
+  magmolch:['Magmolch',null,0,'Feuer',6,6,5,'Magmaspritzer',14],
+  florelle:['Florelle',null,0,'Natur',5,5,4,'Blütenstaub',13],
+  schattenflaum:['Schattenflaum',null,0,'Luft',9,8,5,'Schattenböe',16]
  };
  ids.push(...Object.keys(extra));
  for(const [id,row] of Object.entries(extra))stats[id]=row.slice(3);
  // Keep the six original wild slots in Sonnenruh. Glutdrak can also evolve from Glutling.
  const habitats={
-  Wiese:['minzhopp','blubbi','honigwirr','wolkenschaf','zitterigel','glutferkel','glimmraupe','kieselkatz','kleeotter','sternwelpe','mw156','voltmaus','stromhase','sturmfalke'],
-  Wald:['pilzknirps','honigwirr','minzhopp','daemmerflaum','hornkaefer','zitterigel','glimmraupe','schattling','mondkauz','mw196','mw201','mw191','mw210','schleimschneck','bernsteinlaus','lackameise'],
-  Tannenwald:['pilzknirps','daemmerflaum','hornkaefer','flockenrobbe','wolkenschaf','mx1704','raureiffuchs','kieselkatz','mondkauz','frostluchs','mw201','mw191','bernsteinlaus'],
+  Wiese:['minzhopp','blubbi','honigwirr','wolkenschaf','zitterigel','glutferkel','glimmraupe','kieselkatz','kleeotter','sternwelpe','mw156','voltmaus','stromhase','eichhorni','florelle','sturmfalke'],
+  Wald:['pilzknirps','honigwirr','minzhopp','daemmerflaum','hornkaefer','zitterigel','glimmraupe','schattling','mondkauz','mw196','mw201','mw191','mw210','schleimschneck','bernsteinlaus','lackameise','eichhorni','rankennatter','rindenbaer','schattenflaum'],
+  Tannenwald:['pilzknirps','daemmerflaum','hornkaefer','flockenrobbe','wolkenschaf','mx1704','raureiffuchs','kieselkatz','mondkauz','frostluchs','mw201','mw191','bernsteinlaus','eichhorni','rindenbaer','felsbock','schattenflaum'],
   Schneefeld:['flockenrobbe','pingeis','wolkenschaf','sturmling','sturmfalke','raureiffuchs','kristallis','reifpanda','frostluchs','hagelhirsch','polarmotte','mx0700','mw362'],
-  Wüste:['glutling','mx0319','mooskrabb','mx1746','mx1428','kieselkatz','mw271','mw286','mw279','magnetkrabb','akkuwicht','lackameise'],
-  Vulkanland:['glutdrak','glutferkel','glutling','mx1428','mx1746','irrlicht','mw271','mw286','mw310','mw300','sonnenphoenix','mw279'],
-  Sumpf:['teichkroet','pilzknirps','blubbi','mx1704','hornkaefer','flossling','irrlicht','mw210','schleimschneck','sumpflurch','funkenkoi','seifenqualle','glanzlibelle'],
-  Blütenwiese:['honigwirr','minzhopp','wolkenschaf','hornkaefer','zitterigel','teichkroet','glimmraupe','kleeotter','mw196','mw205','mw195','mw156','glanzlibelle','stromhase'],
-  Bergland:['mx0975','mx0391','sturmfalke','sturmling','mx1746','mx0319','kieselkatz','sternwelpe','hagelhirsch','mw289','mw310','donnerrabe','mx2086','nachtgalopp','mw300','voltmaus','stromhase','akkuwicht'],
+  Wüste:['glutling','mx0319','mooskrabb','mx1746','mx1428','kieselkatz','mw271','mw286','mw279','magnetkrabb','akkuwicht','lackameise','kaktling','sandskorp','magmolch','felsbrock'],
+  Vulkanland:['glutdrak','glutferkel','glutling','mx1428','mx1746','irrlicht','mw271','mw286','mw310','mw300','sonnenphoenix','mw279','magmolch','felsbrock'],
+  Sumpf:['teichkroet','pilzknirps','blubbi','mx1704','hornkaefer','flossling','irrlicht','mw210','schleimschneck','sumpflurch','funkenkoi','seifenqualle','glanzlibelle','rankennatter'],
+  Blütenwiese:['honigwirr','minzhopp','wolkenschaf','hornkaefer','zitterigel','teichkroet','glimmraupe','kleeotter','mw196','mw205','mw195','mw156','glanzlibelle','stromhase','florelle','rankennatter'],
+  Bergland:['mx0975','mx0391','sturmfalke','sturmling','mx1746','mx0319','kieselkatz','sternwelpe','hagelhirsch','mw289','mw310','donnerrabe','mx2086','nachtgalopp','mw300','voltmaus','stromhase','akkuwicht','felsbock','felsbrock','maulwurz'],
   See:['blubbi','teichkroet','flockenrobbe','pingeis','sturmling','flossling','kleeotter','reifpanda','laternfisch','funkenkoi','mw362','seifenqualle','mw377','schaumrochen','sumpflurch','glanzlibelle'],
-  Höhle:['mx0391','mx0975','mx1704','mx1428','mooskrabb','mx1746','daemmerflaum','mondflatter','schattling','kristallis','mw286','mw289','mw279','mx2086','magnetkrabb','akkuwicht','laternfisch']
+  Höhle:['mx0391','mx0975','mx1704','mx1428','mooskrabb','mx1746','daemmerflaum','mondflatter','schattling','kristallis','mw286','mw289','mw279','mx2086','magnetkrabb','akkuwicht','laternfisch','maulwurz','felsbrock','magmolch','schattenflaum']
  };
  const pools=Object.fromEntries(Object.entries(habitats).map(([k,v])=>[k,v.map(id=>ids.indexOf(id))]));
  const wildKinds=new Set(Object.values(pools).flat());
  const wildForm=id=>wildKinds.has(ids.indexOf(id));
  // Strong forms only live where wild Mons have reached this level.
- const minLevel={mw377:6,laternfisch:8,mw279:6,mx0700:8,mw191:10,mw195:10,mw196:10,mw300:10,mw289:16,mx2086:16,mw201:20,mw205:20,mw210:20,mw310:20,nachtgalopp:32};
+ const minLevel={rindenbaer:12,schattenflaum:24,mw377:6,laternfisch:8,mw279:6,mx0700:8,mw191:10,mw195:10,mw196:10,mw300:10,mw289:16,mx2086:16,mw201:20,mw205:20,mw210:20,mw310:20,nachtgalopp:32};
  function wildKind(area,roll,level=250){
   const pool=(pools[area]||pools.Wiese).filter(k=>(minLevel[ids[k]]||0)<=level);
   return pool[Math.floor(roll*pool.length)];
