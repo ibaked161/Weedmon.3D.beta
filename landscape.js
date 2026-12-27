@@ -159,6 +159,11 @@ function createLandscape(){
   }
   return p;
  }
+ // Ground and cast shadows without the objects, in world units.
+ function ground(p,x,y,w,h){
+  for(let j=Math.floor(y/sy/N);j*N*sy<y+h;j++)for(let i=Math.floor(x/N);i*N<x+w;i++)
+   p.drawImage(get(i,j).img,i*N,j*N*sy,N+.02,N*sy+.02);
+ }
  let props=[],focus=[],ease=1,clock=0;
  // Keep the hero, the route ahead, treasure and Mons visible through the canopy.
  // Each entry: x, y, half width, depth, opacity of the scenery in front of it.
@@ -278,6 +283,6 @@ function createLandscape(){
  function hit(x,y){
   return interactive.find(d=>Math.abs(x-d.x)<(d.id===19?1.35:.63)&&y<=d.y*sy+.42&&y>=d.y*sy-(d.id===19?1.9:1.18));
  }
- return {ready,prepare,draw,reveal,restoreLoot,openChest,effects,ripples,hit,mapColor,outside,get count(){return patches.size},
+ return {ready,ground,prepare,draw,reveal,restoreLoot,openChest,effects,ripples,hit,mapColor,outside,get count(){return patches.size},
   get objects(){return props},get mons(){return localMons},get people(){return people}};
 }

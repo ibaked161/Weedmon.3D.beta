@@ -34,41 +34,71 @@ heightImage.decode().then(()=>{
  for(let i=0;i<depths.length;i++)depths[i]=data[i*4];
  tmp.width=1;
 });
-// Every partly hidden actor owns its scratch canvases. Safari may read a canvas that is
-// shared within one frame too late, and then cuts all actors with the last actor's mask.
-const scratch=new WeakMap(),alpha=new ImageData(96,96);
-function layers(m){
+// Every partly hidden actor owns its scratch canvas. The covered area is a path of
+// pixel runs: Safari keeps an outdated copy of canvases filled with putImageData.
+const scratch=new WeakMap();
+function scratchFor(m,size=240){
  if(!scratch.has(m)){
-  const [occluder,sprite]=[96,240].map(size=>{const c=document.createElement('canvas');c.width=c.height=size;return c});
-  scratch.set(m,{occluder,sprite,mask:occluder.getContext('2d'),ink:sprite.getContext('2d'),painted:null});
+  const c=document.createElement('canvas');c.width=c.height=size;scratch.set(m,c.getContext('2d'));
  }
  return scratch.get(m);
 }
-// The orthographic height pass determines exactly which pieces of the scenery cover the moving sprites.
+// The orthographic height pass determines which pieces of the baked scenery stand in
+// front of a point. The path uses pixels of the height map (32 per tile) from u, v.
+function coverPath(u,v,w,h,foot){
+ const path=new Path2D();let any=false;
+ for(let j=0;j<h;j++){
+  const y=v+j,limit=Math.max(15,(foot-j)*2.08+13);
+  if(y<0||y>=896)continue;
+  for(let i=0,start=-1;i<=w;i++){
+   const x=u+i,solid=i<w&&x>=0&&x<1984&&depths[y*1984+x]>limit;
+   if(solid&&start<0)start=i;
+   else if(!solid&&start>=0){path.rect(start,j,i-start,1.1);start=-1;any=true}
+  }
+ }
+ return any?path:null;
+}
 function foregroundMask(m,x,y){
  if(!depths||land.outside(x,y/sy))return;
  const u=Math.floor((x-93)*32)-48,v=Math.floor((y-127*sy+14)*32)-76;
- const dy=(y-127*sy+14)*32-v;
- let visible=false;
  if(m.mu!==u||m.mv!==v){
-  m.mu=u;m.mv=v;
-  const pixels=new Uint8ClampedArray(96*96);
-  for(let j=0;j<96;j++){
-   const h=Math.max(15,(dy-j)*2.08+13);
-   for(let i=0;i<96;i++){
-    const z=depths[(v+j)*1984+u+i];
-    if(z>h){pixels[96*j+i]=m===hero?180:238;visible=true}
-   }
-  }
-  m.cover=visible?pixels:null;
+  m.mu=u;m.mv=v;m.cover=coverPath(u,v,96,96,(y-127*sy+14)*32-v);
  }
- if(!m.cover)return;
- const own=layers(m);
- if(own.painted!==m.cover){
-  for(let i=0;i<m.cover.length;i++)alpha.data[i*4+3]=m.cover[i];
-  own.mask.putImageData(alpha,0,0);own.painted=m.cover;
+ return m.cover&&[u/32+93-x,v/32+127*sy-14-y,m.cover];
+}
+// Trees and roofs in Sonnenruh are part of one rendered picture. Where they cover the
+// hero or the companion, open them softly and show the ground below, as in the forests.
+const peeks=[{m:hero,open:0},{m:fox,open:0}];let peekClock=0;
+const openness=m=>peeks.find(p=>p.m===m)?.open||0;
+const inPeek=m=>peeks.some(p=>p.open>.5&&Math.hypot(m.x-p.m.x,m.y-p.m.y)<1.3);
+function covered(m){
+ if(!depths||land.outside(m.x,m.y))return false;
+ const u=Math.floor((m.x-93)*32),v=Math.floor((m.y*sy-127*sy+14)*32);let n=0;
+ for(let j=0;j<44;j+=4)for(let i=-12;i<=12;i+=4)if(depths[(v-j)*1984+u+i]>Math.max(15,j*2.08+13))n++;
+ return n>7;
+}
+function drawPeeks(ride){
+ const now=performance.now(),ease=minimal?1:1-Math.exp(-Math.min(1000,now-peekClock)/110);peekClock=now;
+ for(const p of peeks){
+  const m=p.m,goal=!(ride&&(ride.fly||m===fox))&&covered(m)?1:0;
+  p.open+=(goal-p.open)*ease;
+  if(p.open<.02){p.open=0;continue}
+  if(p.open>.98)p.open=1;
+  const y=m.y*sy,u=Math.floor((m.x-93)*32)-88,v=Math.floor((y-127*sy+14)*32)-100;
+  if(p.u!==u||p.v!==v){p.u=u;p.v=v;p.path=coverPath(u,v,176,176,100)}
+  if(!p.path)continue;
+  const g=scratchFor(p,352),left=u/32+93,top=v/32+127*sy-14;
+  g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.clearRect(0,0,352,352);
+  g.setTransform(64,0,0,64,-left*64,-top*64);
+  land.ground(g,left,top,5.5,5.5);
+  if(night>0){g.fillStyle='rgba(10,20,64,'+night*.63+')';g.fillRect(left,top,5.5,5.5)}
+  g.globalCompositeOperation='destination-in';
+  const r=(ride&&m===hero?2.5:m===hero?2.15:1.85),cy=y-.5,soft=g.createRadialGradient(m.x,cy,r*.6,m.x,cy,r);
+  soft.addColorStop(0,'rgba(0,0,0,'+.93*p.open+')');soft.addColorStop(1,'rgba(0,0,0,0)');
+  g.fillStyle=soft;g.fillRect(left,top,5.5,5.5);
+  g.setTransform(2,0,0,2,0,0);g.fillStyle='#000';g.fill(p.path);
+  ctx.drawImage(g.canvas,left,top,5.5,5.5);
  }
- return [u/32+93-x,v/32+127*sy-14-y];
 }
 const base=$('base'),shadeLayer=$('evening');base.append(day,dark);dark.style.opacity=0;
 const start=()=>{if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',start,{once:true});return}resize();draw(0);gameplay?.ready();$('load').classList.add('hide');requestAnimationFrame(frame)};
@@ -352,7 +382,7 @@ function actor(m,t,ride){
   m.hit=[X+x*S,Y+(y-(offset+feet-.766)*tall-lift)*S,Math.max(17,size*S*(isFox ? .22:.32)),Math.max(18,tall*S*.32)];
  }
  ctx.save();ctx.translate(x,y);
- const hiddenFeet=depths&&!land.outside(x,m.y)&&depths[Math.floor((y-127*sy+14)*32)*1984+Math.floor((x-93)*32)]>20;
+ const hiddenFeet=depths&&!land.outside(x,m.y)&&openness(m)<.5&&!inPeek(m)&&depths[Math.floor((y-127*sy+14)*32)*1984+Math.floor((x-93)*32)]>20;
  if(mounted&&ride.swim){
   for(let i=0;i<2;i++){
    const u=(t*1.6+i*.5)%1;
@@ -369,14 +399,16 @@ function actor(m,t,ride){
  }
  if(lift)ctx.translate(0,-lift);
  if(m.kind===0&&night>.05&&mode!==0)glow(.93,-1.03,.82,'rgba(255,131,32,'+night*.49+')');
- const cover=mounted&&ride.fly?null:foregroundMask(m,x,y-lift);
+ const cut=isHero||isFox?1-openness(m):inPeek(m)?0:1;
+ const cover=mounted&&ride.fly||cut<.02?null:foregroundMask(m,x,y-lift);
  if(cover){
-  const {ink,sprite,occluder}=layers(m);
+  const ink=scratchFor(m);
   ink.globalCompositeOperation='source-over';ink.clearRect(0,0,240,240);ink.save();if(flip){ink.translate(240,0);ink.scale(-1,1)}
   ink.drawImage(sheet,col*cell+2,paintRow*cell+2,cell-4,cell-4,0,0,240,240);ink.restore();
 
-  ink.globalCompositeOperation='destination-out';ink.drawImage(occluder,(cover[0]/size+.5)*240,(cover[1]/tall+feet)*240,720/size,720/tall);
-  ctx.drawImage(sprite,-size*.5,-tall*feet,size,tall)
+  ink.save();ink.globalCompositeOperation='destination-out';ink.globalAlpha=cut*(isHero?.7:.93);
+  ink.translate((cover[0]/size+.5)*240,(cover[1]/tall+feet)*240);ink.scale(7.5/size,7.5/tall);ink.fill(cover[2]);ink.restore();
+  ctx.drawImage(ink.canvas,-size*.5,-tall*feet,size,tall)
  }else{
   if(flip)ctx.scale(-1,1);
   ctx.drawImage(sheet,col*cell+2,paintRow*cell+2,cell-4,cell-4,-size*.5,-tall*feet,size,tall)
@@ -425,6 +457,7 @@ let lastLight=-1;function draw(t){
  ctx.clearRect(0,0,W,H);
  ctx.save();ctx.translate(X,Y);ctx.scale(S,S);water(t);land.ripples(t);ambience(t);animateMons(t);
  const ride=gameplay?.travel.frame(t);
+ drawPeeks(ride);
  [...land.objects,...npcs,...land.people,...wild,...land.mons,hero,fox].sort((a,b)=>(ride?.fly&&a===hero?Infinity:a.y)-(ride?.fly&&b===hero?Infinity:b.y)).forEach(m=>m.decoration?land.draw(m):actor(m,t,ride));
  land.effects();ctx.restore();
  if(!minimal)dust(t);

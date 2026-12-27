@@ -59,20 +59,30 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
    }
    return [out,seen.size,wild.filter(m=>m.step).length];
   });
-  // No scratch canvas may change after it was drawn, or serve two actors, in one frame.
+  // Safari shows outdated masks after putImageData, so drawing must do without it. No
+  // scratch canvas may serve two actors within one frame either.
   const reused=await p.evaluate(()=>{
    hero.x=follow.x=111.5;hero.y=133.9;follow.y=hero.y-.96;fox.x=111.5;fox.y=135.6;fox.rest=9;partnerKind=0;
    const proto=CanvasRenderingContext2D.prototype,put=proto.putImageData,paint=proto.drawImage,read=new Set(),bad=[];
-   let covered=0;
-   proto.putImageData=function(...a){if(read.has(this.canvas))bad.push('mask');return put.apply(this,a)};
+   proto.putImageData=function(){bad.push('putImageData')};
    proto.drawImage=function(src,...a){
-    if(src.width===96||src.width===240&&src.height===240){if(read.has(src))bad.push('shared');read.add(src);covered++}
+    if(this===ctx&&src instanceof HTMLCanvasElement&&[240,352].includes(src.width)){if(read.has(src))bad.push('shared');read.add(src)}
     return paint.call(this,src,...a);
    };
    draw(9);proto.putImageData=put;proto.drawImage=paint;
-   return [bad,covered];
+   return [bad,read.size];
   });
-  assert.deepEqual(reused[0],[]);assert(reused[1]>=8);
+  assert.deepEqual(reused[0],[]);assert(reused[1]>=4);
+  // The canopy opens above the hero and the companion, and closes again in the open.
+  const opening=await p.evaluate(async()=>{
+   const at=async(x,y)=>{
+    hero.x=follow.x=x+.5;hero.y=y+.5;follow.y=hero.y-.96;fox.x=hero.x+1.3;fox.y=hero.y;
+    for(let i=0;i<8;i++){draw(9);await new Promise(r=>setTimeout(r,150))}
+    return peeks.map(p=>p.open);
+   };
+   return [await at(127,123),await at(111,129)];
+  });
+  assert.deepEqual(opening,[[1,1],[0,0]]);
   assert.deepEqual(roam[0],[]);assert.equal(roam[1],roam[2]*2);assert(roam[2]>=7);
   if(process.env.PREVIEW_DIR)for(const [id,dir] of [['glutdrak',1],['blubbon',-1],['sturmfalke',1],['honigfuerstin',-1],['pilzmeister',1],['mx1705',-1]]){
    await p.evaluate(([id,dir])=>{requestAnimationFrame=()=>0;partnerKind=Adventure.ids.indexOf(id);hero.dir=fox.dir=dir;hero.x=111.5;hero.y=follow.y=126.9;fox.x=hero.x-1.25*dir;fox.y=hero.y;wild.forEach(m=>m.homeX=m.x=m.homeX+(m.homeX<1000?1000:0));draw(1)},[id,dir]);
