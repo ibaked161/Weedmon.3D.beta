@@ -5,6 +5,16 @@ const Adventure=(()=>{
  const key='weedmon.3d.beta.sonnenruh.v1';
  const ids=['glutdrak','blubbi','honigwirr','pilzknirps','mooskrabb','minzhopp','leafenn','hainfenn','blubbon','honigfuerstin','pilzmeister'];
  const lines={
+  rankennatter:{into:'rankenkaiser',level:24},
+  felsbrock:{into:'felsgigant',level:26},
+  kaktling:{into:'dornenkoloss',level:22},
+  sandskorp:{into:'goldskorpion',level:26},
+  eichhorni:{into:'eichelwacht',level:18},
+  rindenbaer:{into:'waldurbaer',level:30},
+  felsbock:{into:'gipfelbock',level:26},
+  maulwurz:{into:'minenmaul',level:22},
+  magmolch:{into:'lavadrakon',level:28},
+  florelle:{into:'bluetenkaiserin',level:22},
   laternfisch:{into:'abgrundlaterne',level:28},
   funkenkoi:{into:'blitzkarpfen',level:22},
   mw362:{into:'narwalkoenig',level:21},
@@ -166,7 +176,17 @@ const Adventure=(()=>{
   maulwurz:['Maulwurz',null,0,'Stein',7,6,5,'Grabkralle',13],
   magmolch:['Magmolch',null,0,'Feuer',6,6,5,'Magmaspritzer',14],
   florelle:['Florelle',null,0,'Natur',5,5,4,'Blütenstaub',13],
-  schattenflaum:['Schattenflaum',null,0,'Luft',9,8,5,'Schattenböe',16]
+  schattenflaum:['Schattenflaum',null,0,'Luft',9,8,5,'Schattenböe',16],
+  rankenkaiser:['Rankenkaiser',null,0,'Natur',8,11,6,'Dornenstrudel',20],
+  felsgigant:['Felsgigant',null,0,'Stein',15,9,12,'Bebenfaust',21],
+  dornenkoloss:['Dornenkoloss',null,0,'Natur',11,9,10,'Dornenorkan',19],
+  goldskorpion:['Goldskorpion',null,0,'Insekt',9,11,9,'Sonnenstachel',21],
+  eichelwacht:['Eichelwacht',null,0,'Natur',8,10,6,'Eichelhagel',18],
+  waldurbaer:['Waldurbär',null,0,'Natur',15,12,10,'Urwaldpranke',23],
+  gipfelbock:['Gipfelbock',null,0,'Stein',11,11,10,'Gipfelramme',21],
+  minenmaul:['Minenmaul',null,0,'Stein',11,10,9,'Tiefenbohrer',19],
+  lavadrakon:['Lavadrakon',null,0,'Feuer',11,11,9,'Magmabiss',22],
+  bluetenkaiserin:['Blütenkaiserin',null,0,'Natur',9,9,7,'Blütenregen',19]
  };
  ids.push(...Object.keys(extra));
  for(const [id,row] of Object.entries(extra))stats[id]=row.slice(3);

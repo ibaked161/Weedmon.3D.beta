@@ -13,6 +13,15 @@ def moos(m,p,n,r,k=16,c=('5c8a10','a8cc2c'),seed=1):
 def blaetter(m,p,ds,l,w,c=('4c9410','a8d83c'),n=(0,1,.2)):
  for d in ds:m.leaf(p,d,l,w,*c,n,.12,.22,.72,peak=.5)
 
+def blatt(m,p,d,n_,l,w,c0,c1,curl,dp='b8245c'):
+ """Thick rounded petal, notched at its tip and rolled at the end."""
+ d=unit(d);N=V(n_);N=unit(N-d*np.dot(N,d));x=np.cross(d,N);n1,n2=18,14;v=[];cc=[]
+ for i in range(n1+1):
+  u=i/n1;wd=w*(.32+.68*sin(min(1,u*1.35)*pi/2))*(1-max(0,u-.72)/.28*(.62)*max(0,u-.72)/.28)
+  for j in range(n2+1):
+   e=j/n2*2-1;le=l*u*(1-.07*(abs(e)<.12)*u**6-.10*abs(e)**3*u**3);g=max(.01,abs(curl)*2.0);o_=d*l*sin(g*u)/g*le/(l*u+1e-9)+N*copysign(1,curl)*l*(1-cos(g*u))/g;v.append(V(p)+o_+x*wd*e+N*(-.24*w*(e*e)*(1-.5*u)));cc.append(mix(mix(c0,c1,u**1.1),dp,.30*(abs(sin(e*7))<.22)*(1-u)+.10*abs(e)))
+ f=[(i*(n2+1)+j,i*(n2+1)+j+1,(i+1)*(n2+1)+j+1,(i+1)*(n2+1)+j) for i in range(n1) for j in range(n2)];m.mesh(v,f,np.array(cc),SATIN)
+ E=[v[j*(n2+1)] for j in range(n1+1)]+[v[n1*(n2+1)+j] for j in range(1,n2)]+[v[(n1-j)*(n2+1)+n2] for j in range(n1+1)];m.loft(E,[.012]*len(E),mix(c1,'ffffff',.35),6,SATIN)
 def rankennatter(t,walk=0):
  m=Model();s=Skin(.03);w=.05*sin(t);g=.10*sin(t) if walk else 0;c='48a018'
  K,R=kurve([(.10+w,-.86,1.10),(.06+w,-.98,.80),(.12,-1.02,.45),(.28,-.86,.19),(.40,-.46,.17),(.22,-.06,.17),(-.18,.02,.17),(-.40,-.30,.18),(-.22,-.62,.22),(.06,-.44,.36),(.06,-.04,.36),(.02,.24,.46),(0,.34,.76),(0,.20,1.08),(0,.16,1.36+.02*sin(t))],[.030,.045,.075,.120,.160,.172,.176,.176,.176,.178,.182,.190,.170,.140,.145],64)
@@ -115,31 +124,31 @@ def eichhorni(t,walk=0):
  m.scale=1.0;m.cy=-.10;m.view=(.80,-.30,PITCH);return m
 
 def rindenbaer(t,walk=0):
- m=Model();m.idle=.52;c,cr='7a4a20','e4b478';b=.014*sin(t);ro=.05*sin(t)*walk;s=Skin(.06);s.blob((ro,-.08,.62+b),(.47,.43,.50),c);s.blob((ro,-.02,.92+b),(.36,.32,.26),c);H=V(ro*1.3,.14,1.30+b);s.blob(H,(.36,.32,.31),c);s.blob(H+V(0,.31,-.09),(.185,.19,.14),cr)
+ m=Model();m.idle=.52;c,cr='7a4a20','e4b478';b=.014*sin(t);ro=.05*sin(t)*walk;s=Skin(.06);s.blob((ro,-.08,.58+b),(.56,.48,.50),c);s.blob((ro,-.02,.86+b),(.45,.36,.26),c);H=V(ro*1.3,.14,1.22+b);s.blob(H,(.40,.34,.32),c);s.blob(H+V(0,.31,-.09),(.185,.19,.14),cr)
  for h in(-1,1):
-  s.blob(H+V(h*.27,-.05,.25),(.125,.085,.125),c);sw=.12*sin(t+(h>0)*pi)*walk;s.tube([(h*.38+ro,.02,.92+b),(h*.52,.12+sw*.5,.68+b),(h*.44,.32+sw,.52+b)],[.165,.155,.135],c);dy,dz=step(t,walk,0 if h>0 else pi,.13,.10);s.blob((h*.27,.0+dy*.5,.24+dz*.5),(.21,.25,.23),c);s.blob((h*.29,.24+dy,.12+dz),(.165,.21,.125),c);feet(m,s,[V(h*.29,.22+dy,.035+dz)],.115,'f4e4c4','6a3e1a')
-  for e in(-1,0,1):m.horn(V(h*.43+e*.062,.415+sw,.47+b),(0,.6,-1),.085,.022,'f4e4c4',None,(0,-.2,0),SATIN,7,5)
+  s.blob(H+V(h*.30,-.05,.25),(.135,.085,.125),c);sw=.12*sin(t+(h>0)*pi)*walk;s.tube([(h*.46+ro,.02,.88+b),(h*.61,.12+sw*.5,.66+b),(h*.52,.33+sw,.50+b)],[.165,.155,.135],c);dy,dz=step(t,walk,0 if h>0 else pi,.13,.10);s.blob((h*.31,.0+dy*.5,.24+dz*.5),(.23,.25,.23),c);s.blob((h*.33,.26+dy,.12+dz),(.165,.21,.125),c);feet(m,s,[V(h*.33,.24+dy,.035+dz)],.115,'f4e4c4','6a3e1a')
+  for e in(-1,0,1):m.horn(V(h*.51+e*.062,.425+sw,.45+b),(0,.6,-1),.085,.022,'f4e4c4',None,(0,-.2,0),SATIN,7,5)
  def paint(v,n,cc):
-  cc=blend(cc,(1-np.hypot(v[:,0]/.29,(v[:,2]-.62-b)/.36))*9*(v[:,1]>.12)*(v[:,2]<1.02),cr);cc=blend(cc,(.055-np.abs(v[:,0]-H[0])-.10*(v[:,2]-H[2]))*16*(v[:,1]>H[1]+.1)*(v[:,2]>H[2]-.05)*(v[:,2]<H[2]+.20),cr)
-  for h in(-1,1):cc=blend(cc,(.078-np.linalg.norm((v-(H+V(h*.27,.03,.25)))*V(1,.6,1),axis=1))*40*(n[:,1]>.2),'c08850')
+  cc=blend(cc,(1-np.hypot(v[:,0]/.36,(v[:,2]-.58-b)/.36))*9*(v[:,1]>.12)*(v[:,2]<1.02),cr);cc=blend(cc,(.055-np.abs(v[:,0]-H[0])-.10*(v[:,2]-H[2]))*16*(v[:,1]>H[1]+.1)*(v[:,2]>H[2]-.05)*(v[:,2]<H[2]+.20),cr)
+  for h in(-1,1):cc=blend(cc,(.078-np.linalg.norm((v-(H+V(h*.30,.03,.25)))*V(1,.6,1),axis=1))*40*(n[:,1]>.2),'c08850')
   return cc
  pelz(m,s,paint,(0,-.5,-1),lambda p,n:((p[:,1]>H[1]+.16)&(p[:,2]>H[2]-.28))|(p[:,2]<.06),.066,.032,7600);m.neck(H-V(0,.02,.26),(0,.1,1),1.08)
- for h in(-1,1):eye(m,s,H,(h*.50,.84,.12),.074,'e09410',white=None,tall=1.15)
- m.ball(H+V(0,.485,-.020),(.070,.045,.048),'2c1810',SATIN,14,(0,1,.35));grin(m,s,H+V(0,.31,-.125),(0,1,-.22),.080,.085,smile=.45)
+ for h in(-1,1):eye(m,s,H,(h*.50,.84,.14),.080,'c87c10',white=None,tall=1.1)
+ m.ball(H+V(0,.485,-.020),(.070,.045,.048),'2c1810',SATIN,14,(0,1,.35));grin(m,s,H+V(0,.31,-.09),(0,1,-.42),.115,.125,smile=.55)
  # moss, mushrooms and the little tree
  for i,(x,y,z,r) in enumerate([(.75,.1,.75,.20),(-.75,.1,.75,.20),(1,-.1,.1,.17),(0,-1,.55,.24),(.45,-.8,.7,.22),(-.45,-.8,.7,.22),(0,-1,.10,.23),(.55,-.8,.25,.21),(-.55,-.8,.25,.21),(.25,-.9,-.25,.20),(-.25,-.9,-.25,.20),(.62,-.25,.80,.18),(-.62,-.25,.80,.18),(.95,-.35,.40,.17),(-.95,-.35,.40,.17),(0,-.6,.95,.22)]):o,n=s.at((ro,-.06,.74+b),(x,y,z));moos(m,o,n,r,17,seed=i)
  for h in(1,-1):
   for i,(z,y,r) in enumerate([(.86,-.02,.165),(.71,-.12,.150),(.58,-.02,.125)]):o,n=s.at((ro,-.06,z+b),(h,y,.05));q=o+n*.07;m.ball(q,(r,r,.050),'d8804c',SATIN,20,(h*.25,-.1,1));m.ball(q-V(0,0,.022),(r*.96,r*.96,.035),'fff0d0',SATIN,20,(h*.25,-.1,1));[m.ball(q+V(r*.5*sin(e*2.1),r*.5*cos(e*2.1),.043),(.020,.020,.008),'fff0d8',SATIN,8) for e in range(3)]
  B=V(ro+.02,-.30,1.12+b);sw=.03*sin(t);A=[B,B+V(.03,-.03,.22),B+V(-.01+sw*.5,-.05,.42),B+V(.02+sw,-.05,.60)];m.loft(A,[.070,.055,.042,.026],'6a4018',10);Z_=[(A[1],(.8,.0,.75),.32),(A[1],(-.8,.1,.7),.26),(A[2],(-.7,.1,.8),.22),(A[2],(.6,-.2,.8),.20)]
  for p,d,l in Z_:e=p+unit(d)*l;m.loft([p,e],[.034,.018],'6a4018',8);blaetter(m,e,[V(d)*.6+V(0,.15,.5),V(d)+V(.1,.5,-.1),V(d)+V(-.1,-.5,.0)],.24,.095,('4c9410','a4d43c'),(0,.6,.6))
- blaetter(m,A[3],[(0,.1,1),(.8,.2,.55),(-.8,.2,.55),(.1,-.8,.5)],.26,.10,('4c9410','a4d43c'),(0,.7,.5));m.scale=.96;m.cy=.0;m.view=(.80,-.38,PITCH);return m
+ blaetter(m,A[3],[(0,.1,1),(.8,.2,.55),(-.8,.2,.55),(.1,-.8,.5)],.26,.10,('4c9410','a4d43c'),(0,.7,.5));m.scale=.98;m.cy=.0;m.view=(.72,-.34,PITCH);return m
 
 def felsbock(t,walk=0):
  S=dict(c='f2e8dc',belly='fbf4ea',muzzle='fdf6ee',p2='5a463c',paint=lambda v,n,c,H,r:blend(c,np.maximum.reduce([(q-np.hypot(v[:,1]-y,(v[:,2]-z)*1.1)+.018*np.sin(v[:,1]*60)*np.cos(v[:,2]*50))*40*(np.abs(n[:,0])>.15) for y,z,q in((-.30,.72,.085),(-.08,.66,.070),(.10,.76,.060),(-.18,.52,.050),(-.42,.56,.055))]),'a89c90'),claw='4a3a36',toe='hoof',leg=.40,fat=.235,long=.36,neck=.30,head=.27,snout=.12,nose=.44,lw=.095,ears='side',ek=.95,ec='f2e8dc',ei='e89890',eye='f0b01c',tail=None,ruff=('f6eee0','ffffff',.30),nosec='4a3430',fang=.0,coat='samt')
  m=quad(S)(t,walk);hr=.27;b=.012*sin(t);H=V(0,.36+.10+.30*.35,.40+.235*.85+.04+.06+.30+hr*.35+b)
  for h in(-1,1):
   q=L01(34);p=H+V(h*.10,.0,.19);K=[p+V(h*(.08*u+.26*u*u),-.36*(1-cos(4.1*u))*(1-.10*u),.42*sin(4.1*u)*(1-.12*u)+.16*sin(min(1,u*1.6)*pi/2)) for u in q];m.loft(K,[.118*(1-u*.74)*(1+.10*(i%3==0)) for i,u in enumerate(q)],[mix('5e4a3c','907860',.5+.5*sin(i*2.09)) if i<30 else mix('5a463a','3a2c26',(i-29)/4) for i,u in enumerate(q)],14,SATIN)
- T=Skin(.03);T.blob((.03*sin(t),-.66,.76),(.18,.19,.20),'f2e8dc');m.skin(T,h=.026,kind=SATIN);coat(m,1100,.13,.06,.40,(0,-.15,1),.25,base=.92,dark=.06)
+ T=Skin(.03);T.blob((.03*sin(t),-.66,.76),(.18,.19,.20),'f2e8dc');m.skin(T,h=.026,kind=SATIN);coat(m,1100,.11,.06,.12,(0,-.25,1),.25,base=.94,dark=.05)
  m.scale=.98;m.cy=-.08;m.view=(1.02,-.30,PITCH);return m
 
 def maulwurz(t,walk=0):
@@ -167,8 +176,8 @@ def magmolch(t,walk=0):
   paint=lambda v,n,c,H,r:blend(blend(blend(c,np.maximum.reduce([(q-np.hypot(v[:,1]-y,v[:,2]-z))*50*(np.abs(n[:,0])>.2) for y,z,q in((.24,.54,.075),(.06,.44,.060),(-.10,.56,.070),(-.25,.44,.056),(-.40,.53,.060),(-.62,.40,.044),(-.80,.33,.034))]),'ff8414'),np.maximum.reduce([(q-np.hypot(v[:,1]-y,v[:,2]-z))*50*(np.abs(n[:,0])>.2) for y,z,q in((.24,.54,.040),(.06,.44,.032),(-.10,.56,.038),(-.25,.44,.030),(-.40,.53,.032))]),'ffc83c'),(H[2]-r*.42-v[:,2])*18*(v[:,1]>H[1]-.1),'c89a84'))
  m=quad(S)(t,walk);z0=.20+.24*.85
  for i,(y,l,r) in enumerate([(.24,.30,.075),(.02,.58,.125),(-.24,.42,.095),(-.50,.28,.065),(-.68,.20,.045)]):
-  g=1+.03*sin(t+i);z=z0+.20-.13*max(0,-y-.3)*2;m.crystal((0,y,z),(0,-.16,1),l*g,r,'f04408','ffb42c',6,GEM,.55,i);m.crystal((0,y+.02,z+.01),(0,-.12,1),l*.72*g,r*.60,'ffb01c','ffe470',5,GLOW,.55,i+.4)
-  for h in(-1,1):m.crystal((h*r*.9,y-.02,z-.02),(h*.55,-.2,1),l*.42,r*.52,'f04408','ffb42c',6,GEM,.5,i+2)
+  g=1+.03*sin(t+i);z=z0+.20-.13*max(0,-y-.3)*2;m.crystal((0,y,z),(0,-.16,1),l*g,r,'ff4a08','ffc83c',6,GLOW,.55,i)
+  for h in(-1,1):m.crystal((h*r*.9,y-.02,z-.02),(h*.55,-.2,1),l*.42,r*.52,'ff4a08','ffc83c',6,GLOW,.5,i+2)
  m.scale=1.10;m.cy=-.12;m.view=(1.05,-.40,PITCH);return m
 
 def florelle(t,walk=0):
@@ -176,26 +185,17 @@ def florelle(t,walk=0):
  pk,lt,dp='e03c78','ff98c0','b8245c'
  for h in(-1,1):eye(m,s,H,(h*.40,.90,-.04),.070,'2c9044',tall=1.35);o,n=s.at(H,(h*.66,.76,-.30));m.decal(s,o,n,Z,oval(.050,.032),'f89090')
  grin(m,s,H+V(0,.08,-.09),(0,1,-.18),.050,.060,smile=.4)
- def blatt(p,d,n_,l,w,c0,c1,curl):
-  """Thick rounded petal, notched at its tip and rolled at the end."""
-  d=unit(d);N=V(n_);N=unit(N-d*np.dot(N,d));x=np.cross(d,N);n1,n2=18,14;v=[];cc=[]
-  for i in range(n1+1):
-   u=i/n1;wd=w*(.32+.68*sin(min(1,u*1.35)*pi/2))*(1-max(0,u-.72)/.28*(.62)*max(0,u-.72)/.28)
-   for j in range(n2+1):
-    e=j/n2*2-1;le=l*u*(1-.07*(abs(e)<.12)*u**6-.10*abs(e)**3*u**3);g=max(.01,abs(curl)*2.0);o_=d*l*sin(g*u)/g*le/(l*u+1e-9)+N*copysign(1,curl)*l*(1-cos(g*u))/g;v.append(V(p)+o_+x*wd*e+N*(-.24*w*(e*e)*(1-.5*u)));cc.append(mix(mix(c0,c1,u**1.1),dp,.30*(abs(sin(e*7))<.22)*(1-u)+.10*abs(e)))
-  f=[(i*(n2+1)+j,i*(n2+1)+j+1,(i+1)*(n2+1)+j+1,(i+1)*(n2+1)+j) for i in range(n1) for j in range(n2)];m.mesh(v,f,np.array(cc),SATIN)
-  E=[v[j*(n2+1)] for j in range(n1+1)]+[v[n1*(n2+1)+j] for j in range(1,n2)]+[v[(n1-j)*(n2+1)+n2] for j in range(n1+1)];m.loft(E,[.012]*len(E),mix(c1,'ffffff',.35),6,SATIN)
  top=H+V(0,-.02,.20);sw=.05*sin(t)
- for a,e,l,w,cu in((2.05,.35,.72,.30,-.85),(-2.05,.35,.72,.30,-.85),(1.45,.55,.80,.34,-.92),(-1.45,.55,.80,.34,-.92),(2.80,.35,.70,.32,-1.1),(-2.80,.35,.70,.32,-1.1)):blatt(top+V(sin(a)*.12,cos(a)*.10-.02,-.02),(sin(a),cos(a)*.8,e+sw*copysign(1,a)),(0,0,1),l,w,pk,lt,cu)
- for a,e,l,w,cu in((.85,.95,.46,.22,-.40),(-.85,.95,.46,.22,-.40),(0,1.5,.44,.23,-.25),(2.2,1.2,.42,.22,-.3),(-2.2,1.2,.42,.22,-.3)):blatt(top+V(sin(a)*.05,cos(a)*.04,.05),(sin(a),cos(a)*.35-.15,e),(sin(a)*.4,.9,.5),l,w,pk,lt,cu)
- for x in(-.13,0,.13):blatt(H+V(x*.6,.12,.27),(x*3.2,.85,-.55+.5*abs(x)),(0,.6,1),.23,.10,pk,lt,-.30)
+ for a,e,l,w,cu in((2.05,.35,.72,.30,-.85),(-2.05,.35,.72,.30,-.85),(1.45,.55,.80,.34,-.92),(-1.45,.55,.80,.34,-.92),(2.80,.35,.70,.32,-1.1),(-2.80,.35,.70,.32,-1.1),(1.75,.95,.70,.33,-1.05),(-1.75,.95,.70,.33,-1.05),(1.05,.90,.56,.27,-1.25),(-1.05,.90,.56,.27,-1.25)):blatt(m,top+V(sin(a)*.12,cos(a)*.10-.02,-.02),(sin(a),cos(a)*.8,e+sw*copysign(1,a)),(0,0,1),l,w,pk,lt,cu)
+ for a,e,l,w,cu in((.85,.95,.46,.22,-.40),(-.85,.95,.46,.22,-.40),(0,1.5,.44,.23,-.25),(2.2,1.2,.42,.22,-.3),(-2.2,1.2,.42,.22,-.3)):blatt(m,top+V(sin(a)*.05,cos(a)*.04,.05),(sin(a),cos(a)*.35-.15,e),(sin(a)*.4,.9,.5),l,w,pk,lt,cu)
+ for x in(-.13,0,.13):blatt(m,H+V(x*.6,.12,.27),(x*3.2,.85,-.55+.5*abs(x)),(0,.6,1),.23,.10,pk,lt,-.30)
  m.flower(H+V(.02,.25,.36),(.05,.85,.60),.17,'ffd838','f0a010',5,.25,tip='fff08a')
  for d in((1,.35,.1),(-1,.35,-.05),(.75,.2,.85)):m.leaf(H+V(d[0]*.13,.20,.36+.10*d[2]),d,.21,.085,'4c9414','a0d440',(0,1,.4),.05,.22,.75)
  # collar, arms and the dress
  for a in np.arange(8)*pi/4+.39:m.leaf(P(sin(a)*.09,cos(a)*.09,.88),(sin(a),cos(a),-.30),.30,.105,'4c9414','98d03c',(0,0,1),-.18,.22,.75)
  for h in(-1,1):m.loft([P(h*.12,.05,.80),P(h*.24,.16,.72+.02*sin(t+h)),P(h*.10,.28,.70+.02*sin(t+h))],[.045,.042,.040],fc,10,SATIN);m.ball(P(h*.08,.29,.70+.02*sin(t+h)),.050,fc,SATIN,12)
  for r,(k,z,l,w,e,o) in enumerate([(9,.60,.52,.20,-.72,.10),(9,.70,.50,.20,-.80,.07),(8,.78,.36,.15,-.95,.05)]):
-  for i in range(k):a=2*pi*(i+.5*(r%2))/k;f=.05*sin(t+i*1.4);blatt(P(sin(a)*o,cos(a)*o,z),(sin(a),cos(a),e+f),(sin(a)*.8,cos(a)*.8,.8),l,w,mix(pk,dp,.25*(2-r)),lt if r else pk,.22)
+  for i in range(k):a=2*pi*(i+.5*(r%2))/k;f=.05*sin(t+i*1.4);blatt(m,P(sin(a)*o,cos(a)*o,z),(sin(a),cos(a),e+f),(sin(a)*.8,cos(a)*.8,.8),l,w,mix(pk,dp,.25*(2-r)),lt if r else pk,.22)
  for h in(-1,1):m.loft([P(h*.09,.02,.42),P(h*.10,.03+.05*sin(t+h),.12)],[.050,.036],fc,9,SATIN);m.ball(P(h*.10,.06+.05*sin(t+h),.10),(.05,.075,.045),dp,SATIN,12)
  m.scale=1.08;m.cy=.02;return m
 

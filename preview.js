@@ -252,7 +252,17 @@ const fieldNotes={
  maulwurz:'Trägt eine kleine Grubenlampe auf dem Kopf und kennt jeden Tunnel.',
  magmolch:'Badet in Lava und glüht danach stundenlang nach.',
  florelle:'Schwebt über Blumenwiesen und bestäubt jede Blüte, die sie findet.',
- schattenflaum:'Ein uraltes Wesen, das den Mooswald in Dunkelheit hüllte.'
+ schattenflaum:'Ein uraltes Wesen, das den Mooswald in Dunkelheit hüllte.',
+ rankenkaiser:'Unter seiner Blattkrone wachsen immer neue schützende Ranken.',
+ felsgigant:'Seine Fäuste formen Schluchten; in den Fugen seines Panzers wachsen Pflanzen.',
+ dornenkoloss:'Sein massiver Kaktuskörper trägt einen Kranz aus Wüstenblüten.',
+ goldskorpion:'Wüstensand poliert seinen goldfarbenen Chitinpanzer bis er glänzt.',
+ eichelwacht:'Trägt seinen Schatz aus Eicheln als stolze Rüstung durch den Wald.',
+ waldurbaer:'Auf seinem Rücken wächst ein ganzer Hain aus uralten Bäumen und Pilzen.',
+ gipfelbock:'Seine monumentalen Hörner tragen die Spuren vieler Bergstürme.',
+ minenmaul:'Durchbohrt mit riesigen Klauen sogar die härtesten Erzadern.',
+ lavadrakon:'Aus den glühenden Rissen seines Schuppenpanzers fließt flüssiges Gestein.',
+ bluetenkaiserin:'Wo ihre majestätischen Blütenflügel vorbeiziehen, sprießen Blumen.'
 };
 const accents=['#adf18d','#ffb17a','#94dfff','#ffdc7f','#efbd99','#87f3de','#ffe87c','#a1eeff'];
 for(const [id,[name,,,type]] of Object.entries(Adventure.extra)){
@@ -275,7 +285,7 @@ function walkSheet(kind=partnerKind){
  let img=walks.get(id);
  if(img)walks.delete(id);
  else{
-  img=photo('walk-'+id,'webp?v=23');
+  img=photo('walk-'+id,'webp?v=24');
   img.onerror=()=>{setTimeout(()=>{if(walks.get(id)===img)walks.delete(id)},8000)};
  }
  // Most recently used last. The limit covers the species of two neighbouring biomes.
@@ -284,7 +294,7 @@ function walkSheet(kind=partnerKind){
  return img;
 }
 const formSizes=[3.2,2.5,2.25,2.1,2.75,2.35,2.5,3,3,2.6,2.6];
-const formSize=kind=>formSizes[kind]??({mx1747:2.85,mx0319:2.7,mx0975:2.95,mx1705:2.95,sturmfalke:3,gletscherrobbe:2.65,donnerigel:2.6,glutling:2.6,kaiserpingeis:2.75,glutkeiler:2.85,wellenhai:3,funkenfalter:2.7,reifpanda:2.6,hagelhirsch:3,mw271:2.7,mw201:2.9,mw205:2.7,mw196:2.7,mw289:3,mw286:2.6,mw310:3.8,kleehain:2.8,reifschweif:3,kosmowacht:3,gletscherluchs:2.8,eisgeweih:3.7,mw281:2.8,mondorakel:2.7,auroramotte:3,mw206:2.9,lavastachler:3,mw191:2.7,mw195:2.7,mw279:2.7,mw300:3.2,nachtgalopp:3.4,donnerrabe:3.3,mw210:3.3,mx2086:2.9,mx0700:3.1,sonnenphoenix:3.7,laternfisch:2.6,abgrundlaterne:3.1,funkenkoi:2.4,blitzkarpfen:3.1,mw362:2.6,narwalkoenig:3.3,seifenqualle:2.4,perlenschimmer:2.9,mw377:2.4,runenoktopus:3,schaumrochen:2.7,brandungsmanta:3.4,schleimschneck:2.4,kristallschneck:2.9,sumpflurch:2.3,korallenaxol:2.8,magnetkrabb:2.4,polkrabbe:2.8,bernsteinlaus:2.3,bernsteinkoenig:2.8,mw156:2.2,punktgigant:2.8,akkuwicht:2.3,reaktorkaefer:2.8,lackameise:2.2,panzerameise:2.7,glanzlibelle:2.5,prismenlibelle:2.9,voltmaus:2.2,voltknall:2.8,stromhase:2.3,blitzlaeufer:2.9,rankennatter:2.7,felsbrock:2.9,kaktling:2.5,sandskorp:2.7,eichhorni:2.4,rindenbaer:3.1,felsbock:2.8,maulwurz:2.4,magmolch:2.5,florelle:2.5,schattenflaum:3.1}[Adventure.ids[kind]]||2.4);
+const formSize=kind=>formSizes[kind]??({mx1747:2.85,mx0319:2.7,mx0975:2.95,mx1705:2.95,sturmfalke:3,gletscherrobbe:2.65,donnerigel:2.6,glutling:2.6,kaiserpingeis:2.75,glutkeiler:2.85,wellenhai:3,funkenfalter:2.7,reifpanda:2.6,hagelhirsch:3,mw271:2.7,mw201:2.9,mw205:2.7,mw196:2.7,mw289:3,mw286:2.6,mw310:3.8,kleehain:2.8,reifschweif:3,kosmowacht:3,gletscherluchs:2.8,eisgeweih:3.7,mw281:2.8,mondorakel:2.7,auroramotte:3,mw206:2.9,lavastachler:3,mw191:2.7,mw195:2.7,mw279:2.7,mw300:3.2,nachtgalopp:3.4,donnerrabe:3.3,mw210:3.3,mx2086:2.9,mx0700:3.1,sonnenphoenix:3.7,laternfisch:2.6,abgrundlaterne:3.1,funkenkoi:2.4,blitzkarpfen:3.1,mw362:2.6,narwalkoenig:3.3,seifenqualle:2.4,perlenschimmer:2.9,mw377:2.4,runenoktopus:3,schaumrochen:2.7,brandungsmanta:3.4,schleimschneck:2.4,kristallschneck:2.9,sumpflurch:2.3,korallenaxol:2.8,magnetkrabb:2.4,polkrabbe:2.8,bernsteinlaus:2.3,bernsteinkoenig:2.8,mw156:2.2,punktgigant:2.8,akkuwicht:2.3,reaktorkaefer:2.8,lackameise:2.2,panzerameise:2.7,glanzlibelle:2.5,prismenlibelle:2.9,voltmaus:2.2,voltknall:2.8,stromhase:2.3,blitzlaeufer:2.9,rankennatter:2.7,felsbrock:2.9,kaktling:2.5,sandskorp:2.7,eichhorni:2.4,rindenbaer:3.1,felsbock:2.8,maulwurz:2.4,magmolch:2.5,florelle:2.5,schattenflaum:3.1,rankenkaiser:3.3,felsgigant:3.7,dornenkoloss:3.2,goldskorpion:3.4,eichelwacht:3.1,waldurbaer:3.5,gipfelbock:3.4,minenmaul:3.1,lavadrakon:3.3,bluetenkaiserin:3.3}[Adventure.ids[kind]]||2.4);
 // Newer forms keep their resting pose in a small file of their own. It is fetched when
 // the form first appears, so the roster can grow without a longer start.
 const rests=new Map();
@@ -292,7 +302,7 @@ function restImage(id){
  let img=rests.get(id);
  if(img)rests.delete(id);
  else{
-  img=photo('mon-'+id,'webp?v=2');
+  img=photo('mon-'+id,'webp?v=3');
   img.addEventListener('error',()=>{setTimeout(()=>{if(rests.get(id)===img)rests.delete(id)},8000)});
  }
  // Most recently used last, so that a long list cannot fill the memory of a phone.
@@ -313,7 +323,7 @@ function pose(kind,moving,dir,size){
  return {sheet,row,size,feet:.766};
 }
 const companion=()=>pose(partnerKind,(fox.rest??9)<.45,fox.dir,formSize(partnerKind));
-const flying=new Set(['honigwirr','honigfuerstin','mx0391','sturmling','sturmfalke','daemmerflaum','funkenfalter','flossling','wellenhai','schattling','mondflatter','irrlicht','mw205','polarmotte','auroramotte','mw195','donnerrabe','sonnenphoenix','laternfisch','abgrundlaterne','funkenkoi','blitzkarpfen','mw362','narwalkoenig','seifenqualle','perlenschimmer','schaumrochen','brandungsmanta','glanzlibelle','prismenlibelle','florelle'].map(id=>Adventure.ids.indexOf(id)));
+const flying=new Set(['honigwirr','honigfuerstin','mx0391','sturmling','sturmfalke','daemmerflaum','funkenfalter','flossling','wellenhai','schattling','mondflatter','irrlicht','mw205','polarmotte','auroramotte','mw195','donnerrabe','sonnenphoenix','laternfisch','abgrundlaterne','funkenkoi','blitzkarpfen','mw362','narwalkoenig','seifenqualle','perlenschimmer','schaumrochen','brandungsmanta','glanzlibelle','prismenlibelle','florelle','bluetenkaiserin'].map(id=>Adventure.ids.indexOf(id)));
 const monReady=kind=>restingSheet(kind)[0].naturalWidth>0;
 function hover(kind,u){
  return species[kind][0]==='Sturmfalke'?.34+.09*sin(u):kind===5?.24*Math.max(0,sin(u))**2:kind===2||kind===9?.2+.07*sin(u*2):0;

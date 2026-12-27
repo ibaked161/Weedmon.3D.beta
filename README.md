@@ -23,7 +23,7 @@ Die Weltkarte markiert einen nahen **Höhleneingang** mit einem Dreieck, wenn es
 
 Je weiter du dich von Sonnenruh entfernst, desto stärker werden die wilden Mons. In Höhlen richtet sich ihre Stärke nach dem Eingang und steigt um drei Level. Auf dem Kampfknopf siehst du vor der Begegnung das Level der wilden Mons in der offenen Welt.
 
-Die Beta enthält die beiden ersten Aufgaben, 121 sammelbare Formen einschließlich der bisherigen Arena-Gegner und drei Feldfähigkeiten. Rangliste und Cloud-Speicher sind enthalten. Weitere Abenteuer des Hauptspiels und das Tauschen sind noch offen.
+Die Beta enthält die beiden ersten Aufgaben, 131 sammelbare Formen einschließlich der bisherigen Arena-Gegner und drei Feldfähigkeiten. Rangliste und Cloud-Speicher sind enthalten. Weitere Abenteuer des Hauptspiels und das Tauschen sind noch offen.
 
 ## Schnellreise zwischen Heilern
 
@@ -70,7 +70,7 @@ Jeder besiegte Gegner gibt doppelte EP und Taler gegenüber einem wilden Mon auf
 2. Tippe direkt auf ein wildes Mon und wähle den Kampf. Blubbi ist ein guter erster Gegner, weil Blatthieb gegen Wasser besonders stark ist. Jeder Zug zeigt dir die aktuelle Fangchance. Ein Fang zählt für deine Sammlung, ein Sieg für Rubens erste Aufgabe.
 3. Heilerin Lina neben dem roten Haus heilt alle kostenlos. Bei Mira am blauen Haus kaufst du Fangsteine, Supersteine und Heiltränke. Tippe auf die Figuren, um mit ihnen zu sprechen.
 4. Hole nach drei Siegen deine Belohnung bei Ruben ab. Für „Sammelfieber“ zählen vier verschiedene Arten einschließlich Laubfenn.
-5. Unter **Team** kannst du unter **Figur & Name ändern** deine Figur, dein Outfit und deinen Namen anpassen, deinen Fortschritt ansehen und den ersten Kämpfer wechseln. Ab dem siebten Mon landen Fänge in der Reserve. Auf der Karte folgt dir immer dein aktives Mon. Alle 121 Formen haben eigene Laufbilder von vorn, von der Seite und von hinten. Im Stehen drehen sie sich zu dir um. Auch die wilden Mons laufen mit diesen Bildern umher und bleiben zwischendurch stehen.
+5. Unter **Team** kannst du unter **Figur & Name ändern** deine Figur, dein Outfit und deinen Namen anpassen, deinen Fortschritt ansehen und den ersten Kämpfer wechseln. Ab dem siebten Mon landen Fänge in der Reserve. Auf der Karte folgt dir immer dein aktives Mon. Alle 131 Formen haben eigene Laufbilder von vorn, von der Seite und von hinten. Im Stehen drehen sie sich zu dir um. Auch die wilden Mons laufen mit diesen Bildern umher und bleiben zwischendurch stehen.
 
 Im Kampf zeigt die Typattacke an, ob sie gegen dein Gegenüber stark oder schwach ist. Über **Wechseln** siehst du die Attacken deines Teams auch bei wilden Begegnungen. Ein Wechsel kostet einen Zug. Tippe auf die Kampffläche oder auf **Weiter**, um die Animation zu überspringen. Über das Lautsprechersymbol schaltest du die Kampftöne ein und aus.
 
@@ -179,16 +179,16 @@ Die 3D-Modelle und die Beleuchtung wurden in Blender vorberechnet. Die Darstellu
 - `node quelle/rooms.test.cjs` testet die Charakterauswahl, alle sechs Türen, Räume und Interaktionen sowie die Übernahme eines Spielstands aus der ersten Beta.
 - `node quelle/handset.mobile.test.cjs` prüft alle 16 Apps, Designkauf, Bonus, Ordner und gespeicherte Einstellungen.
 - `node quelle/phone.test.cjs` testet die ersten vier Handy-Apps und das Fortsetzen einer angehaltenen Route nach dem Neuladen mit Playwright und Chromium.
-- `node quelle/evolution.test.cjs` prüft die 43 Entwicklungsreihen, Spielstände, KP, EP und den Schutz des Begleiters beim Verkauf.
+- `node quelle/evolution.test.cjs` prüft die 53 Entwicklungsreihen, Spielstände, KP, EP und den Schutz des Begleiters beim Verkauf.
 - `node quelle/evolution.mobile.test.cjs` prüft den Levelaufstieg im Kampf, die Bestätigung, die Vorschau, die Reserve und das Neuladen mit Playwright und Chromium.
 - `node quelle/world.test.cjs` prüft die vier Verbindungen ab Sonnenruh, Hin- und Rückwege, Zugänge und die Speicherung negativer Koordinaten.
 - `node quelle/world.mobile.test.cjs` prüft Reisen, Einkaufen, Kämpfe, die drei Etagen einer Höhle und die Darstellung aller zehn Biome in Chromium.
 - Optional prüft `node quelle/preview.test.cjs` mit `@napi-rs/canvas` die Zeichenfunktionen im Hochformat, das Antippen, die Porträts, die Bildränder der 56 neuen Einzelbilder und die Tour zur Brücke und zurück.
-- Alle 121 Weedmons sind in `quelle/weedmons` nach ihren Originalbildern aus dem Hauptspiel modelliert, siehe „Weedmons“ weiter unten.
+- Alle 131 Weedmons sind in `quelle/weedmons` nach ihren Originalbildern aus dem Hauptspiel modelliert, siehe „Weedmons“ weiter unten.
 
 ### Weedmons
 
-`quelle/weedmons` enthält die Modelle aller 121 Formen und einen eigenen Renderer. Blender ist dafür nicht nötig, nur Python mit NumPy, SciPy, scikit-image, OpenCV und Pillow sowie `gcc`.
+`quelle/weedmons` enthält die Modelle aller 131 Formen und einen eigenen Renderer. Blender ist dafür nicht nötig, nur Python mit NumPy, SciPy, scikit-image, OpenCV und Pillow sowie `gcc`.
 
 - `modelle_a.py`, `modelle_b.py`, `modelle_c.py` und `modelle_d.py` beschreiben Körperbau, Gesicht, Farben und Bewegung.
 - `forms.py` ist der Baukasten: weich verschmolzene Körper, Blätter, Federn, Kristalle, Flammen, Augen und Mäuler.
@@ -197,7 +197,7 @@ Die 3D-Modelle und die Beleuchtung wurden in Blender vorberechnet. Die Darstellu
 
 Seit der zweiten Gruppe (`modelle_d.py`) hat jede neue Form eine eigene Ruhepose `mon-<id>.webp`. Das Spiel lädt sie erst, wenn die Form auftaucht. In `adventure.js` steht dafür `null` statt der Blattnummer.
 
-`baukasten.py` beschreibt Weedmons in wenigen Zeilen: ein Grundkörper (Vierbeiner, Vogel, Falter, Schlange, Spinne, Golem, in `baukasten_b.py` auch Fisch, Qualle, Krake, Rochen, Käfer, Libelle, Krabbe und Schnecke) und steckbare Teile wie Fell, Schuppen, Mähne, Geweih, Flügel oder Kristalle. In `modelle_e.py` stehen sechs Entwicklungen mit eigenem Körperbau (zum Beispiel Abgrundlaterne und Blitzkarpfen). `modelle_f.py` enthält die übrigen elf Weedmons der ersten Generation. `SPIEL` nennt die Formen, die im Spiel sind. Starke Formen haben in `adventure.js` ein `minLevel` und leben nur in Gegenden ab diesem Level.
+`baukasten.py` beschreibt Weedmons in wenigen Zeilen: ein Grundkörper (Vierbeiner, Vogel, Falter, Schlange, Spinne, Golem, in `baukasten_b.py` auch Fisch, Qualle, Krake, Rochen, Käfer, Libelle, Krabbe und Schnecke) und steckbare Teile wie Fell, Schuppen, Mähne, Geweih, Flügel oder Kristalle. In `modelle_e.py` stehen sechs Entwicklungen mit eigenem Körperbau (zum Beispiel Abgrundlaterne und Blitzkarpfen). `modelle_f.py` enthält die übrigen elf Weedmons der ersten Generation. Ihre zehn Entwicklungen stehen in `modelle_g.py`. `SPIEL` nennt die Formen, die im Spiel sind. Starke Formen haben in `adventure.js` ein `minLevel` und leben nur in Gegenden ab diesem Level.
 
 ```sh
 cd quelle/weedmons

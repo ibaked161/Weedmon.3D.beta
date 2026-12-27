@@ -9,7 +9,7 @@ import sys
 from multiprocessing import Pool
 from shoot import *
 import modelle_a
-from modelle_f import ALL,D,V,unit,mix,GLOW,SATIN,sin,cos,pi
+from modelle_g import ALL,D,V,unit,mix,GLOW,SATIN,sin,cos,pi
 from rider import space
 from forms import Model
 OUT=HERE+'../../'
