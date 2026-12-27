@@ -82,9 +82,9 @@ Fange **Glutdrak** auf dem Platz in Sonnenruh. Tippe auf die Pfote unter dem Tea
 
 | Fortbewegung | Weedmons | Tempo |
 | --- | --- | --- |
-| Reiten | Hainfenn, Glutdrak, Opalkolossis | 1,8× |
-| Schwimmen | Blubbon, Gletscherrobbe | 1,4× |
-| Fliegen ab vier Orden | Sturmfalke, Glutdrak | 2,4× |
+| Reiten | Hainfenn, Glutdrak, Opalkolossis, Glutkeiler, Rindenbär, Felsbock, Raureiffuchs, Kieselkatz, Gletscherluchs, Hagelhirsch, Blitzläufer, Nachtgalopp, Waldurbär, Gipfelbock, Lavadrakon, Eisgeweih, Reifschweif, Reifpanda, Lavastachler, Lavadachser, Urwaldbär, Flammenlöwe, Rotdrakon | 1,8× |
+| Schwimmen | Blubbon, Gletscherrobbe, Wellenhai, Kaiserpingeis, Korallenaxol, Brandungsmanta, Schaumrochen, Narwalkönig, Narwilli, Runenoktopus, Krakenknuff | 1,4× |
+| Fliegen ab vier Orden | Sturmfalke, Glutdrak, Mondflatter, Funkenfalter, Sonnenphönix, Donnerrabe, Kosmowacht, Nachtgalopp, Mondorakel, Mondkauz, Rotdrakon | 2,4× |
 
 Mit einem Schwimmer im Team kannst du direkt aufs Wasser oder ans andere Ufer tippen. Dein Schwimmer übernimmt automatisch, auch wenn du reitest. Bei mehreren Schwimmern wählst du deinen Favoriten unter **Reittiere**. Über einem Hindernis kannst du nicht landen. Flieg dafür über einen freien Weg oder eine Wiese. In Höhlen ist Fliegen gesperrt. Die Beta speichert die Auswahl und die letzte sichere Position. Sollte unterwegs das letzte passende Mon ausfallen, kommst du auf sicheren Boden zurück.
 
@@ -193,7 +193,7 @@ Die 3D-Modelle und die Beleuchtung wurden in Blender vorberechnet. Die Darstellu
 - `modelle_a.py`, `modelle_b.py`, `modelle_c.py` und `modelle_d.py` beschreiben Körperbau, Gesicht, Farben und Bewegung.
 - `forms.py` ist der Baukasten: weich verschmolzene Körper, Blätter, Federn, Kristalle, Flammen, Augen und Mäuler.
 - `trace.c` berechnet Licht und Schatten. Die Kamera steht flacher als im Dorf, damit Gesicht und Profil zu sehen sind.
-- `build.py` erzeugt `mons`, `evolutions`, `rivals0` bis `rivals2`, `young` (Ruheposen), `walk-*` (vorn, rechts, hinten) und `mount0` bis `mount6`.
+- `build.py` erzeugt `mons`, `evolutions`, `rivals0` bis `rivals2`, `young` (Ruheposen), `walk-*` (vorn, rechts, hinten) und `mount0` bis `mount44` (vier Figuren in je drei Richtungen).
 
 Seit der zweiten Gruppe (`modelle_d.py`) hat jede neue Form eine eigene Ruhepose `mon-<id>.webp`. Das Spiel lädt sie erst, wenn die Form auftaucht. In `adventure.js` steht dafür `null` statt der Blattnummer.
 
@@ -203,7 +203,7 @@ Seit der zweiten Gruppe (`modelle_d.py`) hat jede neue Form eine eigene Ruhepose
 cd quelle/weedmons
 python3 build.py                 # alles
 python3 build.py lauf glutdrak   # Laufbilder einer Form
-python3 build.py reiten          # Reitbilder mit der Figur aus people.py
+python3 build.py reiten          # Reitbilder mit der Figur aus people.py, Sitze in reiten.py
 ```
 
 ### Figuren aus dem Original

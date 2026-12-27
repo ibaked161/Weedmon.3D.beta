@@ -2,10 +2,12 @@
 // Each row contains a complete rider and mount, so that feet, wings, antlers
 // and saddle overlap correctly from every angle, including after an outfit change.
 const rides={
- land:{hainfenn:0,glutdrak:1,mx0975:2},
- swim:{blubbon:3,gletscherrobbe:4},
- fly:{sturmfalke:5,glutdrak:6}
+ land:{hainfenn:0,glutdrak:1,mx0975:2,glutkeiler:7,rindenbaer:8,felsbock:9,raureiffuchs:10,kieselkatz:11,gletscherluchs:12,hagelhirsch:13,blitzlaeufer:14,nachtgalopp:15,waldurbaer:16,gipfelbock:17,lavadrakon:18,eisgeweih:19,reifschweif:20,reifpanda:21,lavastachler:22,mw286:23,mw201:24,mw281:25,mw310:26},
+ swim:{blubbon:3,gletscherrobbe:4,wellenhai:27,kaiserpingeis:28,korallenaxol:29,brandungsmanta:30,schaumrochen:31,narwalkoenig:32,mw362:33,runenoktopus:34,mw377:35},
+ fly:{sturmfalke:5,glutdrak:6,mondflatter:36,funkenfalter:37,sonnenphoenix:38,donnerrabe:39,kosmowacht:40,nachtgalopp:41,mondorakel:42,mondkauz:43,mw310:44}
 };
+// Fish float above the ground in their pictures. Lower them into the water.
+const depth={wellenhai:.45,brandungsmanta:.35,schaumrochen:.35,narwalkoenig:.4,mw362:.5};
 const travelNames={land:'Reiten',swim:'Schwimmen',fly:'Fliegen'};
 const skills=id=>Object.keys(rides).filter(k=>Object.hasOwn(rides[k],id));
 function createTravel({s,screen,button,box,el,art,name,drawMon,save,close,team}){
@@ -34,6 +36,9 @@ function createTravel({s,screen,button,box,el,art,name,drawMon,save,close,team})
   mode=s.ride==='fly'?'fly':swimmer?'swim':'walk';
   if(current)sheet(rides[s.ride][current.id]);
   if(swimmer)sheet(rides.swim[swimmer.id]);
+  // Every sheet takes about 12 MB once decoded. Keep the latest ones only.
+  const used=[current&&rides[s.ride][current.id],swimmer&&rides.swim[swimmer.id]];
+  for(const page of assets.keys()){if(assets.size<=4)break;if(!used.includes(page))assets.delete(page)}
   quick.hidden=!current&&!pick('land')&&!canFly(x,y);
   const k=following(x,y);
   quick.setAttribute('aria-label',k?travelNames[k]+' mit '+name(carrier(k)):s.ride==='fly'?'Landen':'Absteigen');
@@ -86,7 +91,7 @@ function createTravel({s,screen,button,box,el,art,name,drawMon,save,close,team})
   const indoor=rooms.active,cave=MW.isCave(hero.x,hero.y);
   el('p','guideHint',note||(indoor?'Geh zum Aufsteigen nach draußen.':'Ein gesundes Mon im Team kann dich tragen. Die Pfote oben links setzt dich sofort auf dein erstes Mon, wenn es dich tragen kann.'));
   if(current)button(s.ride==='fly'?'Landen':'Absteigen',()=>change(null,null,back),'wide main',undefined,indoor).id='dismount';
-  const hints={land:'Fange Glutdrak in Sonnenruh oder entwickle Laubfenn auf Level 9.',swim:'Entwickle Blubbi auf Level 9 oder Flockenrobbe auf Level 13.',fly:'Mit Sturmfalke oder Glutdrak und vier Orden kannst du abheben.'};
+  const hints={land:'Fange Glutdrak in Sonnenruh, Felsbock im Bergland oder entwickle Laubfenn auf Level 9.',swim:'Entwickle Blubbi auf Level 9 oder Flockenrobbe auf Level 13.',fly:'Mit vier Orden und einem Flieger wie Sturmfalke, Glutdrak oder Donnerrabe kannst du abheben.'};
   for(const k of ['land','swim','fly']){
    const list=available(k),locked=k==='fly'&&(s.badges.length<4||cave);
    el('div','caption',travelNames[k]+' · '+({land:'1,8×',swim:'1,4×',fly:'2,4×'})[k]+' Tempo');
@@ -124,7 +129,7 @@ function createTravel({s,screen,button,box,el,art,name,drawMon,save,close,team})
   if(!img?.naturalWidth)return null;
   const phase=k==='land'?(next?hero.walk*1.56:0):t*(fly?10:6);
   return {sheet:img,row:look*3+Math.abs(hero.dir),col:Math.floor(phase)%8,
-   lift:fly?1.13+.1*sin(t*3):swim?.06*sin(t*3):0,swim,fly};
+   lift:fly?1.13+.1*sin(t*3):swim?.06*sin(t*3)-(depth[m.id]||0):0,swim,fly};
  }
  return {show,remember,restore,speed,frame,get mode(){return mode}};
 }

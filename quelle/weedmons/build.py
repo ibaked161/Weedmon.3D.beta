@@ -3,7 +3,7 @@
   python3 build.py                 everything
   python3 build.py ruhe            resting poses (mons, evolutions, rivals0-2, young)
   python3 build.py lauf glutdrak   walk cycles, optionally of single forms
-  python3 build.py reiten 1        riding sheets mount0-6, uses ../people.py
+  python3 build.py reiten 1        riding sheets mount0-44, see reiten.py, uses ../people.py
 """
 import sys
 from multiprocessing import Pool
@@ -12,6 +12,7 @@ import modelle_a
 from modelle_g import ALL,D,V,unit,mix,GLOW,SATIN,sin,cos,pi
 from rider import space
 from forms import Model
+from reiten import MEHR,clear,seat,model
 OUT=HERE+'../../'
 SHEETS={
  'mons':['glutdrak','blubbi','honigwirr','pilzknirps','mooskrabb','minzhopp','leafenn'],
@@ -46,10 +47,15 @@ R=['hainfenn','glutdrak','mx0975','blubbon','gletscherrobbe','sturmfalke','glutd
 SEAT=[(-.10,1.00),(.0,.83),(-.05,1.03),(-.10,.74),(-.08,.60),(-.08,.86),(.0,.83)]
 GROW=[1.50,1.50,1.40,1.38,1.34,1.55,1.36]
 def pair(k,look,j):
- t=j*pi/4;modelle_a.RIDE[0]=True;m=ALL[R[k]](t,1 if k<3 or k==5 else 0);y,z=SEAT[k]
- b=.045*sin(t) if k==5 else .012*sin(t);z+=b
- if k==6:wings(m,t)
- saddle(m,y,z);m.scale*=GROW[k];bz=[.0,.07*abs(sin(t)),.06*abs(sin(t)),-.20,-.17,-.10,.05][k];m.lift=bz
+ t=j*pi/4;modelle_a.RIDE[0]=True
+ if k>6:
+  kind,id=MEHR[k-7];m=model(kind,id,t);y,z,g,up=seat(model(kind,id,0),kind,id);clear(m,y,z);z+=.012*sin(t)
+  saddle(m,y,z);m.scale*=g;m.lift=up+(.05*abs(sin(t)) if kind=='land' else 0)
+ else:
+  m=ALL[R[k]](t,1 if k<3 or k==5 else 0);y,z=SEAT[k]
+  b=.045*sin(t) if k==5 else .012*sin(t);z+=b
+  if k==6:wings(m,t)
+  saddle(m,y,z);m.scale*=GROW[k];m.lift=[.0,.07*abs(sin(t)),.06*abs(sin(t)),-.20,-.17,-.10,.05][k]
  # Undo the later mount transform so that the rider keeps its own proportions.
  s=m.scale;sy=m.sy;v,f,mi,sm,cols,kind=rider(look,t)
  p=np.stack([v[:,0]*.92,v[:,1]*.92+.066*np.maximum(0,v[:,2]-.9),(v[:,2]-.65)*.91],1)
@@ -83,5 +89,5 @@ if __name__=='__main__':
    for id in names or ALL:
     o=pool.starmap(walking,[(id,j) for j in range(8)],1);save([[f[r] for f in o] for r in range(3)],'walk-'+id,90)
   if job in('reiten','alles'):
-   for k in map(int,names or range(7)):
+   for k in map(int,names or range(7+len(MEHR))):
     o=pool.starmap(shot,[(k,l,j,(0,-pi/2,pi)) for l in range(4) for j in range(8)],1);save([[o[l*8+j][v] for j in range(8)] for l in range(4) for v in range(3)],'mount%d'%k,92)

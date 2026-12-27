@@ -299,12 +299,12 @@ def birdy(S):
   else:m.horn(H+V(0,hr*.85,0),(0,1,-.10),S.get('bl',.26),hr*.44,k0,k1,(0,-.10,-.5),SATIN);m.horn(H+V(0,hr*.85,-hr*.35),(0,1,-.45),.12,hr*.24,k1,None,(0,0,0),SATIN)
   cs=S['wing']
   for h in(-1,1):
-   if own or S.get('folded'):
+   if (own or S.get('folded')) and not S.get('auf'):
     x0,z1=(.33,.90) if own else (fat*.85,.72)
     wl=S.get('wl',1.)
     for r,(k,l) in enumerate([(7,.66*wl),(7,.50*wl),(6,.34*wl),(5,.20)]):
      for i in range(k):q=i/(k-1);o=P(h*(x0+.03*r),.16-.36*q,z1-.02*r);d=unit((h*(.16+.5*max(0,sin(t))*walk),-.45-.45*q,-1));m.leaf(o,unit(d+V(h*.35,-.5,0)*(wl-1)),l+.14*q*wl,.11*wl**.5,[cs[0],mix(cs[0],cs[2],.5),cs[2],cs[2]][r],[cs[1],cs[1],mix(cs[2],cs[1],.6),cs[1]][r],(h,.1-.3*q,.25),-.06,.18,.85,peak=.6)
-   else:plume(m,P(h*fat*.62,.06,.78),h,t,cs,S.get('ws',1.),.42,.36,streak=S.get('streak'))
+   else:plume(m,P(h*.30,-.04,.88) if own else P(h*fat*.62,.06,.78),h,t,cs,S.get('ws',1.),.42,.36,streak=S.get('streak'))
    y=P(h*.12,-.02 if own else -.12,.20 if own else .34);e=V(y[0],y[1]+.05,.10 if own else y[2]-.22);m.loft([y,e],[.09,.045],c,10);ft=S.get('foot','f0a51c')
    for a in(-.55,0,.55,pi):d=V(sin(a),cos(a),-.30);m.loft([e,e+d*.14],[.036,.028],ft,7,SATIN);m.horn(e+d*.14,d+V(0,0,-.5),.08,.024,'3a2a26',None,(0,0,-.3),SATIN,6)
   T=S.get('train',.62)
