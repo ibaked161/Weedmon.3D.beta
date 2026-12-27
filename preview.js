@@ -3,12 +3,12 @@ const $=id=>document.getElementById(id),canvas=$('scene'),ctx=canvas.getContext(
 const clamp=(x,a,b)=>Math.max(a,Math.min(x,b)),{sin,cos,PI}=Math,rand=i=>MW.hash(i,53,18);
 const hero={x:111.5,y:126.5,dir:0,walk:0},fox={x:110.37,y:126.58,dir:0,walk:0},follow={x:111.5,y:125.54};
 let trail=[{...fox}],route=[],next=null,marker=null,tour=false,night=0,targetNight=0,mode=1,zoom=.8,goalZoom=.8,W,H,S,dpr,X,Y,last=0,prev=0,frames=0,autoScale=1.65,minimal=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const photo=(file,ext='webp')=>{const i=new Image();i.src=file+'.'+ext;return i},day=photo('town'),actors=photo('actors','webp?v=2'),mons=photo('mons','webp?v=2'),dark=photo('night');
+const photo=(file,ext='webp')=>{const i=new Image();i.src=file+'.'+ext;return i},day=photo('town'),actors=photo('actors','webp?v=19'),mons=photo('mons','webp?v=2'),dark=photo('night');
 const field=createField(Adventure,MW),treasureArt=photo('treasure');
 const land=createLandscape();
-const heightImage=photo("height","png"),shade=photo("shade","webp?v=2");
+const heightImage=photo("height","png"),shade=photo('shade','webp?v=19');
 let depths,gameplay=null,rooms=null;
-const wardrobe=photo('wardrobe'),evolved=photo('evolutions');
+const wardrobe=photo('wardrobe','webp?v=19'),evolved=photo('evolutions');
 let look=0,partnerKind=6;
 const shadows=new Map();
 function shadowFor(sheet){
@@ -22,6 +22,16 @@ function shadowFor(sheet){
   shadows.set(sheet,mask);
  }
  return shadows.get(sheet);
+}
+// Use the same outfit in the street, inside a building and in the dialogue.
+function npcFrame(i,local){
+ if(!local||!wardrobe.naturalWidth)return [actors,6,i];
+ const n=local.name;
+ if(local.role==='healer')return n.startsWith('Heilerin')?[actors,6,1]:[wardrobe,9,4];
+ if(local.role==='merchant')return n.startsWith('Händlerin')?[actors,6,2]:[wardrobe,9,5];
+ if(local.role==='elder')return n.startsWith('Bürgermeisterin')?[wardrobe,9,3]:[actors,6,0];
+ if(n==='Kind')return [actors,6,3];
+ return [wardrobe,9,/in$|Gelehrte/.test(n)?3:/Bauer|Schmied|Hirte/.test(n)?2:1];
 }
 function costume(choice,direction){
  if(choice&&wardrobe.naturalWidth)return [wardrobe,(choice-1)*3+direction];
@@ -370,9 +380,10 @@ function actor(m,t,ride){
  const mounted=isHero&&ride,pal=isFox?companion():isWild?pose(m.kind,m.moving,m.heading,m.size):null;
  // The resting poses look to the left, the walk cycles look to the right.
  const flip=!pal||isFox&&pal.walk!==undefined?m.dir===-1:isFox?(m.side??1)===1:pal.walk!==undefined?m.heading===-1:m.dir===-1;
- const phase=walking?Math.floor(m.walk*2)%8:0,dir=Math.abs(m.dir),row=isNPC?6:isFox?3+dir:dir,col=mounted?ride.col:pal?(pal.walk?Math.floor(m.walk*2)%8:minimal&&!walking?0:Math.floor(t*species[isFox?partnerKind:m.kind][3]+(m.phase||0))%8):isNPC?m.index:isFox&&!walking&&!minimal?Math.floor(t*3)%8:phase;
+ const npc=isNPC?npcFrame(m.index,m.local):null;
+ const phase=walking?Math.floor(m.walk*2)%8:0,dir=Math.abs(m.dir),row=isNPC?6:isFox?3+dir:dir,col=mounted?ride.col:pal?(pal.walk?Math.floor(m.walk*2)%8:minimal&&!walking?0:Math.floor(t*species[isFox?partnerKind:m.kind][3]+(m.phase||0))%8):isNPC?npc[2]:isFox&&!walking&&!minimal?Math.floor(t*3)%8:phase;
  const grown=isFox&&partnerKind===7;
- const [sheet,paintRow]=mounted?[ride.sheet,ride.row]:pal?[pal.sheet,pal.row]:isHero?costume(look,dir):grown?[evolved,4+dir]:[actors,row],lift=mounted?ride.lift:m.lift||0;
+ const [sheet,paintRow]=npc||(mounted?[ride.sheet,ride.row]:pal?[pal.sheet,pal.row]:isHero?costume(look,dir):grown?[evolved,4+dir]:[actors,row]),lift=mounted?ride.lift:m.lift||0;
  const cell=mounted?180:240,feet=mounted?.692:pal?pal.feet:.766;
  let size=mounted?4.7:pal?pal.size:isFox?(grown?2.54:2.16):isHero?2.83:m.small?1.83:2.31;
  const breathe=Math.sin(t*3.5+x)*.014;let tall=size*(1+(walking?0:breathe));

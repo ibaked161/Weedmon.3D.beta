@@ -98,11 +98,11 @@ gameplay=(()=>{
   }
   option('Trainer',select,()=>choice%2===0,()=>choice&2);
   option('Trainerin',select,()=>choice%2===1,()=>choice|1);
-  option('Waldgrün',colors,()=>choice<2,()=>choice&1);
+  option('Neon Scout',colors,()=>choice<2,()=>choice&1);
   option('Nachtblau',colors,()=>choice>=2,()=>choice|2);
   function refresh(){
    const [sheet,row]=costume(choice,0);
-   g.clearRect(0,0,320,320);g.drawImage(sheet,2,row*240+2,236,236,-52,-45,424,424);
+   g.clearRect(0,0,320,320);g.drawImage(sheet,2,row*240+2,236,236,-25,0,370,370);
    for(const [b,test] of buttons){
     b.setAttribute('aria-pressed',test());b.disabled=!wardrobe.naturalWidth;
    }
@@ -151,7 +151,8 @@ gameplay=(()=>{
   const n=local||MW.npcs[i];
   screen(local?local.home.label:n.id==='ruben'?'Aufgabe · '+titles[s.quest]:n.id==='jost'?'Silberfluss':'Sonnenruh',n.name);
   const row=box('box row portraitRow'),g=art(row);
-  g.drawImage(actors,i*240+2,6*240+2,236,236,0,0,120,120);
+  const [sheet,r,c]=npcFrame(i,local);
+  g.drawImage(sheet,c*240+2,r*240+2,236,236,0,0,120,120);
   const lines={
    ruben:['Zeig mir, was ihr zusammen könnt! Gewinnt drei Kämpfe gegen wilde Weedmons.','Wie viele Arten kennst du schon? Sammle vier verschiedene Weedmons.','Was für ein Team! Ihr habt euch die Pause am Silberfluss verdient.'][s.quest],
    lina:'Ich versorge alle deine Weedmons, auch die in der Reserve. Das kostet dich nichts.',
@@ -301,7 +302,7 @@ gameplay=(()=>{
    const won=s.badges.some(b=>b.key===gym.key);
    screen(gym.type+'-Arena · '+gym.town,gym.leader);
    const intro=box('box row captain');
-   art(intro,180).drawImage(ArenaArt.image('leaders'),gym.portrait*240+55,25,130,165,19,0,142,180);
+   art(intro,180).drawImage(ArenaArt.image('leaders'),gym.portrait*240+38,2,164,203,17,0,146,180);
    const bio=box('',intro);
    el('b','',won?'Bereit für eine Revanche?':'Drei Mons, ein Orden',bio);
    el('small','',won?'Deinen Orden hast du schon. Du kannst erneut EP und Taler verdienen.':'Besiege mein Team und hol dir den '+gym.type+'-Orden!',bio);

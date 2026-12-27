@@ -4,7 +4,7 @@ const ArenaArt=(()=>{
  const sources=new Map();
  function image(file){
   if(!sources.has(file)){
-   const img=photo(file);
+   const img=photo(file,file==='leaders'?'webp?v=19':'webp');
    sources.set(file,img);
    img.onerror=()=>{if(sources.get(file)===img)sources.delete(file)};
   }

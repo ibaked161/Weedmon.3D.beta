@@ -171,6 +171,8 @@ function createRooms(state,save,visit,drawMon,network){
   let sheet,row,col,size;
   if(human){
    [sheet,row]=costume(look,Math.abs(m.dir));col=path.length?Math.floor(m.walk*2)%8:0;size=2.83;
+  }else if(local&&id!==6){
+   [sheet,row,col]=npcFrame(id<2?id+1:3,local);size=local.name==='Kind'?1.83:2.42;
   }else if(id===6){
    sheet=ArenaArt.image('leaders');row=0;col=person.leader.portrait;size=2.68;
   }else{

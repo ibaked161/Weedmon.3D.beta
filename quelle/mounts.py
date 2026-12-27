@@ -2,11 +2,7 @@
 # blender -b -P mounts.py -- 0  (0..6)
 exec(open('model.py').read())
 kind=int(sys.argv[-1])
-actors=open('actors.py').read()
-exec(actors[actors.index('def pos('):actors.index('def fox(')])
-styles=[None]
-for hair,shirt,trim,hat in [('a54829','078779','ffb62e',None),('32243a','324196','58e8da','263177'),('432749','4243a5','75f3e5',None)]:
- styles.append(dict(hair=hair,shirt=shirt,trim=trim,pants='322c49',skin='f6b985',hat=hat,ponytail=not hat))
+exec(open('people.py').read())
 # Use separate namespaces so each model keeps its own face, eye and fur helpers.
 modelCode=open('mons.py').read()
 evoCode=open('evolutions.py').read()
@@ -21,7 +17,6 @@ cam.data.ortho_scale=60
 sc.cycles.samples=10
 sun.rotation_euler=Vector((.65,.5,-1)).to_track_quat('-Z','Y').to_euler()
 sky.inputs[1].default_value=1.2
-rider_add=add
 def rider_mesh(v,f,c,s=False):
  # Translate the seated pelvis to the saddle after applying actor proportions.
  raw([(x*.92,seatY+y*.92+.066*max(0,z-.9),seatZ+(z-.65)*.91) for x,y,z in v],f,c,s)
@@ -46,26 +41,7 @@ def body(v,f,c,s=False):
 mon['add']=evo['add']=body
 geometry=open('model.py').read()
 for ns in (mon,evo):exec(geometry[geometry.index('def box('):geometry.index('def render(')],ns)
-def seat(v,f,c,s=False):
- if pose and pose[0] is None:
-  pts=[]
-  for x,y,z in v:
-   # Knees forward, feet splayed around the flank. Keep the torso upright.
-   if leg and z<.68:
-    q=min(1,max(0,(.67-z)/.41))
-    x+=(.35 if x>0 else -.35)*q
-    y+=.22*q;z+=.086*q
-   pts.append((x,y,z))
-  v=pts
- rider_add(v,f,c,s)
-add=seat
-# Delimit the leg meshes in the shared character function.
-source=actors[actors.index('def character('):actors.index('def fox(')]
-source=source.replace('global pose','global pose,leg\n leg=True').replace(' z=.83+bob',' leg=False\n z=.83+bob')
-source=source.replace('palm=(h*.447,.049+k*.306,z-.219+abs(k)*.1)','palm=(h*.35,.363,z-.156)')
-exec(source)
 def render_pair():
- global leg
  if kind==0:evo['hain'](t,True)
  elif kind==1:mon['dragon'](t)
  elif kind==2:mon['guard'](t,4)
@@ -83,7 +59,7 @@ def render_pair():
    mon['pipe']((.38*h,.19,1),(h*1.52,.411,1.093+.54*sin(t)),.117,'aa2c26',.048)
  mon['b'](0,-.214,baseSeat,.45,.32,.14,'652d28')
  mon['b'](0,-.224,baseSeat+.058,.395,.292,.112,'ed9d39')
- character(.27*sin(t),styles[look])
+ character(.27*sin(t),looks[look],riding=True)
 for i in range(12):
  look=i//3;turn=[0,-pi/2,pi][i%3]
  for j in range(8):

@@ -2,23 +2,13 @@
 import sys
 if '--leaders' in sys.argv:
  exec(open('model.py').read())
- actors=open('actors.py').read()
- exec(actors[actors.index('def pos('):actors.index('def fox(')])
+ exec(open('people.py').read())
  setup(0,0,24,3,80,'leaders')
- sc.cycles.samples=16
+ sc.cycles.samples=20
  sky.inputs[1].default_value=1.28
- for j in range(8):
+ for j,style in enumerate(leaders):
   origin=((j-3.5)*3,.69/.77,0)
-  style=dict(skin=['e7ab73','bf8256','e6a988','d49362','ad683a','ecb589','f3bd9e','c38967'][j],hair=['683c27','e19755','462e68','2f2536','241d29','893f27','e4e6f4','40342c'][j],shirt=['308459','b62e26','5273b0','794229','b05e26','328b9d','257b93','583985'][j],pants='171931',trim='ffc145',ponytail=j%2==0,beard=j in [3,7])
-  if j==1 or j==5:style['hat']=style['shirt']
   character(0,style)
-  for a in [-1,1]:
-   ball(a*.332,.076,1.31,.168,.184,.076,'ffbe48',12)
-   if j%2==0:ball(a*.33,.164,1.691,.043,.039,.063,'ffcd64')
-  if j%2==0:
-   for a in [-1,0,1]:
-    box(.107*a,.279,2.053-.039*abs(a),.143,.051,.143,'ffc140',0,.785)
-   ball(0,.325,2.063,.059,.046,.069,'~13c5bf')
  render()
 else:
  exec(open('model.py').read())

@@ -123,7 +123,7 @@ Tippe auf das Dach oder die Tür. Deine Figur läuft zum Eingang. Im Haus bewegs
 Halte ein Symbol gedrückt oder wähle **Einstellungen → Apps anordnen**. Ziehe eine App an den Rand eines Symbols, um die Reihenfolge zu ändern, oder in seine Mitte für einen Ordner. Tippe auf den Ordnernamen, um ihn zu ändern. Ziehe eine App aus dem Ordner heraus, um sie wieder einzeln anzuzeigen. **Standard** setzt die Anordnung zurück.
 
 - **Einstellungen** bietet 17 Designs für die Apps und 19 Hintergründe für den Startbildschirm. Je fünf kosten Taler. Du siehst den Preis vor der Bestätigung. Käufe, Anordnung und Auswahl bleiben im lokalen Spielstand der Beta.
-- **Outfits** öffnet die Figurenauswahl mit Waldgrün und Nachtblau. **Reittiere** zeigt die Reit-, Schwimm- und Flugmöglichkeiten deines Teams.
+- **Outfits** öffnet die Figurenauswahl mit Neon Scout und Nachtblau. **Reittiere** zeigt die Reit-, Schwimm- und Flugmöglichkeiten deines Teams.
 - **Nachrichten** zeigt Hinweise von Ruben, Lina und der Arenaliga. **Erfolge** und **Statistik** zeigen deinen Fortschritt.
 - **Radar** führt dich über die Karte zu den Fundorten von wilden Mons in der Nähe. **Kamera** speichert einen Schnappschuss deiner Spielszene ohne die Menüleisten.
 - **Bonus** bietet jeden Tag eine Belohnung. Nach einem ausgelassenen Tag beginnt die Reihe von vorn. Am siebten Tag erhältst du 2.500 Taler und sechs Sternbonbons.
@@ -146,7 +146,7 @@ Die Beta nutzt im aktuellen Browser ausschließlich den lokalen Schlüssel `weed
 
 Die 3D-Modelle und die Beleuchtung wurden in Blender vorberechnet. Die Darstellung kombiniert gerenderte Hintergründe, eine Höhenkarte, Animationsbilder und bewegte Effekte. Die Wegsuche stammt aus der Spielversion 91d62e4.
 
-- `world.js` und `preview.js` übernehmen Karte, Steuerung und Darstellung. Die ursprünglichen Figuren bleiben in `actors.webp` mit der Schattenebene `shade.webp`. Spielstände enthalten keine Grafikdaten.
+- `world.js` und `preview.js` übernehmen Karte, Steuerung und Darstellung. Die neu modellierten Figuren stehen in `actors.webp` mit der Schattenebene `shade.webp`. Spielstände enthalten keine Grafikdaten.
 - `adventure.js` enthält die ausgewählten Regeln, Artenwerte und den Spielstand. `play.js` verbindet die Oberfläche mit der Szene, `play.css` gestaltet die Dialoge.
 - `evolution.js` zeichnet die Verwandlung. `evolutions.webp` enthält vier animierte Porträts und drei Laufzyklen für Hainfenn mit je acht Bildern.
 - `landscape.js` setzt den Boden und die Schatten in Abschnitten von 8 × 8 Feldern zusammen. Der Cache hält maximal 40 dieser Bilder. Bäume und Gebäude werden gemeinsam mit den Figuren nach Tiefe sortiert. Baumkronen vor deiner Figur, dem Weg vor dir, Truhen und wilden Mons werden weich ausgeblendet. In Sonnenruh sind Bäume und Häuser Teil eines fertigen Bildes. Dort zeichnet `preview.js` den Boden aus `landscape.js` weich über die Stelle, die deine Figur oder deinen Begleiter verdeckt. Die Grafiken liegen in `ground.webp`, `landscape.webp` und `dusk.webp`.
@@ -167,6 +167,7 @@ Die 3D-Modelle und die Beleuchtung wurden in Blender vorberechnet. Die Darstellu
 - `node quelle/arena.art.test.cjs` prüft mit `@napi-rs/canvas` alle 152 Posen der Gegner und acht Porträts.
 - `node quelle/arena.mobile.test.cjs` testet die Reise zu Smilla und Juna, den ersten Orden, Neuladen, Teamwechsel und Rückkampf in Chromium.
 - `quelle/` enthält die Modell-, Szenen- und Hilfsdateien.
+- `node quelle/people.art.test.cjs` prüft die Ränder der Laufbilder und der zwölf Bewohner.
 - `node quelle/check.cjs` prüft Wege, Grafikdateien und die Trennung von Darstellung und Speicherung.
 - `node quelle/adventure.test.cjs` prüft Kampf, Fangen, Erfahrung, Aufgaben, Handel und Speicherfehler.
 - `node quelle/mobile.test.cjs` testet die Touch-Bedienung mit Playwright und Chromium. Optional gibt `CHROMIUM` den Pfad zum Browser an.
@@ -190,6 +191,12 @@ python3 walk.py            # alle Formen
 python3 walk.py glutdrak   # eine einzelne Form
 ```
 
+### Figuren aus dem Original
+
+Die vier Trainer-Varianten und 20 weitere Figuren sind in `quelle/people.py` modelliert. Der ursprüngliche Neon Scout belegt die beiden bisherigen grünen Outfitplätze. Die Nummern für Trainer und Trainerin sowie Nachtblau bleiben erhalten. Die Spielfigur nutzt dieselben Modelle auf den sieben Reit-, Schwimm- und Flugaufnahmen. Acht Laufphasen pro Richtung werden in Blender gerendert. Die linke Seite entsteht durch Spiegeln im Spiel.
+
+`gallery.py` speichert alle Figuren als bearbeitbare Blender-Szene. Jede Figur hat getrennte Objekte für Kopf, Hals, Kleidung, Arme und Beine. Die Posen entstehen per Skript. Die Szene enthält kein Skelett.
+
 ### Grafiken erzeugen
 
 Aus `quelle/` mit Blender und ImageMagick ausführen. Die Kamera und die Grundformen verwenden dieselben Einstellungen wie die Außenwelt.
@@ -199,14 +206,10 @@ blender -b -P treasure.py
 magick /tmp/treasure.png -blur 0x.42 -modulate 101,116,100 -quality 94 ../treasure.webp
 blender -b -P young.py
 magick /tmp/young.png -blur 0x.42 -modulate 101,116,100 -quality 94 ../young.webp
-for i in 0 1 2 3 4 5 6; do
-  blender -b -P mounts.py -- "$i"
-  magick "/tmp/mount$i.png" -blur 0x.42 -modulate 101,116,100 -quality 92 "../mount$i.webp"
-done
+sh render-people.sh
+blender -b -P gallery.py -- /tmp/Weedmon.blend
 blender -b -P arena.py
 magick /tmp/room6.png -blur 0x.42 -modulate 101,116,100 -quality 94 ../room6.webp
-blender -b -P arena.py -- --leaders
-magick /tmp/leaders.png -blur 0x.42 -modulate 101,116,100 -quality 95 ../leaders.webp
 for i in 0 1 2; do
   blender -b -P rivals.py -- "$i"
   magick "/tmp/rivals$i.png" -blur 0x.42 -modulate 101,116,100 -quality 94 "../rivals$i.webp"
@@ -218,8 +221,6 @@ blender -b -P ground.py
 magick /tmp/ground.png -blur 0x.42 -modulate 101,116,100 -quality 96 ../ground.webp
 blender -b -P evolutions.py
 magick /tmp/evolutions.png -blur 0x.42 -modulate 101,116,100 -quality 96 ../evolutions.webp
-blender -b -P actors.py -- --wardrobe
-magick /tmp/wardrobe.png -blur 0x.47 -modulate 101,116,100 -quality 93 ../wardrobe.webp
 for i in 0 1 2 3 4 5; do
   blender -b -P rooms.py -- "$i"
   magick "/tmp/room$i.png" -blur 0x.44 -modulate 101,112,100 -quality 91 "../room$i.webp"

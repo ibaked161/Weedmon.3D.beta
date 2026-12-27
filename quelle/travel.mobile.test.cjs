@@ -21,7 +21,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
    assert.deepEqual((await state()).position,[x,y]);
   };
   const frame=async (page,speed)=>{
-   await p.waitForFunction(n=>gameplay.travel.frame(1)?.sheet.src.endsWith('mount'+n+'.webp'),page);
+   await p.waitForFunction(n=>new URL(gameplay.travel.frame(1)?.sheet.src||'/',location.href).pathname==='/mount'+n+'.webp',page);
    assert.equal(await p.evaluate(()=>gameplay.travel.speed()),speed);
   };
   const encounter=async expr=>{
