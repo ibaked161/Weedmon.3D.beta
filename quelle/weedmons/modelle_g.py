@@ -195,7 +195,7 @@ def gipfelbock(t,walk=0):
  S=dict(c='f0e4d4',belly='fbf2e6',muzzle='fdf6ee',p2='5a463c',claw='4a3a36',toe='hoof',leg=.50,fat=.27,long=.44,neck=.38,head=.255,snout=.15,nose=.42,lw=.105,ears='side',ek=1.0,ec='f0e4d4',ei='e89890',eye='d8a018',ruff=('f0e4d0','ffffff',.33),nosec='c87870',tail=None,jaw=.25,fang=.0,coat='fur',fl=1.0)
  m=quad(S)(t,walk);hr=.255;z0=.50+.27*.85;b=.012*sin(t);H=V(0,.44+.10+.38*.35,z0+.04+.06+.38+hr*.35+b);c0,c1='5a4636','a08a70'
  for h in(-1,1):
-  q=L01(46);p=H+V(h*.10,.0,.17);K=[p+V(h*(.10*u+.34*u*u),-(.44-.12*u)*(1-cos(5.6*u))*(1-.18*u),(.46-.20*u)*sin(5.6*u)+.20*sin(min(1,u*1.6)*pi/2)) for u in q];m.loft(K,[.145*(1-u*.76)*(1+.13*(i%4==0)-.05*(i%4==2)) for i,u in enumerate(q)],[mix(c0,c1,.5+.5*cos(i*1.571)) for i,u in enumerate(q)],14,SATIN)
+  q=L01(46);p=H+V(h*.10,.0,.17);e=.52 if RIDE[0] else 1;K=[p+V(h*(.10*u+.34*u*u)*(2-e),-e*(.44-.12*u)*(1-cos(5.6*u))*(1-.18*u),e*(.46-.20*u)*sin(5.6*u)+e*.20*sin(min(1,u*1.6)*pi/2)) for u in q];m.loft(K,[(.145 if e==1 else .095)*(1-u*.76)*(1+.13*(i%4==0)-.05*(i%4==2)) for i,u in enumerate(q)],[mix(c0,c1,.5+.5*cos(i*1.571)) for i,u in enumerate(q)],14,SATIN)
   for f,dyn in((.44-.12,0 if h<0 else pi),(-.44-.02,pi if h<0 else 0)):
    dy,dz=step(t,walk,dyn);x=h*(.27*.62+.025)
    for r_ in range(2):

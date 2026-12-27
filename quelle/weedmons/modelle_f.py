@@ -1,5 +1,6 @@
 """The last forms of the first generation. Each has a build of its own; three start from a kit body."""
 from modelle_e import *
+from modelle_a import RIDE
 from baukasten import noise
 from scipy.interpolate import CubicSpline
 def kurve(pts,rs,n=40):
@@ -147,7 +148,7 @@ def felsbock(t,walk=0):
  S=dict(c='f2e8dc',belly='fbf4ea',muzzle='fdf6ee',p2='5a463c',paint=lambda v,n,c,H,r:blend(c,np.maximum.reduce([(q-np.hypot(v[:,1]-y,(v[:,2]-z)*1.1)+.018*np.sin(v[:,1]*60)*np.cos(v[:,2]*50))*40*(np.abs(n[:,0])>.15) for y,z,q in((-.30,.72,.085),(-.08,.66,.070),(.10,.76,.060),(-.18,.52,.050),(-.42,.56,.055))]),'a89c90'),claw='4a3a36',toe='hoof',leg=.40,fat=.235,long=.36,neck=.30,head=.27,snout=.12,nose=.44,lw=.095,ears='side',ek=.95,ec='f2e8dc',ei='e89890',eye='f0b01c',tail=None,ruff=('f6eee0','ffffff',.30),nosec='4a3430',fang=.0,coat='samt')
  m=quad(S)(t,walk);hr=.27;b=.012*sin(t);H=V(0,.36+.10+.30*.35,.40+.235*.85+.04+.06+.30+hr*.35+b)
  for h in(-1,1):
-  q=L01(34);p=H+V(h*.10,.0,.19);K=[p+V(h*(.08*u+.26*u*u),-.36*(1-cos(4.1*u))*(1-.10*u),.42*sin(4.1*u)*(1-.12*u)+.16*sin(min(1,u*1.6)*pi/2)) for u in q];m.loft(K,[.118*(1-u*.74)*(1+.10*(i%3==0)) for i,u in enumerate(q)],[mix('5e4a3c','907860',.5+.5*sin(i*2.09)) if i<30 else mix('5a463a','3a2c26',(i-29)/4) for i,u in enumerate(q)],14,SATIN)
+  q=L01(34);p=H+V(h*.10,.0,.19);e=.56 if RIDE[0] else 1;K=[p+V(h*(.08*u+.26*u*u)*(2-e),-.36*e*(1-cos(4.1*u))*(1-.10*u),.42*e*sin(4.1*u)*(1-.12*u)+.16*e*sin(min(1,u*1.6)*pi/2)) for u in q];m.loft(K,[(.118 if e==1 else .088)*(1-u*.74)*(1+.10*(i%3==0)) for i,u in enumerate(q)],[mix('5e4a3c','907860',.5+.5*sin(i*2.09)) if i<30 else mix('5a463a','3a2c26',(i-29)/4) for i,u in enumerate(q)],14,SATIN)
  T=Skin(.03);T.blob((.03*sin(t),-.66,.76),(.18,.19,.20),'f2e8dc');m.skin(T,h=.026,kind=SATIN);coat(m,1100,.11,.06,.12,(0,-.25,1),.25,base=.94,dark=.05)
  m.scale=.98;m.cy=-.08;m.view=(1.02,-.30,PITCH);return m
 

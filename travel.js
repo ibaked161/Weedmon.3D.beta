@@ -11,7 +11,7 @@ const depth={wellenhai:.45,brandungsmanta:.35,schaumrochen:.35,narwalkoenig:.4,m
 const travelNames={land:'Reiten',swim:'Schwimmen',fly:'Fliegen'};
 const skills=id=>Object.keys(rides).filter(k=>Object.hasOwn(rides[k],id));
 function createTravel({s,screen,button,box,el,art,name,drawMon,save,close,team}){
- const quick=$('mount'),assets=new Map();
+ const quick=$('mount'),assets=new Map(),failed=new Map();
  const available=k=>s.team.filter(m=>m.hp>0&&Object.hasOwn(rides[k],m.id));
  const pick=k=>available(k).find(m=>m.id===s.riders[k])||available(k)[0];
  const canFly=(x,y)=>s.badges.length>=4&&!MW.isCave(x,y)&&!!pick('fly');
@@ -23,12 +23,13 @@ function createTravel({s,screen,button,box,el,art,name,drawMon,save,close,team})
  const following=(x,y)=>s.ride!=='fly'&&canFly(x,y)&&(s.ride==='land'||!pick('land'))?'fly':!s.ride&&pick('land')?'land':null;
  function sheet(page){
   if(!assets.has(page)){
-   const img=photo('mount'+page,'webp?v=22');
+   const img=photo('mount'+page,'webp?v=23');
    assets.set(page,img);
-   img.onerror=()=>{assets.delete(page);message('Reitbild fehlt. Öffne Reittiere zum erneuten Laden.')};
+   img.onerror=()=>{assets.delete(page);failed.set(page,performance.now());if(inUse().includes(page))message('Reitbild fehlt. Öffne Reittiere zum erneuten Laden.')};
   }
   return assets.get(page);
  }
+ const inUse=()=>[current&&rides[s.ride][current.id],swimmer&&rides.swim[swimmer.id]];
  function refresh(x,y){
   swimmer=pick('swim');
   if(s.ride==='fly'&&!canFly(x,y)||s.ride==='land'&&!pick('land')||!['land','fly'].includes(s.ride))s.ride=null;
@@ -36,11 +37,12 @@ function createTravel({s,screen,button,box,el,art,name,drawMon,save,close,team})
   mode=s.ride==='fly'?'fly':swimmer?'swim':'walk';
   if(current)sheet(rides[s.ride][current.id]);
   if(swimmer)sheet(rides.swim[swimmer.id]);
+  // Fetch the picture for the next tap on the paw ahead, so that you mount without a pause.
+  const k=following(x,y),ahead=k&&rides[k][carrier(k).id],used=[...inUse(),ahead];
+  if(k&&!(performance.now()-failed.get(ahead)<30000))sheet(ahead);
   // Every sheet takes about 12 MB once decoded. Keep the latest ones only.
-  const used=[current&&rides[s.ride][current.id],swimmer&&rides.swim[swimmer.id]];
   for(const page of assets.keys()){if(assets.size<=4)break;if(!used.includes(page))assets.delete(page)}
   quick.hidden=!current&&!pick('land')&&!canFly(x,y);
-  const k=following(x,y);
   quick.setAttribute('aria-label',k?travelNames[k]+' mit '+name(carrier(k)):s.ride==='fly'?'Landen':'Absteigen');
   quick.classList.toggle('mounted',!!current);
  }
