@@ -72,8 +72,8 @@ function snapshot(name){
   assert(p.some(x=>x>0));elements.forward.onclick();
  }
  assert.equal(run('selected'),6);elements.back.onclick();assert.equal(run('selected'),5);
- elements.close.onclick();elements.night.onclick();run('move(1);draw(1.7)');snapshot('nacht');
- elements.day.onclick();elements.walk.onclick();
+ elements.close.onclick();run('gameHour=()=>23;move(1);move(1);draw(1.7)');assert.equal(run('night'),1);snapshot('nacht');
+ run('gameHour=()=>12');elements.walk.onclick();
  run('for(let i=0;i<400;i++)move(.05);draw(5)');snapshot('bridge');
  assert.equal(run('hero.x'),141.5);
  elements.walk.onclick();run('for(let i=0;i<400;i++)move(.05);draw(10)');

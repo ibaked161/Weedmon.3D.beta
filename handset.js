@@ -64,6 +64,7 @@ const COSMETICS=[
  Object.assign(actions,{settings,stats,ach:achievements,radar,msg:messages,daily,cam:camera});
  const dialog=$('play'),content=$('content'),defaults=apps.map(a=>a[0]);
  const prefs=s.phone=s.phone&&typeof s.phone==='object'&&!Array.isArray(s.phone)?s.phone:{};
+ if([0,1,2].includes(prefs.graphics))setGraphics(prefs.graphics);
  const price=id=>COSMETICS.find(c=>c.id===id)?.price||0;
  prefs.owned=Array.isArray(prefs.owned)?COSMETICS.filter(c=>prefs.owned.includes(c.id)).map(c=>c.id):[];
  const owns=id=>!price(id)||prefs.owned.includes(id);
@@ -222,6 +223,15 @@ const COSMETICS=[
  function settings(){
   page('Einstellungen',home,s.gold+' Taler');
   button('Apps anordnen',()=>{editing=true;render()},'wide');
+  el('div','caption','🖥️ Grafik');
+  const quality=box('grid quality');
+  for(const [n,label,hint] of [[0,'Sparsam','Schont den Akku'],[1,'Auto','Passt sich an'],[2,'Fein','Mehr Details']]){
+   const b=button(label,()=>{
+    const scroll=content.scrollTop;
+    prefs.graphics=n;setGraphics(n);save();settings();content.scrollTop=scroll;
+   },'',quality);
+   b.dataset.mode=n;b.setAttribute('aria-pressed',mode===n);el('small','',hint,b);
+  }
   for(const [list,label] of [[THEMES,'🎨 Handy-Design'],[WALLS,'🖼️ Hintergrund']]){
    el('div','caption',label);
    const area=box('design-grid');

@@ -119,16 +119,16 @@ function resize(){
 }
 window.addEventListener('resize',resize);
 let infoTimer;function message(s,t=2600){clearTimeout(infoTimer);$('tip').textContent=s;$('tip').classList.remove('hide');infoTimer=setTimeout(()=>{$('tip').classList.add('hide')},t)}
-function quiet(){clearTimeout(infoTimer);$('tip').classList.add('hide');$('panel').hidden=true;$('tune').setAttribute('aria-expanded','false')}
-function setTime(n){
- if(n&&!(dark.complete&&dark.naturalWidth)){message('Nachtansicht wird geladen …');dark.decode().then(()=>setTime(1)).catch(()=>message('Nachtansicht konnte nicht geladen werden.'));return}
- quiet();targetNight=n;$('day').setAttribute('aria-pressed',!n);$('night').setAttribute('aria-pressed',!!n)
-}
-$('night').onclick=()=>setTime(1);$('day').onclick=()=>setTime(0);
+function quiet(){clearTimeout(infoTimer);$('tip').classList.add('hide')}
+// The clock of the main game: a day lasts 24 minutes. Dusk starts at 18, night at 21,
+// dawn at 4 and the day at 7 o'clock. Both games therefore share the same time of day.
+function gameHour(){return Date.now()/60000%24}
+function darkness(h=gameHour()){return h>=21||h<4?1:h>=18?(h-18)/3:h<7?(7-h)/3:0}
+dark.onerror=()=>{setTimeout(()=>{dark.src='night.webp?retry='+Date.now()},9000)};
+function updateLight(){if(dark.complete&&dark.naturalWidth)targetNight=Math.round(darkness()*90)/90}
+function setGraphics(n){mode=n;resize()}
 function scale(k){goalZoom=clamp(goalZoom*k,.68,1.96);$('minus').disabled=goalZoom<=.681;$('plus').disabled=goalZoom>=1.959}
 $('plus').onclick=()=>scale(1.25);$('minus').onclick=()=>scale(.8);
-$('tune').onclick=()=>{const show=$('panel').hidden;quiet();$('panel').hidden=!show;$('tune').setAttribute('aria-expanded',show)};
-document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{mode=+b.dataset.mode;document.querySelectorAll('[data-mode]').forEach(e=>e.setAttribute('aria-pressed',e===b));resize()});
 // Reihenfolge im Atlas mons.webp, anschließend der Begleiter aus actors.webp.
 const species=[
  ['Glutdrak','Feuer','Sein Rückenkamm lodert so hell, dass er nachts den Weg leuchtet.',8,'#ffb17a'],
@@ -318,7 +318,7 @@ function belowBar(y){
  }
  return false;
 }
-canvas.addEventListener('pointerdown',e=>{if(!$('panel').hidden){quiet();return}if(!e.isPrimary||!S||belowBar(e.clientY))return;
+canvas.addEventListener('pointerdown',e=>{if(!e.isPrimary||!S||belowBar(e.clientY))return;
  if(rooms?.active){rooms.tap(e.clientX,e.clientY);return}
  const u=(e.clientX-X)/S,v=(e.clientY-Y)/S,d=land.hit(u,v);
  if(d&&gameplay){gameplay.explore(d);return}
@@ -358,7 +358,7 @@ function move(dt){
   if(arrival){const done=arrival;arrival=null;done()}
  }
  follow.x+=(hero.x-follow.x)*(1-Math.exp(-dt*9));follow.y+=(hero.y-.96-follow.y)*(1-Math.exp(-dt*9));
- zoom+=(goalZoom-zoom)*Math.min(1,dt*11);night+=clamp(targetNight-night,-dt*1.65,dt*1.65);
+ zoom+=(goalZoom-zoom)*Math.min(1,dt*11);updateLight();night+=clamp(targetNight-night,-dt*.8,dt*.8);
  let label=tour?'Anhalten':!onSquare()?'Weltkarte':hero.x>130?'Zum Dorf':'Zur Brücke';if($('route').textContent!==label)$('route').textContent=label;
  label=locationName();if($('place').textContent!==label)$('place').textContent=label;
 }
@@ -474,11 +474,11 @@ document.addEventListener('visibilitychange',()=>{last=0;prev=performance.now();
  if(gameplay?.fast.active){gameplay.fast.tick(now);return}
  if($('play').open){gameplay?.animate(now);return}
  if(dex.open){showPose(now);return}
- const busy=rooms?.moving||next||route.length||Math.abs(zoom-goalZoom)>.002||targetNight!==night;
+ const busy=rooms?.moving||next||route.length||Math.abs(zoom-goalZoom)>.002||Math.abs(targetNight-night)>.03;
  const hz=busy?[30,60,60][mode]:minimal?8:[15,24,30][mode];
  if(now-last<1000/hz-1.2)return;
  let dt=last?Math.min(.5,(now-last)/1000):0;last=now;
  do{move(Math.min(.05,dt));dt-=.05}while(dt>0);draw(minimal?0:now/1000);frames++;
- if(now-prev>1250){let fps=Math.round(frames*1000/(now-prev));if(!$('panel').hidden)$('fps').textContent=fps+' FPS · '+canvas.width+' × '+canvas.height+' px';
+ if(now-prev>1250){let fps=Math.round(frames*1000/(now-prev));
  if(busy&&mode===1&&fps<26&&dpr>.65&&prev>0){autoScale=Math.max(.65,dpr-.22);resize();draw(minimal?0:now/1000)}prev=now;frames=0}
 }
