@@ -158,3 +158,4 @@
 .themed #cloudAsk .main{background:var(--accent);color:var(--on-accent)}
 #play .rank-join{margin-top:10px}
 #play .cloud-hint{margin-top:12px}
+#play #openCloud{flex-direction:column;gap:3px}
