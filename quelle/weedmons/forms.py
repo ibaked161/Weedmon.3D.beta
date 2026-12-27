@@ -128,7 +128,7 @@ class Model:
   d=unit(d);N=V(normal);N=unit(N-d*np.dot(N,d));x=np.cross(d,N);v=[];cc=[]
   for i in range(steps+1):
    s=i/steps;q=s/peak if s<peak else (1-s)/(1-peak);wd=w*max(.012,sin(q*pi/2)**.85)
-   o=V(p)+d*l*s+N*curl*l*(s*s)+x*side*l*s*s;k=mix(c,tip or c,s)
+   o=V(p)+d*l*s+N*curl*l*(s*s)+x*side*l*s*s;k=mix(c,c if tip is None else tip,s)
    for j in (-1,-.55,0,.55,1):
     v.append(o+x*wd*j+N*(abs(j)*wd*fold-wd*.05));cc.append(k*(vein if j==0 else 1-.10*abs(j)))
   f=[(i*5+j,i*5+j+1,i*5+j+6,i*5+j+5) for i in range(steps) for j in range(4)]
