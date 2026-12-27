@@ -396,7 +396,7 @@ gameplay=(()=>{
   playEvolution(g,from,into,drawMon,finish,()=>{
    $('heading').textContent=name({id:into})+(preview?'':' ist da!');
    notice.textContent=name({id:from})+' → '+name({id:into})+' · '+A.stats[into][4];
-   finish.textContent=preview?'Zurück zu Mons':'Zum Team';finish.onclick=done;
+   finish.textContent=preview?'Zurück':'Zum Team';finish.onclick=done;
   });
  }
  function collector(){
@@ -469,6 +469,6 @@ gameplay=(()=>{
  rooms=createRooms(s,save,visit,drawMon,network);
  const fast=createFastTravel({s,network,save,screen,close,button,el,box});
  const online=createOnline({s,save,values:()=>onlineValues(s)});
- const phone=createPhone({online,s,fast,travel,customize,save,screen,close,el,box,button,art,drawMon,health,vitals,name,objective,titles,resting});
+ const phone=createPhone({online,showEvolution,s,fast,travel,customize,save,screen,close,el,box,button,art,drawMon,health,vitals,name,objective,titles,resting});
  return {fast,travel,ready,save,explore,challenge,hint,tapHint,resting,talk,animate,phone};
 })();

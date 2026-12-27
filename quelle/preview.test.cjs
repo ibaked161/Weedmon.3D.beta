@@ -72,7 +72,7 @@ function snapshot(name){
  }
  // The newer forms load separate sheets. Decode each before its first draw on the native canvas.
  await run('Promise.all(Adventure.ids.map((_,k)=>restingSheet(k)[0].decode()))');
- elements.browse.onclick();
+ run('showMon(selected)');
  const count=run('Adventure.ids.length');
  assert.equal(run('species.length'),count);
  for(let i=0;i<count;i++){

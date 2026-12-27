@@ -104,7 +104,7 @@ Sturmfalke kommt unter anderem auf Wiesen vor, Flockenrobbe im Schneefeld und am
 | Basaltir | 14 | Basaltiron | Kristallstoß |
 | Jadeos | 14 | Jadeoson | Kristallstoß |
 
-Unter **Mons → Entwicklung ansehen** kannst du dir die Verwandlung einer Grundform oder ihrer Entwicklung jederzeit ansehen. Die Vorschau verändert weder den Spielstand noch das Bestiarium.
+Unter **Handy → Bestiarium → Entwicklung ansehen** kannst du dir die Verwandlung einer Grundform oder ihrer Entwicklung jederzeit ansehen. Die Vorschau verändert weder den Spielstand noch das Bestiarium.
 
 Ein Stern am **Team** zeigt, dass ein Mon bereit ist. Tippe nach einem Sieg oder Fang oder in der Teamliste auf **Entwickeln**. Das geht auch in der Reserve und mit Mons aus älteren Spielständen. Du kannst die Werte vergleichen und mit **Später** zurückkehren. **Jetzt entwickeln** ist endgültig. Das Spiel speichert die neue Form vor der Animation. Level und EP bleiben erhalten, die KP werden anteilig umgerechnet. Ist Hainfenn dein aktives Mon, folgt es dir durch die Welt.
 
@@ -133,7 +133,7 @@ Halte ein Symbol gedrückt oder wähle **Einstellungen → Apps anordnen**. Zieh
 - **Bonus** bietet jeden Tag eine Belohnung. Nach einem ausgelassenen Tag beginnt die Reihe von vorn. Am siebten Tag erhältst du 2.500 Taler und sechs Sternbonbons.
 
 - **Karte** zeigt die Umgebung und deinen Standort in Türkis. In Sonnenruh kannst du zwischen der lokalen Übersicht, dem Dorf, dem Fluss und der Weltkarte wechseln. Tippe auf die Karte oder auf einen der acht Orte und starte den Weg. Bei einem Haus geht die Figur automatisch hinein. Das funktioniert auch von einem anderen Haus aus. „Anhalten“ pausiert die Route, „Weiter“ setzt sie fort und „×“ entfernt das Ziel. Nach dem Neuladen kannst du deinen Weg fortsetzen.
-- **Bestiarium** zeigt Laubfenn, deine entwickelten Formen und alle wilden Arten, gegen die du schon gekämpft hast. Tippe auf einen Eintrag, um Werte, Attacken, Typvorteile und Fundorte zu sehen. Die Fundorte öffnen die Karte. Unter „Mons“ kannst du weiterhin alle 32 Formen ansehen.
+- **Bestiarium** zeigt Laubfenn, deine entwickelten Formen und alle wilden Arten, gegen die du schon gekämpft hast. Tippe auf einen Eintrag, um Werte, Attacken, Typvorteile und Fundorte zu sehen. Die Fundorte öffnen die Karte. Die Verwandlung kannst du dir dort als Vorschau ansehen.
 - **Items** öffnet die Tasche und zeigt dein Geld, deine Steine und Heiltränke. Tippe bei einem verletzten Mon im Team oder in der Reserve auf die KP-Schaltfläche. Ein Trank heilt 40 % der maximalen KP, mindestens 25. Bei 0 KP hilft Lina.
 - **Schatzsuche** zeigt nahe Truhen, Hindernisse und passende Mons in deinem Team.
 - **Schnellreise** zeigt bekannte Heilhäuser und Wege zu neuen Zielen.

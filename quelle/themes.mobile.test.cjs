@@ -43,7 +43,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
    assert.equal(await css('#content','backgroundColor'),bg);
    await p.tap('#leave');assert.notEqual(await css('.place','backgroundColor'),plain[1]);
    await p.tap('#team');assert.equal(await css('#play','backgroundColor'),bg,id);assert.equal(await css('#play','backgroundImage'),'none');await note(id,'team');await p.tap('#leave');
-   await p.tap('#browse');assert.equal(await css('#dex','backgroundColor'),bg,id);await note(id,'dex');await p.tap('#close');
+   await p.evaluate(()=>showMon(selected));assert.equal(await css('#dex','backgroundColor'),bg,id);await note(id,'dex');await p.tap('#close');
    await open();
   }
   assert.deepEqual(weak,[]);

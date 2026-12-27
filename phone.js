@@ -1,7 +1,7 @@
 'use strict';
 // The phone shares the team's dialog. The map projects the same orthographic
 // image as preview.js, including the vertical foreshortening of the ground.
-function createPhone({s,fast,travel,customize,save,screen,close,el,box,button,art,drawMon,health,vitals,name,objective,titles,resting,online}){
+function createPhone({s,fast,travel,customize,save,screen,close,el,box,button,art,drawMon,health,vitals,name,objective,titles,resting,online,showEvolution}){
  const A=Adventure,back=$('appBack'),trip=$('trip'),resume=$('resume');
  const places=MW.houses.map((h,i)=>({...h.door,house:i,label:['Heilhaus','Laden','Westhaus','Bei Theo','Südhaus','Ankauf'][i]}));
  const ruben={x:112,y:125,label:'Ruben'},bridge={x:141,y:127,label:'Silberflussbrücke'};
@@ -231,6 +231,7 @@ function createPhone({s,fast,travel,customize,save,screen,close,el,box,button,ar
   el('small','','Anfällig für '+types(other=>A.factor(other,m)>1),stats);
   if(skills(id).length)el('small','',skills(id).map(k=>travelNames[k]).join(' · '),stats);
   const line=A.lines[id],base=A.previous[id];
+  if(line||base)button('Entwicklung ansehen',()=>showEvolution(base||id,true,()=>detail(id)),'wide').id='watchEvo';
   if(line){
    if(known(line.into))button('Ab Level '+line.level+' → '+name({id:line.into}),()=>detail(line.into),'wide');
    else el('p','guideHint','Entwicklung ab Level '+line.level);

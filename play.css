@@ -10,7 +10,7 @@
 #play small{display:block;color:#c2dcd0;font-size:12px}
 #play #eyebrow,.caption{color:#ffdf92;text-transform:uppercase;font-size:10px;font-weight:800;letter-spacing:1.55px}
 #play button,#dex #challenge{border:1px solid #ffffff27;background:#ffffff10;border-radius:16px;min-height:44px;height:auto;padding:8px 12px;line-height:1.2}
-#play button:hover{background:#ffffff24}
+@media(hover:hover) and (pointer:fine){#play button:not(.main):hover{background:#ffffff24}}
 #play #leave{font-size:26px;padding:0;min-width:44px;border-radius:50%}
 #play .main,#dex #challenge{background:linear-gradient(#ffe69e,#f6c971);color:#203632;box-shadow:0 2px 6px #00191236;border-color:#fff1b1}
 #dex #challenge{width:100%;margin-top:10px}
@@ -55,14 +55,13 @@
 .creator .grid+.grid button+button:before{background:#3740a6}
 .inside #base,.inside #sun,.inside #evening{display:none}
 .inside{background:radial-gradient(ellipse at 50% 49%,#386456,#132e31 72%)}
-.inside #browse{top:max(env(safe-area-inset-top),18px)}
 .inside #team{left:auto;right:132px;top:max(env(safe-area-inset-top),18px)}
 .inside .place strong{font-size:16px}
 #interact{color:#ffdf92}
-@media(max-width:520px){.inside #team{right:111px}.inside #team,.inside #browse{padding:0 11px}.inside .place .mark{display:none}.inside .place{padding:5px 12px}}
-@media(max-width:345px){.inside #team svg,.inside #browse svg{display:none}.inside #team{right:82px}}
-@media(max-height:460px){.inside #team,.inside #browse{top:8px}.inside #indoors{left:auto;right:8px;transform:none;flex-direction:column}.inside #indoors .line{display:none}}
-#phone{position:absolute;top:calc(max(env(safe-area-inset-top),18px) + 63px);left:50%;transform:translateX(-50%);padding:0 15px;color:#ffdf92}
+@media(max-width:520px){.inside #team{right:118px}.inside #team,.inside #phone{padding:0 11px}.inside .place .mark{display:none}.inside .place{padding:5px 12px}}
+@media(max-width:345px){.inside #team svg,.inside #phone svg{display:none}.inside #team{right:86px}}
+@media(max-height:460px){.inside #team{top:8px}.inside #indoors{left:auto;right:8px;transform:none;flex-direction:column}.inside #indoors .line{display:none}}
+#phone{position:absolute;top:calc(max(env(safe-area-inset-top),18px) + 63px);right:18px;padding:0 15px;color:#ffdf92}
 .inside #trip{display:none}
 #trip{display:flex;position:absolute;left:50%;transform:translateX(-50%);bottom:max(20px,calc(env(safe-area-inset-bottom) + 6px));align-items:center;max-width:96vw}
 #trip button{font-size:13px;white-space:nowrap}#resume{padding-left:12px}
@@ -88,11 +87,10 @@
 .dexStats b,.supply b{font-size:19px;color:#ffe4a0}
 .supply span{margin-right:5px;color:#90d9ff}.super span{color:#f5ba66}.potions span{color:#fa9180}
 #play .dose:not(:disabled){background:#aee6c7;color:#123632}
-@media(max-width:520px){#phone{top:calc(max(env(safe-area-inset-top),18px) + 57px);padding:0 12px}}
-@media(max-width:350px){#phone,#team,#browse{font-size:13px;padding:0 10px}#play .supply small{font-size:11px}#play .guideGrid button{font-size:12px}.phoneUser b{font-size:16px}#play .phoneUser canvas{width:50px;height:50px}.phoneUser{padding:9px}}
+@media(max-width:520px){#phone{right:10px;top:calc(max(env(safe-area-inset-top),18px) + 57px)}}
+@media(max-width:350px){#phone,#team{font-size:13px;padding:0 10px}#play .supply small{font-size:11px}#play .guideGrid button{font-size:12px}.phoneUser b{font-size:16px}#play .phoneUser canvas{width:50px;height:50px}.phoneUser{padding:9px}}
 @media(max-height:460px){#phone{top:64px}#trip{bottom:8px}}
-.inside #phone{top:max(env(safe-area-inset-top),18px);left:auto;right:244px;transform:none}
-@media(max-width:520px){.inside #phone{top:calc(max(env(safe-area-inset-top),18px) + 51px);right:10px}}
+.inside #phone{top:max(env(safe-area-inset-top),18px)}
 @media(max-height:460px) and (min-width:521px){.inside #phone{top:8px}}
 #play #evoStage{display:block;width:min(100%,48dvh);height:auto;margin:auto;border-radius:20px;box-shadow:0 0 0 1px #fff4bb42}
 #play .evoNote{text-align:center;margin:14px 0 2px;color:#ffe7ab;font-size:14px}

@@ -41,9 +41,10 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
   await tap('#phone');await tap('#app-guide');await tap('[data-species="hainfenn"]');
   assert.match(await p.innerText('#content'),/1× entwickelt/);await tap('#leave');
   const before=await state();
-  await tap('#browse');await tap('#forward');await tap('#previewEvo');
-  await tap('#evoNext');assert.equal(await p.innerText('#heading'),'Blubbon');
-  await tap('#evoNext');await tap('#close');assert.deepEqual(await state(),before);
+  assert.equal(await p.locator('#browse').count(),0);
+  await tap('#phone');await tap('#app-guide');await tap('[data-species="hainfenn"]');await tap('#watchEvo');
+  await tap('#evoNext');assert.equal(await p.innerText('#heading'),'Hainfenn');
+  await tap('#evoNext');assert.match(await p.innerText('#content'),/1× entwickelt/);await tap('#leave');assert.deepEqual(await state(),before);
   await p.emulateMedia({reducedMotion:'reduce'});await p.setViewportSize({width:320,height:568});
   await p.reload();await p.waitForSelector('#load.hide');
   await tap('#team');await tap('.evolveButton');await tap('#confirmEvo');

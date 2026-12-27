@@ -384,7 +384,6 @@ function showPose(now){
  portrait.clearRect(0,0,240,240);
  paintMon(portrait,selected,col,0,0,240);
 }
-$('browse').onclick=()=>showMon(selected);
 $('back').onclick=()=>showMon(selected-1);
 $('forward').onclick=()=>showMon(selected+1);
 $('close').onclick=()=>dex.close();
