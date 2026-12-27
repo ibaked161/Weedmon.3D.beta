@@ -12,10 +12,9 @@ static inline V had(V a,V b){return v(a.x*b.x,a.y*b.y,a.z*b.z);}
 static inline float dot(V a,V b){return a.x*b.x+a.y*b.y+a.z*b.z;}
 static inline V cross(V a,V b){return v(a.y*b.z-a.z*b.y,a.z*b.x-a.x*b.z,a.x*b.y-a.y*b.x);}
 static inline V norm(V a){return mul(a,1/sqrtf(dot(a,a)+1e-30f));}
-typedef struct{V a,e1,e2,n,na,nb,nc;int m;}T; // 7*3+1
+typedef struct{V a,e1,e2,n,na,nb,nc,ca,cb,cc;int k;}T;
 typedef struct{V lo,hi;int l,n;}N;
-typedef struct{V c;int k;}M;
-static T*t;static N*nd;static int nn,*id;static V*ce;static M mt[512];
+static T*t;static N*nd;static int nn,*id;static V*ce;
 static unsigned long long s;
 static inline float R(){s^=s<<13;s^=s>>7;s^=s<<17;return (s>>40)*(1.f/16777216.f);}
 static inline V mn(V a,V b){return v(fminf(a.x,b.x),fminf(a.y,b.y),fminf(a.z,b.z));}
@@ -43,8 +42,8 @@ static V trace(V o,V d,int depth,float*al){
  float q,u,w;int h=hit(o,d,0,&q,&u,&w);if(h<0){if(depth==0){*al=0;return v(0,0,0);}return sky;}
  if(!depth)*al=1;T*z=t+h;V p=add(o,mul(d,q)),g=z->n,n=norm(add(mul(z->na,1-u-w),add(mul(z->nb,u),mul(z->nc,w))));
  if(dot(g,d)>0)g=mul(g,-1);if(dot(n,g)<0)n=mul(n,-1);if(dot(n,d)>-.02f)n=norm(add(n,mul(d,-(dot(n,d)+.02f))));
- M*mm=mt+z->m;float rough=mm->k==2?.18f:.64f,met=mm->k==2?.25f:0,a=rough*rough;V F0=add(v(.034f*(1-met),.034f*(1-met),.034f*(1-met)),mul(mm->c,met)),df=mul(mm->c,(1-met)*.955f);
- V c=mm->k==1?mul(mm->c,2.2f):v(0,0,0);V po=add(p,mul(g,2e-4f));V e=mul(d,-1);
+ V col=add(mul(z->ca,1-u-w),add(mul(z->cb,u),mul(z->cc,w)));int kk=z->k;float rough=kk==2?.18f:kk==3?.30f:kk==4?.34f:.6f,met=kk==2?.25f:0,a=rough*rough;V F0=add(v(.034f*(1-met),.034f*(1-met),.034f*(1-met)),mul(col,met)),df=mul(col,(1-met)*.955f);
+ if(kk==1)return mul(col,depth?1.6f:1.9f);V c=v(0,0,0);V po=add(p,mul(g,2e-4f));V e=mul(d,-1);
  // sun with small angular radius
  V ta,tb;frame(sund,&ta,&tb);float r=.055f*sqrtf(R()),ph=6.2831853f*R();V l=norm(add(sund,add(mul(ta,r*cosf(ph)),mul(tb,r*sinf(ph)))));
  float nl=dot(n,l);if(nl>0&&dot(g,l)>0&&hit(po,l,1,&q,&u,&w)<0){V hh=norm(add(l,e));float nh=dot(n,hh),nv=fmaxf(.02f,dot(n,e)),lh=dot(l,hh);float dd=nh*nh*(a*a-1)+1,D=a*a/(3.14159f*dd*dd);float k=a/2,G=1/((nl*(1-k)+k)*(nv*(1-k)+k)*4);float fr=powf(1-lh,5);V F=add(F0,mul(sub(v(1,1,1),F0),fr));
@@ -59,9 +58,9 @@ static V trace(V o,V d,int depth,float*al){
 }
 int main(){int nt,nm,W,H,spp;float hd[12];
  if(fread(&nt,4,1,stdin)!=1)return 1;fread(&nm,4,1,stdin);fread(&W,4,1,stdin);fread(&H,4,1,stdin);fread(&spp,4,1,stdin);fread(hd,4,12,stdin);
- for(int i=0;i<nm;i++){float q[4];fread(q,4,4,stdin);mt[i].c=v(q[0],q[1],q[2]);mt[i].k=q[3];}
+ (void)nm;
  t=malloc(nt*sizeof(T));id=malloc(nt*4);ce=malloc(nt*sizeof(V));nd=malloc(sizeof(N)*(2*nt+2));
- for(int i=0;i<nt;i++){float q[19];fread(q,4,19,stdin);V a=v(q[0],q[1],q[2]),b=v(q[3],q[4],q[5]),c=v(q[6],q[7],q[8]);t[i].a=a;t[i].e1=sub(b,a);t[i].e2=sub(c,a);t[i].n=norm(cross(t[i].e1,t[i].e2));t[i].na=v(q[9],q[10],q[11]);t[i].nb=v(q[12],q[13],q[14]);t[i].nc=v(q[15],q[16],q[17]);t[i].m=q[18];id[i]=i;ce[i]=mul(add(a,add(b,c)),1/3.f);}
+ for(int i=0;i<nt;i++){float q[28];fread(q,4,28,stdin);V a=v(q[0],q[1],q[2]),b=v(q[3],q[4],q[5]),c=v(q[6],q[7],q[8]);t[i].a=a;t[i].e1=sub(b,a);t[i].e2=sub(c,a);t[i].n=norm(cross(t[i].e1,t[i].e2));t[i].na=v(q[9],q[10],q[11]);t[i].nb=v(q[12],q[13],q[14]);t[i].nc=v(q[15],q[16],q[17]);t[i].ca=v(q[18],q[19],q[20]);t[i].cb=v(q[21],q[22],q[23]);t[i].cc=v(q[24],q[25],q[26]);t[i].k=q[27];id[i]=i;ce[i]=mul(add(a,add(b,c)),1/3.f);}
  nn=1;build(0,0,nt);
  float ppm=hd[0],cy=hd[1];sky=v(hd[2],hd[3],hd[4]);suncol=v(hd[5],hd[6],hd[7]);sund=norm(v(-.65f,-.5f,1));
  float ca=.77f,sa=sqrtf(1-.77f*.77f);V dir=v(0,sa,-ca),up=v(0,ca,sa);

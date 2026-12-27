@@ -36,7 +36,6 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
   const walks=await p.evaluate(async()=>{
    const out=[];
    for(let k=0;k<species.length;k++){
-    if(k===6||k===7)continue;
     partnerKind=k;fox.rest=9;const rest=companion();
     try{await walkSheet().decode()}catch{out.push('missing '+Adventure.ids[k]);continue}
     const img=walkSheet();fox.rest=0;fox.dir=2;const go=companion();

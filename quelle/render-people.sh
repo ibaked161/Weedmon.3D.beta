@@ -10,6 +10,5 @@ render actors 94 actors.py
 magick ../actors.webp -resize 50% -channel A -blur 0x.7 +channel -fill '#241a31' -colorize 100 -quality 97 ../shade.webp
 render wardrobe 94 actors.py -- --wardrobe
 render leaders 95 arena.py -- --leaders
-for i in 5 0 1 2 3 4 6; do
-  render "mount$i" 92 mounts.py -- "$i"
-done
+# The mounts are modelled in weedmons/ and rendered without Blender.
+python3 weedmons/build.py reiten

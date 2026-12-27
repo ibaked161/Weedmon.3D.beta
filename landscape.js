@@ -11,8 +11,7 @@ function createLandscape(){
  const objectTypes={deadtree:7,swamptree:8,cactus:6,rock:9,flower:13,reed:16,crystal:17,well:18,cave:19,chest:20,up:22,exit:22,down:22,bones:23};
  const buildingTypes={heal:24,shop:25,collector:26,arena:28};
  const localZones={Frosthang:'Schneefeld',Glutsenke:'Vulkanland',Silberfluss:'See',Südwald:'Wald',Mooswald:'Wald'};
- const townMon=[3.04,2.38,1.93,1.87,2.72,2.11];
- const groundObjects=new Set([13,14,15,16,23,29,30]);
+  const groundObjects=new Set([13,14,15,16,23,29,30]);
  const special=new Set(['cave','up','down','exit','chest','obst']);
  const outside=(x,y)=>fringe(x,y)<2.1;
  let interactive=[],waterTiles=[],prev='',localMons=[],people=[];
@@ -93,7 +92,7 @@ function createLandscape(){
   const area=c.biome||localZones[MW.region(x,y)]||'Wiese';
   const kind=Adventure.wildKind(area,hash(x,y,940)),phase=hash(x,y,942)*PI*2;
   const step=[[1,0],[0,1],[-1,0],[0,-1]].find(([i,j])=>MW.walk(x+i,y+j)&&outside(x+i,y+j))||[0,0];
-  return {kind,x:x+.5,y:y+.5,homeX:x+.5,homeY:y+.5,phase,dir:1,size:townMon[kind]??(Adventure.stats[Adventure.ids[kind]][0]==='Stein'?2.63:2.28),
+  return {kind,x:x+.5,y:y+.5,homeX:x+.5,homeY:y+.5,phase,dir:1,size:formSize(kind),
    slot:(x+12000000)*24000000+y+12000009,step};
  }
  function patch(x0,y0){

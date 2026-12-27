@@ -11,7 +11,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
   const tap=async(x,y)=>{const n=await p.evaluate(()=>calls);await p.touchscreen.tap(x,y);return await p.evaluate(()=>calls)-n};
   const bar=await p.locator('.toolbar:visible').boundingBox();
   for(const [x,y] of [[195,840],[8,840],[8,bar.y+20],[383,bar.y+20]])assert.equal(await tap(x,y),0,x+','+y);
-  assert.equal(await tap(195,520),1);
+  assert.equal(await tap(120,560),1);
   await p.tap('#walk');assert(await p.evaluate(()=>calls)>1||await p.evaluate(()=>!tour));
   console.log('No walk from the bottom strip, taps above it and the bar itself still work OK');
  }finally{await browser.close()}

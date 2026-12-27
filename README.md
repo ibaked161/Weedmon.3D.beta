@@ -148,7 +148,7 @@ Die 3D-Modelle und die Beleuchtung wurden in Blender vorberechnet. Die Darstellu
 
 - `world.js` und `preview.js` übernehmen Karte, Steuerung und Darstellung. Die neu modellierten Figuren stehen in `actors.webp` mit der Schattenebene `shade.webp`. Spielstände enthalten keine Grafikdaten.
 - `adventure.js` enthält die ausgewählten Regeln, Artenwerte und den Spielstand. `play.js` verbindet die Oberfläche mit der Szene, `play.css` gestaltet die Dialoge.
-- `evolution.js` zeichnet die Verwandlung. `evolutions.webp` enthält vier animierte Porträts und drei Laufzyklen für Hainfenn mit je acht Bildern.
+- `evolution.js` zeichnet die Verwandlung. `evolutions.webp` enthält die Ruheposen der vier Entwicklungen mit je acht Bildern.
 - `landscape.js` setzt den Boden und die Schatten in Abschnitten von 8 × 8 Feldern zusammen. Der Cache hält maximal 40 dieser Bilder. Bäume und Gebäude werden gemeinsam mit den Figuren nach Tiefe sortiert. Baumkronen vor deiner Figur, dem Weg vor dir, Truhen und wilden Mons werden weich ausgeblendet. In Sonnenruh sind Bäume und Häuser Teil eines fertigen Bildes. Dort zeichnet `preview.js` den Boden aus `landscape.js` weich über die Stelle, die deine Figur oder deinen Begleiter verdeckt. Die Grafiken liegen in `ground.webp`, `landscape.webp` und `dusk.webp`.
 - `phone.js` enthält Dorfplan, Wegpunkte, Bestiarium, Tasche und Aufgaben. `atlas.js` zeichnet die Region, die Umgebung und die Höhlen. Die Wegsuche prüft je Ziel höchstens 18.000 Felder und akzeptiert Ziele bis zu einer Summe von 700 Feldern in beiden Achsen.
 - `rooms.js` verbindet Häuser in Sonnenruh und den generierten Orten mit den sieben Innenraumvorlagen. Nur beim Betreten wird das jeweilige Hintergrundbild geladen.
@@ -179,16 +179,22 @@ Die 3D-Modelle und die Beleuchtung wurden in Blender vorberechnet. Die Darstellu
 - `node quelle/world.test.cjs` prüft die vier Verbindungen ab Sonnenruh, Hin- und Rückwege, Zugänge und die Speicherung negativer Koordinaten.
 - `node quelle/world.mobile.test.cjs` prüft Reisen, Einkaufen, Kämpfe, die drei Etagen einer Höhle und die Darstellung aller zehn Biome in Chromium.
 - Optional prüft `node quelle/preview.test.cjs` mit `@napi-rs/canvas` die Zeichenfunktionen im Hochformat, das Antippen, alle 32 Porträts, die Bildränder der 56 neuen Einzelbilder und die Tour zur Brücke und zurück.
-- Die sechs zusätzlichen Mons stammen aus `quelle/mons.py`. Der Aufruf `blender -b -P mons.py` aus dem Ordner `quelle` erzeugt `/tmp/mons.png` mit acht Posen pro Reihe. Für die Webfassung im selben Ordner `magick /tmp/mons.png -blur 0x.47 -modulate 101,116,100 -quality 93 ../mons.webp` ausführen.
+- Alle 32 Weedmons sind in `quelle/weedmons` nach ihren Originalbildern aus dem Hauptspiel modelliert, siehe „Weedmons“ weiter unten.
 
-### Laufbilder
+### Weedmons
 
-Die 29 Dateien `walk-*.webp` stammen aus den Blender-Modellen in `mons.py`, `evolutions.py`, `rivals.py` und `young.py`. Gerendert hat sie `walk.py` mit dem kleinen Pathtracer `trace.c`, der dieselbe Kamera und dasselbe Licht nachbildet. Die Farben sind an den vorhandenen Blender-Bildern abgeglichen (`tone.json`). Blender ist dafür nicht nötig, nur Python mit NumPy und Pillow sowie ein C-Compiler. Aus `quelle/` ausführen:
+`quelle/weedmons` enthält die Modelle aller 32 Formen und einen eigenen Renderer. Blender ist dafür nicht nötig, nur Python mit NumPy, SciPy, scikit-image, OpenCV und Pillow sowie `gcc`.
+
+- `modelle_a.py`, `modelle_b.py` und `modelle_c.py` beschreiben Körperbau, Gesicht, Farben und Bewegung.
+- `forms.py` ist der Baukasten: weich verschmolzene Körper, Blätter, Federn, Kristalle, Flammen, Augen und Mäuler.
+- `trace.c` berechnet Licht und Schatten. Die Kamera steht flacher als im Dorf, damit Gesicht und Profil zu sehen sind.
+- `build.py` erzeugt `mons`, `evolutions`, `rivals0` bis `rivals2`, `young` (Ruheposen), `walk-*` (vorn, rechts, hinten) und `mount0` bis `mount6`.
 
 ```sh
-gcc -O3 -march=native -ffast-math trace.c -o /tmp/trace -lm
-python3 walk.py            # alle Formen
-python3 walk.py glutdrak   # eine einzelne Form
+cd quelle/weedmons
+python3 build.py                 # alles
+python3 build.py lauf glutdrak   # Laufbilder einer Form
+python3 build.py reiten          # Reitbilder mit der Figur aus people.py
 ```
 
 ### Figuren aus dem Original
@@ -204,23 +210,15 @@ Aus `quelle/` mit Blender und ImageMagick ausführen. Die Kamera und die Grundfo
 ```sh
 blender -b -P treasure.py
 magick /tmp/treasure.png -blur 0x.42 -modulate 101,116,100 -quality 94 ../treasure.webp
-blender -b -P young.py
-magick /tmp/young.png -blur 0x.42 -modulate 101,116,100 -quality 94 ../young.webp
 sh render-people.sh
 blender -b -P gallery.py -- /tmp/Weedmon.blend
 blender -b -P arena.py
 magick /tmp/room6.png -blur 0x.42 -modulate 101,116,100 -quality 94 ../room6.webp
-for i in 0 1 2; do
-  blender -b -P rivals.py -- "$i"
-  magick "/tmp/rivals$i.png" -blur 0x.42 -modulate 101,116,100 -quality 94 "../rivals$i.webp"
-done
 blender -b -P landscape.py
 magick /tmp/landscape.png -blur 0x.42 -modulate 101,116,100 -quality 94 ../landscape.webp
 magick ../landscape.webp -resize 50% -fill '#132552' -colorize 60% -quality 87 ../dusk.webp
 blender -b -P ground.py
 magick /tmp/ground.png -blur 0x.42 -modulate 101,116,100 -quality 96 ../ground.webp
-blender -b -P evolutions.py
-magick /tmp/evolutions.png -blur 0x.42 -modulate 101,116,100 -quality 96 ../evolutions.webp
 for i in 0 1 2 3 4 5; do
   blender -b -P rooms.py -- "$i"
   magick "/tmp/room$i.png" -blur 0x.44 -modulate 101,112,100 -quality 91 "../room$i.webp"

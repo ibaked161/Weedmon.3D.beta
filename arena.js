@@ -4,7 +4,7 @@ const ArenaArt=(()=>{
  const sources=new Map();
  function image(file){
   if(!sources.has(file)){
-   const img=photo(file,file==='leaders'?'webp?v=20':'webp');
+   const img=photo(file,file==='leaders'?'webp?v=20':/rivals|young/.test(file)?'webp?v=21':'webp');
    sources.set(file,img);
    img.onerror=()=>{if(sources.get(file)===img)sources.delete(file)};
   }
@@ -18,12 +18,6 @@ const ArenaArt=(()=>{
    if(spec)files.add('rivals'+spec[1]);
   }
   return Promise.all([...files].map(file=>image(file).decode()));
- }
- function draw(g,spec,col,x,y,size,mirror){
-  const [,page,row]=spec,img=sheet(page);
-  g.save();g.translate(x+size/2,y+size/2);if(mirror)g.scale(-1,1);
-  g.drawImage(img,col*240+2,row*240+2,236,236,-size*.5,-size*.5,size,size);
-  g.restore();
  }
  const inks=['#3cbd6c','#ff6141','#499eff','#b5c82f','#df8b38','#55cbbd','#ffd138','#83d5ff'];
  const symbols=[
@@ -56,7 +50,7 @@ const ArenaArt=(()=>{
   g.fillStyle='#ffffffdf';g.fill(new Path2D('M-34 -54 L-31 -43 L-20 -40 L-31 -37 L-34 -26 L-37 -37 L-48 -40 L-37 -43Z'));
   g.restore();
  }
- return {image,sheet,load,draw,medal};
+ return {image,sheet,load,medal};
 })();
 
 function arenaBook({s,page,box,el,art,button,map}){

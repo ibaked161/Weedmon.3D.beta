@@ -43,9 +43,9 @@ function snapshot(name){
  await Promise.all(decoded);await new Promise(resolve=>setImmediate(resolve));
  frame(1000);snapshot('start');
  const atlas=run('evolved');
- assert.equal(atlas.naturalWidth,1920);assert.equal(atlas.naturalHeight,1680);
+ assert.equal(atlas.naturalWidth,1920);assert.equal(atlas.naturalHeight,960);
  const cell=canvas(240,240).getContext('2d');
- for(let row=0;row<7;row++)for(let col=0;col<8;col++){
+ for(let row=0;row<4;row++)for(let col=0;col<8;col++){
   cell.clearRect(0,0,240,240);
   cell.drawImage(atlas,240*col,240*row,240,240,0,0,240,240);
   const rgba=cell.getImageData(0,0,240,240).data;
@@ -57,7 +57,7 @@ function snapshot(name){
   }
   assert(solid>2000);
  }
- assert.equal(run('mons.naturalHeight'),1440);
+ assert.equal(run('mons.naturalHeight'),1680);
  assert.equal(run('mons.naturalWidth'),1920);
  assert.equal(run('new Set(wild.map(m=>m.kind)).size'),6);
  for(const id of [0,1,2,3,5,6]){
