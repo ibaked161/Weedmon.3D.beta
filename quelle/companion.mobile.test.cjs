@@ -23,6 +23,17 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
   const hit=await p.evaluate(()=>{hero.x=follow.x=111.5;fox.x=112.9;fox.y=hero.y;trail=[{x:fox.x,y:fox.y}];draw(1);return fox.hit});
   await p.touchscreen.tap(hit[0],hit[1]);assert.equal(await p.textContent('#monName'),'Blubbi');await p.tap('#close');
   // Every form can be drawn in every direction, by day and in front of scenery.
+  // Files of the newer forms are fetched on demand; until then nothing is drawn.
+  const lazy=await p.evaluate(async()=>{
+   const id='kaiserpingeis',k=Adventure.ids.indexOf(id),before=rests.has(id);
+   const g=document.createElement('canvas').getContext('2d');g.canvas.width=g.canvas.height=120;
+   let done;const ready=new Promise(r=>done=r);g.canvas.onpaint=done;
+   paintMon(g,k,0,0,0,120);const inked=()=>g.getImageData(0,0,120,120).data.some(v=>v);const early=inked();
+   if(!early)await ready;
+   for(const id of Adventure.ids)if(Adventure.extra[id]?.[1]===null)await restImage(id).decode();
+   return [before,early,inked()];
+  });
+  assert.deepEqual(lazy,[false,false,true]);
   const bad=await p.evaluate(()=>{
    const out=[];
    for(let k=0;k<species.length;k++)for(const dir of [0,1,2,-1]){

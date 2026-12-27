@@ -163,7 +163,19 @@ const fieldNotes={
  glutling:'Die Flamme an seiner Schwanzspitze verrät, wie es sich gerade fühlt.',
  glutferkel:'Wühlt in heißer Asche nach Leckereien. Riecht immer nach Lagerfeuer.',
  teichkroet:'Trägt ein Seerosenblatt als Hut und quakt bei Regen besonders laut.',
- hornkaefer:'Sein goldenes Horn ist härter als Stein. Er trägt es mit Stolz.'
+ hornkaefer:'Sein goldenes Horn ist härter als Stein. Er trägt es mit Stolz.',
+ kaiserpingeis:'Trägt eine Krone aus ewigem Eis und führt ganze Kolonien an.',
+ glutkeiler:'Seine flammende Mähne lodert umso heller, je wütender er ist.',
+ glimmraupe:'Ihre Fühler leuchten nachts wie zwei kleine Laternen.',
+ funkenfalter:'Verstreut beim Flattern knisternde Funken. Ein seltener Anblick!',
+ flossling:'Springt bei Sonnenschein aus dem Wasser, um Luftblasen zu fangen.',
+ wellenhai:'Zieht pfeilschnell durch Seen und Flüsse. Sein Grinsen sieht gefährlicher aus, als er ist.',
+ schattling:'Kichert leise, wenn es Wanderer erschreckt.',
+ mondflatter:'Schläft tagsüber kopfüber in Höhlen und jagt im Mondlicht nach Motten.',
+ kieselkatz:'Sammelt glatte Steine und legt sie sich als Panzer auf den Rücken.',
+ raureiffuchs:'Wo er durch den Schnee läuft, bleiben glitzernde Raureif-Spuren zurück.',
+ kristallis:'Wächst langsam in tiefen Höhlen. Sein Inneres glitzert wie ein Sternenhimmel.',
+ irrlicht:'Ein kühles, blaues Licht, das Wanderer nachts in die Irre führt.'
 };
 const accents=['#adf18d','#ffb17a','#94dfff','#ffdc7f','#efbd99','#87f3de','#ffe87c','#a1eeff'];
 for(const [id,[name,,,type]] of Object.entries(Adventure.extra)){
@@ -195,10 +207,22 @@ function walkSheet(kind=partnerKind){
  return img;
 }
 const formSizes=[3.2,2.5,2.25,2.1,2.75,2.35,2.5,3,3,2.6,2.6];
-const formSize=kind=>formSizes[kind]??({mx1747:2.85,mx0319:2.7,mx0975:2.95,mx1705:2.95,sturmfalke:3,gletscherrobbe:2.65,donnerigel:2.6,glutling:2.6}[Adventure.ids[kind]]||2.4);
+const formSize=kind=>formSizes[kind]??({mx1747:2.85,mx0319:2.7,mx0975:2.95,mx1705:2.95,sturmfalke:3,gletscherrobbe:2.65,donnerigel:2.6,glutling:2.6,kaiserpingeis:2.75,glutkeiler:2.85,wellenhai:3,funkenfalter:2.7}[Adventure.ids[kind]]||2.4);
+// Newer forms keep their resting pose in a small file of their own. It is fetched when
+// the form first appears, so the roster can grow without a longer start.
+const rests=new Map();
+function restImage(id){
+ let img=rests.get(id);
+ if(!img){
+  img=photo('mon-'+id,'webp?v=1');rests.set(id,img);
+  img.addEventListener('error',()=>{setTimeout(()=>{if(rests.get(id)===img)rests.delete(id)},8000)});
+ }
+ return img;
+}
 // The resting pose: sheet and row, also used by battles, lists and portraits.
 function restingSheet(kind){
- const extra=Adventure.extra[Adventure.ids[kind]];
+ const id=Adventure.ids[kind],extra=Adventure.extra[id];
+ if(extra?.[1]===null)return [restImage(id),0];
  return extra?[ArenaArt.sheet(extra[1]),extra[2]]:kind<7?[mons,kind]:[evolved,kind-7];
 }
 function pose(kind,moving,dir,size){
@@ -208,7 +232,8 @@ function pose(kind,moving,dir,size){
  return {sheet,row,size,feet:.766};
 }
 const companion=()=>pose(partnerKind,(fox.rest??9)<.45,fox.dir,formSize(partnerKind));
-const flying=new Set(['honigwirr','honigfuerstin','mx0391','sturmling','sturmfalke','daemmerflaum'].map(id=>Adventure.ids.indexOf(id)));
+const flying=new Set(['honigwirr','honigfuerstin','mx0391','sturmling','sturmfalke','daemmerflaum','funkenfalter','flossling','wellenhai','schattling','mondflatter','irrlicht'].map(id=>Adventure.ids.indexOf(id)));
+const monReady=kind=>restingSheet(kind)[0].naturalWidth>0;
 function hover(kind,u){
  return species[kind][0]==='Sturmfalke'?.34+.09*sin(u):kind===5?.24*Math.max(0,sin(u))**2:kind===2||kind===9?.2+.07*sin(u*2):0;
 }
@@ -247,15 +272,24 @@ function showMon(index,encounter=null){
  painted=-1;showPose(performance.now());
 }
 // All detail and battle views share the same 240px animation cells.
+const pending=new WeakMap();
 function paintMon(g,k,col,x,y,size,mirror=false){
  const [sheet,row]=restingSheet(k);
+ if(!sheet.naturalWidth){
+  // Cards in lists are painted once, so finish them as soon as the file has arrived.
+  if(g!==portrait&&g.canvas.width<=320&&g.canvas!==canvas){
+   pending.set(g,k);
+   sheet.addEventListener('load',()=>{if(pending.get(g)===k){pending.delete(g);paintMon(g,k,col,x,y,size,mirror);g.canvas.onpaint?.()}},{once:true});
+  }
+  return;
+ }
  g.save();g.translate(x+size/2,y+size/2);if(mirror)g.scale(-1,1);
  g.drawImage(sheet,col*240+2,row*240+2,236,236,-size*.5,-size*.5,size,size);g.restore();
 }
 function showPose(now){
  const col=minimal?0:Math.floor(now*species[selected][3]/1000)%8;
  if(painted===col)return;
- painted=col;
+ painted=monReady(selected)?col:-1;
  portrait.clearRect(0,0,240,240);
  paintMon(portrait,selected,col,0,0,240);
 }
@@ -364,6 +398,7 @@ function actor(m,t,ride){
  m.hit=null;
  if(isFox&&ride)return;
  if(isWild&&gameplay?.resting(m))return;
+ if(isFox&&!monReady(partnerKind)||isWild&&!monReady(m.kind))return;
  const x=m.x,y=m.y*sy;if(x<(-X/S)-2||x>(W-X)/S+2||y<-Y/S-2||y>(H-Y)/S+2)return;
  const mounted=isHero&&ride,pal=isFox?companion():isWild?pose(m.kind,m.moving,m.heading,m.size):null;
  // The resting poses look to the left, the walk cycles look to the right.

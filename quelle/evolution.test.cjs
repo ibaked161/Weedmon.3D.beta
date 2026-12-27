@@ -4,6 +4,8 @@ for(const [id,into,level,move] of [
  ['mx1746','mx1747',14,'Kristallstoß'],['mx1704','mx1705',14,'Kristallstoß'],
  ['glutling','glutdrak',9,'Glutwelle'],['zitterigel','donnerigel',12,'Donnerrolle'],
  ['flockenrobbe','gletscherrobbe',13,'Eiszahn'],
+ ['pingeis','kaiserpingeis',15,'Kaiserfrost'],['glutferkel','glutkeiler',12,'Flammenstoß'],
+ ['glimmraupe','funkenfalter',10,'Funkenstaub'],['flossling','wellenhai',14,'Haizahn'],
  ['leafenn','hainfenn',9,'Hainsturm'],['blubbi','blubbon',9,'Flutwelle'],
  ['honigwirr','honigfuerstin',11,'Goldstich'],['pilzknirps','pilzmeister',11,'Sporenwolke']
 ]){
@@ -35,8 +37,8 @@ const s=A.fresh();
 s.guide=Object.fromEntries(A.ids.slice(0,7).map(id=>[id,{fought:4,defeated:2,caught:1}]));
 s.reserve.push({id:'blubbi',level:20,hp:0,xp:28});
 A.prepare(s);
-assert.equal(Object.keys(s.guide).length,32);
+assert.equal(Object.keys(s.guide).length,44);
 assert.deepEqual(s.guide.blubbi,{fought:4,defeated:2,caught:1});
 assert(A.evolve(s,s.reserve[0]));assert.equal(s.reserve[0].hp,0);
 assert(!A.canEvolve({id:'glutdrak',level:250}));
-console.log('All nine evolutions, levels, HP, EP, reserve, sales, battle guards and existing records OK');
+console.log('All thirteen evolutions, levels, HP, EP, reserve, sales, battle guards and existing records OK');

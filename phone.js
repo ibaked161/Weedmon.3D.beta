@@ -200,7 +200,8 @@ function createPhone({s,fast,travel,customize,save,screen,close,el,box,button,ar
    }else{
     const silhouette=art(b,160);
     drawMon(silhouette,m,0,0,0,160);
-    silhouette.globalCompositeOperation='source-in';silhouette.fillStyle='#92b6a7';silhouette.fillRect(0,0,160,160);
+    const hide=()=>{silhouette.globalCompositeOperation='source-in';silhouette.fillStyle='#92b6a7';silhouette.fillRect(0,0,160,160)};
+    if(monReady(A.ids.indexOf(id)))hide();else silhouette.canvas.onpaint=hide;
     el('b','','???',b);el('small','','Unbekannt',b);
    }
   });

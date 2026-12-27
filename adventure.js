@@ -5,6 +5,8 @@ const Adventure=(()=>{
  const key='weedmon.3d.beta.sonnenruh.v1';
  const ids=['glutdrak','blubbi','honigwirr','pilzknirps','mooskrabb','minzhopp','leafenn','hainfenn','blubbon','honigfuerstin','pilzmeister'];
  const lines={
+  pingeis:{into:'kaiserpingeis',level:15},glutferkel:{into:'glutkeiler',level:12},
+  glimmraupe:{into:'funkenfalter',level:10},flossling:{into:'wellenhai',level:14},
   flockenrobbe:{into:'gletscherrobbe',level:13},zitterigel:{into:'donnerigel',level:12},
   glutling:{into:'glutdrak',level:9},mx1746:{into:'mx1747',level:14},mx1704:{into:'mx1705',level:14},
   leafenn:{into:'hainfenn',level:9},blubbi:{into:'blubbon',level:9},
@@ -50,23 +52,37 @@ const Adventure=(()=>{
  };
  const extra={...rivals,
   mx1746:['Basaltir',3,0,'Stein',10,9,5,'Kristallstoß',16],
-  mx1704:['Jadeos',3,1,'Stein',11,5,5,'Kristallstoß',14]
+  mx1704:['Jadeos',3,1,'Stein',11,5,5,'Kristallstoß',14],
+  // Taken over from the main game with its values. No sheet number: each of these
+  // forms has a file of its own, mon-<id>.webp, which is loaded when it is needed.
+  kaiserpingeis:['Kaiserpingeis',null,0,'Eis',11,7,7,'Kaiserfrost',18],
+  glutkeiler:['Glutkeiler',null,0,'Feuer',9,9,5,'Flammenstoß',18],
+  glimmraupe:['Glimmraupe',null,0,'Insekt',5,4,3,'Glimmfaden',11],
+  funkenfalter:['Funkenfalter',null,0,'Elektro',6,8,4,'Funkenstaub',17],
+  flossling:['Flossling',null,0,'Wasser',5,5,3,'Flossenschlag',12],
+  wellenhai:['Wellenhai',null,0,'Wasser',9,9,5,'Haizahn',19],
+  schattling:['Schattling',null,0,'Luft',6,6,4,'Schattenhusch',14],
+  mondflatter:['Mondflatter',null,0,'Luft',4,7,3,'Mondsturz',15],
+  kieselkatz:['Kieselkatz',null,0,'Stein',5,6,5,'Kieselkralle',13],
+  raureiffuchs:['Raureiffuchs',null,0,'Eis',4,7,3,'Frostbiss',15],
+  kristallis:['Kristallis',null,0,'Eis',8,5,8,'Kristallsplitter',14],
+  irrlicht:['Irrlicht',null,0,'Feuer',4,7,3,'Geisterflamme',15]
  };
  ids.push(...Object.keys(extra));
  for(const [id,row] of Object.entries(extra))stats[id]=row.slice(3);
  // Keep the six original wild slots in Sonnenruh. Glutdrak can also evolve from Glutling.
  const habitats={
-  Wiese:['minzhopp','blubbi','honigwirr','wolkenschaf','zitterigel','glutferkel','sturmfalke'],
-  Wald:['pilzknirps','honigwirr','minzhopp','daemmerflaum','hornkaefer','zitterigel'],
-  Tannenwald:['pilzknirps','daemmerflaum','hornkaefer','flockenrobbe','wolkenschaf','mx1704'],
-  Schneefeld:['flockenrobbe','pingeis','wolkenschaf','sturmling','sturmfalke'],
-  Wüste:['glutling','mx0319','mooskrabb','mx1746','mx1428'],
-  Vulkanland:['glutdrak','glutferkel','glutling','mx1428','mx1746'],
-  Sumpf:['teichkroet','pilzknirps','blubbi','mx1704','hornkaefer'],
-  Blütenwiese:['honigwirr','minzhopp','wolkenschaf','hornkaefer','zitterigel','teichkroet'],
-  Bergland:['mx0975','mx0391','sturmfalke','sturmling','mx1746','mx0319'],
-  See:['blubbi','teichkroet','flockenrobbe','pingeis','sturmling'],
-  Höhle:['mx0391','mx0975','mx1704','mx1428','mooskrabb','mx1746','daemmerflaum']
+  Wiese:['minzhopp','blubbi','honigwirr','wolkenschaf','zitterigel','glutferkel','glimmraupe','kieselkatz','sturmfalke'],
+  Wald:['pilzknirps','honigwirr','minzhopp','daemmerflaum','hornkaefer','zitterigel','glimmraupe','schattling'],
+  Tannenwald:['pilzknirps','daemmerflaum','hornkaefer','flockenrobbe','wolkenschaf','mx1704','raureiffuchs','kieselkatz'],
+  Schneefeld:['flockenrobbe','pingeis','wolkenschaf','sturmling','sturmfalke','raureiffuchs','kristallis'],
+  Wüste:['glutling','mx0319','mooskrabb','mx1746','mx1428','kieselkatz'],
+  Vulkanland:['glutdrak','glutferkel','glutling','mx1428','mx1746','irrlicht'],
+  Sumpf:['teichkroet','pilzknirps','blubbi','mx1704','hornkaefer','flossling','irrlicht'],
+  Blütenwiese:['honigwirr','minzhopp','wolkenschaf','hornkaefer','zitterigel','teichkroet','glimmraupe'],
+  Bergland:['mx0975','mx0391','sturmfalke','sturmling','mx1746','mx0319','kieselkatz'],
+  See:['blubbi','teichkroet','flockenrobbe','pingeis','sturmling','flossling'],
+  Höhle:['mx0391','mx0975','mx1704','mx1428','mooskrabb','mx1746','daemmerflaum','mondflatter','schattling','kristallis']
  };
  const pools=Object.fromEntries(Object.entries(habitats).map(([k,v])=>[k,v.map(id=>ids.indexOf(id))]));
  const wildKinds=new Set(Object.values(pools).flat());

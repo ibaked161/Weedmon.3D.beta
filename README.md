@@ -17,13 +17,13 @@ Sonnenruh ist der Startpunkt der prozeduralen Welt aus [Weedmon](https://github.
 
 Die **Region** zeigt größere Wege und umliegende Orte. **Umgebung** zeigt einzelne Felder. Du kannst einen eigenen Wegpunkt antippen. Die Karte folgt deinem Standort, sodass weitere Orte erscheinen. Bei sehr weiten Zielen oder unpassierbarem Gelände wähle Zwischenziele. In Siedlungen kannst du Häuser betreten, Mons heilen und Vorräte kaufen. Größere Städte haben außerdem einen Ankauf.
 
-Die zehn Biome sind Wiese, Wald, Tannenwald, Schneefeld, Wüste, Vulkanland, Sumpf, Blütenwiese, Bergland und See. Die 23 wilden Arten verteilen sich je nach Umgebung und in Höhlen. Die sechs bekannten Arten in Sonnenruh und an der Brücke bleiben an ihren Plätzen. Tippe auf ein Mon, um es herauszufordern.
+Die zehn Biome sind Wiese, Wald, Tannenwald, Schneefeld, Wüste, Vulkanland, Sumpf, Blütenwiese, Bergland und See. Die 31 wilden Arten verteilen sich je nach Umgebung und in Höhlen. Die sechs bekannten Arten in Sonnenruh und an der Brücke bleiben an ihren Plätzen. Tippe auf ein Mon, um es herauszufordern.
 
 Die Weltkarte markiert einen nahen **Höhleneingang** mit einem Dreieck, wenn es in der Region einen gibt. Tippe nach der Ankunft auf den Eingang. Die Höhlenkarte zeigt die Treppen und auf der letzten Ebene die Schatztruhe. Tippe vor Ort auf die Treppe bzw. die Truhe. Jede Höhle gibt einmal 35 Taler.
 
 Je weiter du dich von Sonnenruh entfernst, desto stärker werden die wilden Mons. In Höhlen richtet sich ihre Stärke nach dem Eingang und steigt um drei Level. Auf dem Kampfknopf siehst du vor der Begegnung das Level der wilden Mons in der offenen Welt.
 
-Die Beta enthält die beiden ersten Aufgaben, 32 sammelbare Formen einschließlich der bisherigen Arena-Gegner und drei Feldfähigkeiten. Rangliste und Cloud-Speicher sind enthalten. Weitere Abenteuer des Hauptspiels und das Tauschen sind noch offen.
+Die Beta enthält die beiden ersten Aufgaben, 44 sammelbare Formen einschließlich der bisherigen Arena-Gegner und drei Feldfähigkeiten. Rangliste und Cloud-Speicher sind enthalten. Weitere Abenteuer des Hauptspiels und das Tauschen sind noch offen.
 
 ## Schnellreise zwischen Heilern
 
@@ -72,7 +72,7 @@ Jeder besiegte Gegner gibt doppelte EP und Taler gegenüber einem wilden Mon auf
 4. Hole nach drei Siegen deine Belohnung bei Ruben ab. Für „Sammelfieber“ zählen vier verschiedene Arten einschließlich Laubfenn.
 5. Unter **Team** kannst du unter **Figur & Name ändern** deine Figur, dein Outfit und deinen Namen anpassen, deinen Fortschritt ansehen und den ersten Kämpfer wechseln. Ab dem siebten Mon landen Fänge in der Reserve. Auf der Karte folgt dir immer dein aktives Mon. Alle 32 Formen haben eigene Laufbilder von vorn, von der Seite und von hinten. Im Stehen drehen sie sich zu dir um. Auch die wilden Mons laufen mit diesen Bildern umher und bleiben zwischendurch stehen.
 
-Tippe auf einen Weg zum Laufen. Weitere Ziele wie die Brücke findest du unter **Handy → Karte**. Der schmale Streifen am unteren Bildschirmrand löst wie im Hauptspiel keinen Laufbefehl aus. Tag und Nacht wechseln von selbst nach der Uhr des Hauptspiels: Ein Spieltag dauert 24 Minuten, die Dämmerung jeweils drei. Grafikmodus und Zoom stellst du im Handy unter „Einstellungen“ ein. Beides wird gespeichert. Unter „Mons“ kannst du alle 32 Porträts durchblättern. Besiegte und gefangene Mons tauchen nach 45 Sekunden wieder auf.
+Tippe auf einen Weg zum Laufen. Weitere Ziele wie die Brücke findest du unter **Handy → Karte**. Der schmale Streifen am unteren Bildschirmrand löst wie im Hauptspiel keinen Laufbefehl aus. Tag und Nacht wechseln von selbst nach der Uhr des Hauptspiels: Ein Spieltag dauert 24 Minuten, die Dämmerung jeweils drei. Grafikmodus und Zoom stellst du im Handy unter „Einstellungen“ ein. Beides wird gespeichert. Unter „Mons“ kannst du die Porträts durchblättern. Besiegte und gefangene Mons tauchen nach 45 Sekunden wieder auf.
 
 ## Reiten, Schwimmen und Fliegen
 
@@ -162,7 +162,7 @@ Die 3D-Modelle und die Beleuchtung wurden in Blender vorberechnet. Die Darstellu
 - `node quelle/field.mobile.test.cjs` prüft per Touch die Route, alle drei Hindernisse, das Neuladen und die Verwendung der Beute in Chromium.
 - `arena.js` zeichnet Orden und verwaltet die gemeinsamen Grafikdateien für wilde Mons und Arena-Teams.
 - `travel.js` wählt das Reittier, prüft die Freischaltung und lädt die Bilder für das ausgewählte Reittier sowie den aktiven Schwimmer. Die gerenderten Bilder enthalten Sattel, Figur und Mon in vier Outfits und drei Blickrichtungen mit je acht Posen. Die vierte Blickrichtung entsteht durch Spiegeln.
-- `node quelle/wildlife.test.cjs` prüft die Verteilung der Arten, alle 23 Fänge und alte Spielstände.
+- `node quelle/wildlife.test.cjs` prüft die Verteilung der Arten, alle 31 Fänge und alte Spielstände.
 - `node quelle/travel.art.test.cjs` prüft die 672 Reitbilder und 16 Bilder der Grundformen mit `@napi-rs/canvas`.
 - `node quelle/travel.mobile.test.cjs` testet mit Chromium die Freischaltung, den Fang eines wilden Sturmfalken, den Übergang aufs Wasser, das Landen und den Spielstand unterwegs.
 - `node quelle/arena.test.cjs` prüft alle acht Arena-Typen, Teams, Wechsel, Niederlagen, Belohnungen, Spielstände und Level in der Wildnis.
@@ -176,21 +176,23 @@ Die 3D-Modelle und die Beleuchtung wurden in Blender vorberechnet. Die Darstellu
 - `node quelle/rooms.test.cjs` testet die Charakterauswahl, alle sechs Türen, Räume und Interaktionen sowie die Übernahme eines Spielstands aus der ersten Beta.
 - `node quelle/handset.mobile.test.cjs` prüft alle 16 Apps, Designkauf, Bonus, Ordner und gespeicherte Einstellungen.
 - `node quelle/phone.test.cjs` testet die ersten vier Handy-Apps und das Fortsetzen einer angehaltenen Route nach dem Neuladen mit Playwright und Chromium.
-- `node quelle/evolution.test.cjs` prüft die neun Entwicklungsreihen, Spielstände, KP, EP und den Schutz des Begleiters beim Verkauf.
+- `node quelle/evolution.test.cjs` prüft die dreizehn Entwicklungsreihen, Spielstände, KP, EP und den Schutz des Begleiters beim Verkauf.
 - `node quelle/evolution.mobile.test.cjs` prüft den Levelaufstieg im Kampf, die Bestätigung, die Vorschau, die Reserve und das Neuladen mit Playwright und Chromium.
 - `node quelle/world.test.cjs` prüft die vier Verbindungen ab Sonnenruh, Hin- und Rückwege, Zugänge und die Speicherung negativer Koordinaten.
 - `node quelle/world.mobile.test.cjs` prüft Reisen, Einkaufen, Kämpfe, die drei Etagen einer Höhle und die Darstellung aller zehn Biome in Chromium.
-- Optional prüft `node quelle/preview.test.cjs` mit `@napi-rs/canvas` die Zeichenfunktionen im Hochformat, das Antippen, alle 32 Porträts, die Bildränder der 56 neuen Einzelbilder und die Tour zur Brücke und zurück.
-- Alle 32 Weedmons sind in `quelle/weedmons` nach ihren Originalbildern aus dem Hauptspiel modelliert, siehe „Weedmons“ weiter unten.
+- Optional prüft `node quelle/preview.test.cjs` mit `@napi-rs/canvas` die Zeichenfunktionen im Hochformat, das Antippen, die Porträts, die Bildränder der 56 neuen Einzelbilder und die Tour zur Brücke und zurück.
+- Alle 44 Weedmons sind in `quelle/weedmons` nach ihren Originalbildern aus dem Hauptspiel modelliert, siehe „Weedmons“ weiter unten.
 
 ### Weedmons
 
-`quelle/weedmons` enthält die Modelle aller 32 Formen und einen eigenen Renderer. Blender ist dafür nicht nötig, nur Python mit NumPy, SciPy, scikit-image, OpenCV und Pillow sowie `gcc`.
+`quelle/weedmons` enthält die Modelle aller 44 Formen und einen eigenen Renderer. Blender ist dafür nicht nötig, nur Python mit NumPy, SciPy, scikit-image, OpenCV und Pillow sowie `gcc`.
 
-- `modelle_a.py`, `modelle_b.py` und `modelle_c.py` beschreiben Körperbau, Gesicht, Farben und Bewegung.
+- `modelle_a.py`, `modelle_b.py`, `modelle_c.py` und `modelle_d.py` beschreiben Körperbau, Gesicht, Farben und Bewegung.
 - `forms.py` ist der Baukasten: weich verschmolzene Körper, Blätter, Federn, Kristalle, Flammen, Augen und Mäuler.
 - `trace.c` berechnet Licht und Schatten. Die Kamera steht flacher als im Dorf, damit Gesicht und Profil zu sehen sind.
 - `build.py` erzeugt `mons`, `evolutions`, `rivals0` bis `rivals2`, `young` (Ruheposen), `walk-*` (vorn, rechts, hinten) und `mount0` bis `mount6`.
+
+Seit der zweiten Gruppe (`modelle_d.py`) hat jede neue Form eine eigene Ruhepose `mon-<id>.webp`. Das Spiel lädt sie erst, wenn die Form auftaucht. In `adventure.js` steht dafür `null` statt der Blattnummer.
 
 ```sh
 cd quelle/weedmons

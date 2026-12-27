@@ -9,7 +9,7 @@ import sys
 from multiprocessing import Pool
 from shoot import *
 import modelle_a
-from modelle_c import ALL,V,unit,mix,GLOW,SATIN,sin,cos,pi
+from modelle_d import ALL,D,V,unit,mix,GLOW,SATIN,sin,cos,pi
 from rider import space
 from forms import Model
 OUT=HERE+'../../'
@@ -21,6 +21,8 @@ SHEETS={
  'rivals2':['zitterigel','donnerigel','sturmling','glutling','glutferkel','teichkroet','hornkaefer'],
  'young':['mx1746','mx1704']
 }
+# Newer forms have a resting sheet of their own, loaded when they first appear.
+SHEETS.update({'mon-'+id:[id] for id in D})
 people=open(HERE+'../people.py').read()
 def resting(id,j):
  m=ALL[id](j*pi/4);turn,look,pitch=m.view or ((.98,-.42,PITCH) if m.idle is None else (m.idle,0,PITCH));return shoot(m,turn,look=look,pitch=pitch)

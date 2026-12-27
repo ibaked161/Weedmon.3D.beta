@@ -246,8 +246,8 @@ gameplay=(()=>{
   if(!s.battle||!arena)return;
   const frame=minimal?0:Math.floor(now/65);
   if(lastFrame===frame)return;
-  lastFrame=frame;
   const g=arena,a=s.team[0],e=s.battle.enemy;
+  lastFrame=monReady(index(a))&&monReady(index(e))?frame:-1;
   const bg=night>.5&&dark.naturalWidth?dark:day;
   // Use the same render for battles on the village square and by the bridge.
   if(s.battle.arena){

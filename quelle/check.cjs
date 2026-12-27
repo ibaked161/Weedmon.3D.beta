@@ -4,4 +4,7 @@ const a=w.path(ax,ay,bx,by);assert(a.length>0&&a.every(t=>w.walk(t.x,t.y)));asse
 }
 for(const file of ['treasure.webp','young.webp',...Array.from({length:7},(_,i)=>'mount'+i+'.webp'),'room6.webp','leaders.webp','rivals0.webp','rivals1.webp','rivals2.webp','shade.webp','town.webp','night.webp','height.png','actors.webp','mons.webp','wardrobe.webp','evolutions.webp','dusk.webp','landscape.webp','ground.webp',...w.houses.map((_,i)=>'room'+i+'.webp')])assert(fs.statSync(__dirname+'/../'+file).size>50000)
 assert(!/localStorage|fetch\(|supabase|indexedDB/.test(fs.readFileSync(__dirname+'/../preview.js','utf8')))
+const A=require('../adventure');
+for(const id of A.ids)assert(fs.statSync(__dirname+'/../walk-'+id+'.webp').size>50000,id);
+for(const [id,row] of Object.entries(A.extra))if(row[1]===null)assert(fs.statSync(__dirname+'/../mon-'+id+'.webp').size>20000,id);
 console.log('Wege, Animations- und Lichtdateien geprüft. Die Darstellung selbst greift auf keinen Spielstand zu.')
