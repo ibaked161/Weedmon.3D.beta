@@ -23,7 +23,7 @@ Die Weltkarte markiert einen nahen **Höhleneingang** mit einem Dreieck, wenn es
 
 Je weiter du dich von Sonnenruh entfernst, desto stärker werden die wilden Mons. In Höhlen richtet sich ihre Stärke nach dem Eingang und steigt um drei Level. Auf dem Kampfknopf siehst du vor der Begegnung das Level der wilden Mons in der offenen Welt.
 
-Die Beta enthält die beiden ersten Aufgaben, 32 sammelbare Formen einschließlich der bisherigen Arena-Gegner und drei Feldfähigkeiten. Weitere Abenteuer des Hauptspiels und Onlinefunktionen sind noch offen.
+Die Beta enthält die beiden ersten Aufgaben, 32 sammelbare Formen einschließlich der bisherigen Arena-Gegner und drei Feldfähigkeiten. Rangliste und Cloud-Speicher sind enthalten. Weitere Abenteuer des Hauptspiels und das Tauschen sind noch offen.
 
 ## Schnellreise zwischen Heilern
 
@@ -122,7 +122,9 @@ Tippe auf das Dach oder die Tür. Deine Figur läuft zum Eingang. Im Haus bewegs
 
 Halte ein Symbol gedrückt oder wähle **Einstellungen → Apps anordnen**. Ziehe eine App an den Rand eines Symbols, um die Reihenfolge zu ändern, oder in seine Mitte für einen Ordner. Tippe auf den Ordnernamen, um ihn zu ändern. Ziehe eine App aus dem Ordner heraus, um sie wieder einzeln anzuzeigen. **Standard** setzt die Anordnung zurück.
 
-- **Einstellungen** bietet 17 Designs und 19 Hintergründe für den Startbildschirm. Jedes Design außer „Hell“ färbt wie im Hauptspiel auch die Knöpfe, Menüs, Kämpfe und Gespräche außerhalb des Handys. Je fünf Designs und Hintergründe kosten Taler. Du siehst den Preis vor der Bestätigung. Käufe, Anordnung und Auswahl bleiben im lokalen Spielstand der Beta.
+- **Einstellungen** bietet 17 Designs und 19 Hintergründe für den Startbildschirm. Jedes Design außer „Hell“ färbt wie im Hauptspiel auch die Knöpfe, Menüs, Kämpfe und Gespräche außerhalb des Handys. Je fünf Designs und Hintergründe kosten Taler. Du siehst den Preis vor der Bestätigung. Käufe, Anordnung und Auswahl bleiben im Spielstand der Beta.
+- **Rangliste** vergleicht Kämpfe, Fänge und Arten online mit allen Spielern der 3D-Beta. Du machst erst mit, wenn du dort deinen Namen bestätigst. Jeder Name ist nur einmal vergeben und lässt sich danach nicht mehr ändern.
+- **Einstellungen → Cloud-Speicher** sichert den Spielstand online und zeigt dir einen Code. Auf einem anderen Gerät wählst du beim Start **Ich habe schon einen Spielstand**. Hat ein anderes Gerät weitergespielt, fragt das Spiel nach, bevor etwas überschrieben wird. Rangliste und Codes sind vom Hauptspiel getrennt. Die Serverseite steht in `quelle/supabase/online.sql`.
 - **Outfits** öffnet die Figurenauswahl mit Neon Scout und Nachtblau. **Reittiere** zeigt die Reit-, Schwimm- und Flugmöglichkeiten deines Teams.
 - **Nachrichten** zeigt Hinweise von Ruben, Lina und der Arenaliga. **Erfolge** und **Statistik** zeigen deinen Fortschritt.
 - **Radar** führt dich über die Karte zu den Fundorten von wilden Mons in der Nähe. **Kamera** speichert einen Schnappschuss deiner Spielszene ohne die Menüleisten.
@@ -140,7 +142,7 @@ Bei älteren Spielständen stammen die ersten Fangzahlen aus Team, Reserve und B
 
 ## Spielstand
 
-Die Beta nutzt im aktuellen Browser ausschließlich den lokalen Schlüssel `weedmon.3d.beta.sonnenruh.v1`. Das Hauptspiel bleibt unabhängig. Die Beta speichert unter anderem deine Figur, die Position in der Welt und im Haus, den Wegpunkt, das Team und laufende Kämpfe. Bei vorhandenen Spielständen bleibt die bisherige Figur voreingestellt. Bei einer Warnung kann der aktuelle Fortschritt nur für diese Sitzung verfügbar sein. Beim Löschen der Websitedaten geht der lokale Stand verloren.
+Die Beta speichert im aktuellen Browser unter dem lokalen Schlüssel `weedmon.3d.beta.sonnenruh.v1`. Mit eingeschaltetem Cloud-Speicher kommt eine zufällige Gerätekennung unter `weedmon.3d.beta.geraet` dazu. Das Hauptspiel bleibt unabhängig. Die Beta speichert unter anderem deine Figur, die Position in der Welt und im Haus, den Wegpunkt, das Team und laufende Kämpfe. Bei vorhandenen Spielständen bleibt die bisherige Figur voreingestellt. Bei einer Warnung kann der aktuelle Fortschritt nur für diese Sitzung verfügbar sein. Beim Löschen der Websitedaten geht der lokale Stand verloren, mit eingeschaltetem Cloud-Speicher kannst du ihn über deinen Code zurückholen.
 
 ## Technik
 

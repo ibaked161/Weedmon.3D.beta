@@ -1,7 +1,13 @@
 'use strict';
+// Numbers for the leaderboard. Arena rounds count as fights, as every win does.
+function onlineValues(s){
+ const rows=Object.values(s.guide),sum=key=>rows.reduce((n,r)=>n+(r[key]||0),0);
+ const species=Adventure.ids.filter(id=>id==='leafenn'||s.guide[id].caught||s.guide[id].evolved).length;
+ return {fights:Math.max(sum('fought')+s.badges.length*3,s.wins),caught:sum('caught'),wins:s.wins,species};
+}
 // Visual catalog and prices from the original Weedmon phone. The beta stores
 // its own layout, purchases and preferences with the current adventure.
-function createHandset({s,save,close,screen,page,el,box,button,art,home,found,hunt,resting,objective,titles,actions}){
+function createHandset({s,save,close,screen,page,el,box,button,art,home,found,hunt,resting,objective,titles,actions,online}){
 const THEMES=[
  {id:'hell',name:'Hell',text:'Standard',sw:['#f4f1ea','#2f6b55','#1d2420']},
  {id:'dunkel',name:'Dunkel',text:'Darkmode',sw:['#181d1b','#3f8f6a','#e8ece6']},
@@ -58,10 +64,10 @@ const COSMETICS=[
  const apps=[
   ['map','Karte','🗺️','#3f8f6a'],['guide','Bestiarium','📖','#a0522d'],['msg','Nachrichten','💬','#3f74b5'],['medals','Orden','🏅','#8a4fb5'],
   ['bag','Items','🎒','#b5603f'],['cam','Kamera','📷','#4a5560'],['ach','Erfolge','⭐','#d98a2f'],['tasks','Aufgaben','📋','#428998'],
-  ['skins','Outfits','🧥','#3c8375'],['rides','Reittiere','🐾','#7a9a4a'],['daily','Bonus','📅','#c9733a'],['stats','Statistik','📊','#5a6ab0'],
+  ['skins','Outfits','🧥','#3c8375'],['rides','Reittiere','🐾','#7a9a4a'],['daily','Bonus','📅','#c9733a'],['stats','Statistik','📊','#5a6ab0'],['rank','Rangliste','🏆','#c9952f'],
   ['radar','Radar','📡','#2f6f5a'],['treasure','Schatzsuche','🗝️','#9d5548'],['fast','Schnellreise','🌀','#6650a3'],['settings','Einstellungen','⚙️','#5f6b78']
  ];
- Object.assign(actions,{settings,stats,ach:achievements,radar,msg:messages,daily,cam:camera});
+ Object.assign(actions,{settings,stats,rank:()=>{online.rank.error='';ranking()},ach:achievements,radar,msg:messages,daily,cam:camera});
  const dialog=$('play'),content=$('content'),defaults=apps.map(a=>a[0]);
  const prefs=s.phone=s.phone&&typeof s.phone==='object'&&!Array.isArray(s.phone)?s.phone:{};
  if([0,1,2].includes(prefs.graphics))setGraphics(prefs.graphics);
@@ -230,6 +236,7 @@ const COSMETICS=[
  function settings(){
   page('Einstellungen',home,s.gold+' Taler');
   button('Apps anordnen',()=>{editing=true;render()},'wide');
+  button('☁️ Cloud-Speicher',()=>cloudPage(),'wide',undefined,false,s.cloud?'An · Spielstand laden':'Sichern & auf anderen Geräten weiterspielen').id='openCloud';
   el('div','caption','🖥️ Grafik');
   const quality=box('grid quality');
   for(const [n,label,hint] of [[0,'Sparsam','Schont den Akku'],[1,'Auto','Passt sich an'],[2,'Fein','Mehr Details']]){
@@ -300,6 +307,94 @@ const COSMETICS=[
    const row=box();el('b','',(done?'⭐ ':'🔒 ')+title,row);el('small','',goal,row);
   }
  }
+ // Redraw an online page only while the player is still looking at it.
+ const watch=()=>{const mark=content.firstChild;return ()=>dialog.open&&mark&&mark.isConnected};
+ let sort='fights',rankOpen;
+ function ranking(){
+  const R=online.rank;
+  if(!R.loading&&!R.error&&(!R.top[sort]||Date.now()-R.fetched>15000))R.refresh(sort).then(()=>{if(rankOpen())ranking()});
+  const old=$('rankName'),typed=old?.value,focused=old&&old===document.activeElement;
+  page('Rangliste',home,'Online gegen alle');
+  const tabs=box('grid quality'),mine=onlineValues(s);rankOpen=watch();
+  for(const [id,label] of [['fights','Kämpfe'],['caught','Gefangen'],['species','Arten']]){
+   const b=button(label,()=>{sort=id;R.error='';ranking()},'',tabs);b.dataset.rank=id;b.setAttribute('aria-pressed',sort===id);
+  }
+  if(!s.online){
+   const form=el('form','box rank-join');
+   el('b','','Mach mit!',form);
+   el('p','','Dein Name und deine Werte sind dann für alle sichtbar. Der Name lässt sich später nicht mehr ändern.',form);
+   const row=box('row',form),input=el('input','','',row);
+   input.id='rankName';input.maxLength=14;input.placeholder='Name';input.autocomplete='off';input.setAttribute('aria-label','Name für die Rangliste');
+   input.value=typed??s.name;if(focused)input.focus();
+   const go=button('Mitmachen',null,'main',row),note=el('p','status','',form);note.setAttribute('role','status');
+   form.onsubmit=async e=>{
+    e.preventDefault();if(go.disabled)return;
+    go.disabled=true;note.textContent='Melde an …';
+    const problem=await R.join(input.value);
+    go.disabled=false;note.textContent=problem;
+    if(!problem){R.top={};R.error='';if(rankOpen())ranking()}
+   };
+  }else{
+   const place=R.place[sort];
+   el('p','rank-me',place?'Du bist auf Platz '+place+' · '+mine[sort]+' '+{fights:'Kämpfe',caught:'gefangen',species:'Arten'}[sort]:R.loading?'Deine Werte werden gemeldet …':'Dein Platz erscheint, sobald du online bist.');
+  }
+  if(R.error)el('p','status',R.error);
+  const rows=R.top[sort];
+  if(!rows){if(!R.error)el('p','','Lade Rangliste …');else button('Erneut versuchen',()=>{R.error='';ranking()});return}
+  if(!rows.length){el('p','','Noch niemand in der Rangliste. Sei die erste Person!');return}
+  const list=el('ol','rank-list');
+  rows.forEach((r,i)=>{
+   const row=el('li','box'+(s.online&&r.name.toLowerCase()===s.online.name.toLowerCase()?' me':''),'',list);
+   el('span','pos',['🥇','🥈','🥉'][i]||i+1,row);el('span','who',r.name,row);el('b','',r[sort],row);
+  });
+ }
+ function cloudPage(notice=''){
+  const C=online.cloud;
+  page('Cloud-Speicher',settings,s.cloud?'Eingeschaltet':'Ausgeschaltet');
+  const say=el('p','status',notice);say.id='cloudNote';say.setAttribute('role','status');
+  const here=watch();
+  async function run(b,text,job,done){
+   b.disabled=true;say.textContent=text;
+   const ok=await job();
+   if(here())cloudPage(ok?done:C.conflict?'Ein anderes Gerät ist weiter. Bitte entscheide zuerst.':C.error||'Das hat nicht geklappt. Versuch es gleich noch einmal.');
+  }
+  if(C.conflict)button('Neueren Spielstand gefunden · Entscheiden',online.ask,'wide main');
+  if(s.cloud){
+   const card=box('box cloud-card');
+   el('small','','Dein Cloud-Code',card);el('strong','code',s.cloud.code,card).id='cloudCode';
+   button('Code kopieren',async()=>{
+    let ok=true;try{await navigator.clipboard.writeText(s.cloud.code)}catch{ok=false}
+    say.textContent=ok?'Code kopiert!':'Bitte notiere den Code von Hand.';
+   },'wide',card);
+   el('p','','Dein Spielstand wird automatisch alle paar Minuten gesichert.'+(s.cloud.saved?' Zuletzt: '+online.when(s.cloud.saved)+'.':''));
+   const b=button('Jetzt sichern',()=>run(b,'Sichere …',()=>C.save(true),'Gesichert!'),'wide main');b.id='cloudSave';
+   el('p','cloud-hint','Gib den Code niemandem! Wer ihn hat, kann deinen Spielstand laden.');
+  }else{
+   el('p','','Sichere deinen Spielstand online. Du bekommst einen Code, mit dem du auf jedem Gerät weiterspielen kannst.');
+   const b=button('Cloud-Speicher einschalten',()=>run(b,'Sichere …',()=>C.enable(),'Eingeschaltet und gesichert! Notiere dir den Code.'),'wide main');b.id='cloudOn';
+  }
+  el('div','caption','Anderen Spielstand laden');
+  loader(content);
+ }
+ function loader(parent,replace=true){
+  const form=el('form','cloud-load','',parent),row=box('row',form),input=el('input','code','',row);
+  input.id='cloudInput';input.maxLength=19;input.placeholder='XXXX-XXXX-XXXX-XXXX';input.autocomplete='off';input.spellcheck=false;
+  input.setAttribute('autocapitalize','characters');input.setAttribute('aria-label','Cloud-Code');
+  const look=button('Suchen',null,'',row),result=box('',form);
+  form.onsubmit=async e=>{
+   e.preventDefault();if(look.disabled)return;
+   input.value=online.normal(input.value);look.disabled=true;result.replaceChildren();
+   const note=el('p','status','Suche Spielstand …',result);note.setAttribute('role','status');
+   try{
+    const found=await online.cloud.find(input.value),d=found.data;
+    note.textContent=(d.name||'Abenteurer')+' · '+d.wins+' Siege · '+(n=>n+(n===1?' Mon':' Mons'))(d.team.length+d.reserve.length)+' · gesichert am '+online.when(found.updated);
+    if(replace)el('p','cloud-hint','Achtung: Der Spielstand auf diesem Gerät wird ersetzt.'+(s.cloud&&s.cloud.code!==found.code?' Notiere dir vorher deinen eigenen Code.':''),result);
+    const go=button('Diesen Spielstand laden',()=>{try{online.cloud.use(found)}catch(e){note.textContent=e.message}},'wide main',result);
+    go.type='button';go.id='cloudUse';
+   }catch(e){note.textContent=e.message}
+   look.disabled=false;
+  };
+ }
  function messages(){
   page('Nachrichten');
   prefs.read=news();save();
@@ -362,5 +457,5 @@ const COSMETICS=[
   const a=el('a','photo-save','Bild speichern');a.download='Weedmon-'+Date.now()+'.jpg';
   a.href=photo.toDataURL('image/jpeg',.94);
  }
- return {open,radar};
+ return {open,radar,loader};
 }

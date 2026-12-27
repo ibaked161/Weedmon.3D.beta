@@ -1,7 +1,7 @@
 'use strict';
 // The phone shares the team's dialog. The map projects the same orthographic
 // image as preview.js, including the vertical foreshortening of the ground.
-function createPhone({s,fast,travel,customize,save,screen,close,el,box,button,art,drawMon,health,vitals,name,objective,titles,resting}){
+function createPhone({s,fast,travel,customize,save,screen,close,el,box,button,art,drawMon,health,vitals,name,objective,titles,resting,online}){
  const A=Adventure,back=$('appBack'),trip=$('trip'),resume=$('resume');
  const places=MW.houses.map((h,i)=>({...h.door,house:i,label:['Heilhaus','Laden','Westhaus','Bei Theo','Südhaus','Ankauf'][i]}));
  const ruben={x:112,y:125,label:'Ruben'},bridge={x:141,y:127,label:'Silberflussbrücke'};
@@ -32,7 +32,7 @@ function createPhone({s,fast,travel,customize,save,screen,close,el,box,button,ar
  }
  const hunt=createHunt({s,page,world,save,close,art,button,box,el,name,drawMon,vitals,bag});
  const medals=arenaBook({s,page,box,el,art,button,map});
- const launcher=createHandset({s,save,close,screen,page,el,box,button,art,home,found,hunt,resting,objective,titles,
+ const launcher=createHandset({s,save,close,screen,page,el,box,button,art,home,found,hunt,resting,objective,titles,online,
   actions:{map:()=>map(),guide,bag:()=>bag(),tasks:()=>tasks(),medals,treasure:()=>hunt.list(),
    fast:()=>fast.menu(undefined,home),skins:()=>customize(false,home),rides:()=>travel.show('',home),
    locate:d=>map(d,launcher.radar)}});
@@ -274,5 +274,5 @@ function createPhone({s,fast,travel,customize,save,screen,close,el,box,button,ar
   }
   if(notice)$('content').scrollTop=scroll;
  }
- return {draw,arrived,pause,forgetRoute,onExit,badge,world,clear,medals,inspect:hunt.inspect};
+ return {loader:launcher.loader,draw,arrived,pause,forgetRoute,onExit,badge,world,clear,medals,inspect:hunt.inspect};
 }

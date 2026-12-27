@@ -113,8 +113,15 @@ gameplay=(()=>{
   const input=el('input','','',form);input.id='heroName';input.value=s.name;
   input.maxLength=14;input.placeholder='Name eingeben';input.autocomplete='off';
   button(first?'Mit Laubfenn starten':'Speichern',null,'wide main',form);
+  if(s.online){input.disabled=true;el('small','','Dein Name steht in der Rangliste und bleibt fest.',form)}
+  if(first)button('☁️ Ich habe schon einen Spielstand',()=>{
+   screen('Sonnenruh','Spielstand laden');$('appBack').hidden=false;$('appBack').onclick=()=>customize(true);
+   leave.hidden=true;
+   el('p','','Gib den Cloud-Code von deinem anderen Gerät ein. Du findest ihn dort im Handy unter Einstellungen → Cloud-Speicher.');
+   phone.loader(content,false);
+  },'wide',form).type='button';
   form.onsubmit=e=>{
-   e.preventDefault();s.name=input.value.trim();s.look=look=choice;save();
+   e.preventDefault();s.name=s.online?.name||input.value.trim();s.look=look=choice;save();
    if(first){close();message('Tippe auf Ruben, ein Haus oder ein Mon',5000)}
    else if(back)back();else team();
   };
@@ -490,6 +497,7 @@ gameplay=(()=>{
  }
  rooms=createRooms(s,save,visit,drawMon,network);
  const fast=createFastTravel({s,network,save,screen,close,button,el,box});
- const phone=createPhone({s,fast,travel,customize,save,screen,close,el,box,button,art,drawMon,health,vitals,name,objective,titles,resting});
+ const online=createOnline({s,save,values:()=>onlineValues(s)});
+ const phone=createPhone({online,s,fast,travel,customize,save,screen,close,el,box,button,art,drawMon,health,vitals,name,objective,titles,resting});
  return {fast,travel,ready,save,explore,challenge,hint,tapHint,resting,talk,animate,phone};
 })();

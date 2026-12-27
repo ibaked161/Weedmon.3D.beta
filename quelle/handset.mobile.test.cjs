@@ -7,6 +7,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
   p.setDefaultTimeout(14000);
   const errors=[];p.on('pageerror',err=>{errors.push(err);console.error(err)});
   await p.route('**/*',r=>r.fulfill({path:path.join(__dirname,'..',new URL(r.request().url()).pathname.slice(1)||'index.html')}));
+  await p.route('https://*.supabase.co/**',r=>r.abort());
   const state=()=>p.evaluate(()=>JSON.parse(localStorage.getItem(Adventure.key)));
   const tap=sel=>p.tap(sel);
   const snap=async n=>{if(process.env.PREVIEW_DIR)await p.screenshot({path:process.env.PREVIEW_DIR+'/handset-'+n+'.jpg',quality:92})};
@@ -16,7 +17,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
   const fits=async()=>assert.equal(await p.evaluate(()=>$('content').scrollWidth<=$('content').clientWidth),true);
   await tap('#phone');await snap('home');
   const ids=await p.locator('.app-icon').evaluateAll(nodes=>nodes.map(b=>b.id));
-  assert.equal(ids.length,16);
+  assert.equal(ids.length,17);
   for(const id of ids){
    await tap('#'+id);await p.waitForSelector('#appBack');await fits();
    if(['app-settings','app-map','app-cam','app-radar','app-guide','app-skins','app-bag'].includes(id))await snap(id);
@@ -75,11 +76,11 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
   await tap('button[aria-label="Wildnis"]');await tap('#app-map');await tap('#phoneHome');
   await tap('#app-settings');await tap('button:text("Apps anordnen")');await tap('.folder-face');
   await drag('#app-map','.folder-close');await tap('#editDone');
-  assert.equal(await p.locator('.app-icon').count(),16);
+  assert.equal(await p.locator('.app-icon').count(),17);
   await tap('#app-settings');await tap('button:text("Apps anordnen")');
   await drag('#app-map','#app-guide',-28);await tap('#editDone');
   await reload();assert.equal(await p.locator('.app-icon').first().getAttribute('id'),'app-map');
   assert.deepEqual(errors,[]);
-  console.log('16 apps, map and radar, 36 styles, purchase guard, daily reward, outfit, layout and folder OK');
+  console.log('17 apps, map and radar, 36 styles, purchase guard, daily reward, outfit, layout and folder OK');
  }finally{await browser.close()}
 })().catch(err=>{console.error(err);process.exitCode=1});
