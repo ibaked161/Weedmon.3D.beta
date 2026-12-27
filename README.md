@@ -197,7 +197,7 @@ Die 3D-Modelle und die Beleuchtung wurden in Blender vorberechnet. Die Darstellu
 
 Seit der zweiten Gruppe (`modelle_d.py`) hat jede neue Form eine eigene Ruhepose `mon-<id>.webp`. Das Spiel lädt sie erst, wenn die Form auftaucht. In `adventure.js` steht dafür `null` statt der Blattnummer.
 
-`baukasten.py` beschreibt Weedmons in wenigen Zeilen: ein Grundkörper (Vierbeiner, Vogel, Falter, Schlange, Spinne, Golem, in `baukasten_b.py` auch Fisch, Qualle, Krake, Rochen, Käfer, Libelle, Krabbe und Schnecke) und steckbare Teile wie Fell, Schuppen, Mähne, Geweih, Flügel oder Kristalle. `SPIEL` nennt die Formen, die im Spiel sind. Starke Formen haben in `adventure.js` ein `minLevel` und leben nur in Gegenden ab diesem Level.
+`baukasten.py` beschreibt Weedmons in wenigen Zeilen: ein Grundkörper (Vierbeiner, Vogel, Falter, Schlange, Spinne, Golem, in `baukasten_b.py` auch Fisch, Qualle, Krake, Rochen, Käfer, Libelle, Krabbe und Schnecke) und steckbare Teile wie Fell, Schuppen, Mähne, Geweih, Flügel oder Kristalle. In `modelle_e.py` stehen sechs Entwicklungen mit eigenem Körperbau (zum Beispiel Abgrundlaterne und Blitzkarpfen). `SPIEL` nennt die Formen, die im Spiel sind. Starke Formen haben in `adventure.js` ein `minLevel` und leben nur in Gegenden ab diesem Level.
 
 ```sh
 cd quelle/weedmons
