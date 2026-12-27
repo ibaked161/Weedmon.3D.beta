@@ -24,6 +24,22 @@ def eichenblatt(m,p,d,n,l,w,c=('4c8c10','a4d83c'),curl=-.15):
   for j in range(n2+1):e=j/n2*2-1;v.append(V(p)+d*l*u+x*b*e+N*(curl*l*u*u-.25*b*e*e));cc.append(mix(*c,min(1,u*.7+.3*abs(e)))*(.70 if j==n2//2 else 1))
  m.mesh(v,[(i*(n2+1)+j,i*(n2+1)+j+1,(i+1)*(n2+1)+j+1,(i+1)*(n2+1)+j) for i in range(n1) for j in range(n2)],np.array(cc),SATIN)
 
+def metall(m,arten,stufen=('6a3404','c07408','8c4a04','e09410','eaa012','ffd45c')):
+ """Polished gold: paints the reflection of a dark horizon and a bright sky by the slope of the surface."""
+ S=np.array([rgb(x) for x in stufen]);X=np.array([-1.,-.42,-.06,.22,.78,.985])
+ for i,q in enumerate(m.parts):
+  q=list(q)
+  if int(q[3][0]) not in arten:continue
+  c=np.array(q[2],float);g=(c[...,0]>.20)&(c[...,0]>c[...,2]*4)&(c[...,0]>c[...,1]*1.15);z=np.array(q[1])[...,2]+.05*np.sin(np.array(q[0])[...,1]*17+np.array(q[0])[...,0]*11);k=np.stack([np.interp(z,X,S[:,j]) for j in range(3)],-1);c[g]=(c*.18+k*.82)[g];q[2]=c
+  if g.mean()>.5:q[3]=np.full(len(q[3]),METAL)
+  m.parts[i]=type(m.parts[i])(q)
+def risse(v):
+ """Lava cracks of uneven size: thick veins, fine side cracks and stretches without any. Returns mask and heat."""
+ w=v+.10*np.stack([np.sin(v[:,1]*9+v[:,2]*5),np.sin(v[:,2]*8+v[:,0]*7+1),np.sin(v[:,1]*7-v[:,0]*6+2)],1)+.022*np.stack([np.sin(v[:,2]*41+v[:,1]*13),np.sin(v[:,0]*37+v[:,2]*19),np.sin(v[:,1]*43+v[:,0]*17)],1)
+ a=noise(v,2.6,4);a=np.clip((a-np.percentile(a,22))/(np.percentile(a,88)-np.percentile(a,22)+1e-6),0,1)*.62+.38;b=noise(v,4.2,9);b=b>np.percentile(b,55)
+ return cracks(w,3.0,.052)*np.clip(a*1.5,0,1),cracks(w,3.0,.024)*np.clip(a*2.1-.35,0,1),cracks(w,6.4,.015,3)*b*np.clip(a*2-.5,0,1)
+def lava(v,cc):
+ d,k,f=risse(v);cc=cc*(.80+.36*cracks(v,7.,.03,5,True))[:,None];cc=blend(cc,d*.75,'a81c04');cc=blend(cc,f,'e84808');return blend(blend(cc,k,'ff7a08'),np.clip(k*2-1.1,0,1),'ffd040')
 def rankenkaiser(t,walk=0):
  m=Model();s=Skin(.03);w=.05*sin(t);g=.10*sin(t) if walk else 0;c='1c7414';be='f4ecc8'
  K,R=kurve([(.10+w,-.96,1.20),(.06+w,-1.10,.86),(.14,-1.12,.46),(.34,-.92,.21),(.50,-.44,.20),(.26,.02,.20),(-.24,.10,.20),(-.50,-.28,.21),(-.26,-.70,.25),(.08,-.46,.42),(.08,-.02,.42),(.02,.28,.54),(0,.36,.88),(0,.20,1.22),(0,.18,1.52+.02*sin(t))],[.034,.052,.090,.145,.195,.205,.205,.205,.205,.205,.208,.215,.185,.150,.150],64)
@@ -127,7 +143,7 @@ def goldskorpion(t,walk=0):
  for h in(-1,1):
   for i,y in enumerate((.14,-.10,-.34,-.56)):
    e=i-1.5;dy,dz=step(t,walk,pi*(i%2)+(pi if h>0 else 0),.12,.10);q=V(h*.26,y,.46);k=V(h*.62,y-e*.12+dy*.5,.66+dz);k2=V(h*.80,y-e*.20+dy*.8,.34+dz);f=V(h*.84,y-e*.26+dy,.02+dz);m.loft([q,k],[.075,.08],c,10,SATIN);m.ball(k,.088,dk,SATIN,12);m.loft([k,k2],[.085,.070],c,10,SATIN);m.ball(k2,.070,dk,SATIN,10);m.horn(k2,f-k2,np.linalg.norm(f-k2),.070,c,'ffc030',(h*.08,0,0),SATIN,9,7,.6)
- m.scale=.76;m.cy=-.02;m.sy=.90;m.view=(.95,-.32,PITCH);return m
+ metall(m,(SATIN,METAL));m.scale=.76;m.cy=-.02;m.sy=.90;m.view=(.95,-.32,PITCH);return m
 
 def eichelwacht(t,walk=0):
  m=Model();m.idle=.46;c,cr='cc5c18','fff0dc';b=.014*sin(t);br,bd='8a5420','5a3210';s=Skin(.05);s.blob((0,-.04,.62+b),(.27,.24,.24),c);s.limb((0,-.03,.72+b),(0,.0,1.06+b),.22,.19,c);H=V(0,.08,1.38+b);s.blob(H,(.29,.27,.26),c);s.tube([H+V(0,.12,-.07),H+V(0,.31,-.10)],[.17,.095],cr)
@@ -136,18 +152,19 @@ def eichelwacht(t,walk=0):
   s.blob(H+V(h*.17,.10,-.10),(.13,.13,.11),cr);dy,dz=step(t,walk,0 if h>0 else pi,.14,.12);s.tube([(h*.17,-.02,.55+b),(h*.29,.08+dy*.5,.38+dz*.5),(h*.27,-.02+dy,.16+dz)],[.19,.145,.085],c);s.limb((h*.27,.0+dy,.08+dz),(h*.30,.27+dy,.065+dz),.085,.080,c);feet(m,s,[V(h*.30,.22+dy,.02+dz)],.085,'fff4e0',c);s.tube([(h*.20,.0,1.02+b),(h*.34,.16,.84+b),E+V(h*.15,-.03,-.03)],[.09,.080,.070],c)
  def paint(v,n,cc):
   cc=blend(cc,(n[:,1]-.40)*5*(v[:,2]<1.16)*(np.abs(v[:,0])<.17+.05*np.sin(v[:,2]*20))*(v[:,2]>.36)*(v[:,1]<.30),cr);return blend(cc,(.05-np.abs(v[:,0]))*18*(v[:,2]>H[2]+.10)*(n[:,1]>.1),'f0a060')
- pelz(m,s,paint,(0,-.8,-.8),lambda p,n:((p[:,1]>H[1]+.10)&(p[:,2]>H[2]-.24))|(p[:,2]<.06));m.neck(H-V(0,.02,.22),(0,.1,1),1.14)
+ pelz(m,s,paint,(0,-.8,-.8),lambda p,n:((p[:,1]>H[1]+.10)&(p[:,2]>H[2]-.24))|(p[:,2]<.06),.060,.030);m.neck(H-V(0,.02,.22),(0,.1,1),1.14)
  for h in(-1,1):
   p=H+V(h*.16,-.03,.18);d=V(h*.34,-.22+.03*sin(t),1);m.leaf(p,d,.60,.140,c,'a84810',(h*.25,1,.1),.05,.5,1,peak=.34);m.leaf(p+V(0,.035,.03),d,.44,.085,'ffe4d8','fff4ea',(h*.25,1,.1),.05,.45,.95,peak=.34);e=p+unit(d)*.50
   for a in(-.5,0,.5):eichenblatt(m,e,unit(d)+V(a,.1,0),(0,1,.1),.27-.05*abs(a)*2,.075,('c87818','f0c050'),.1)
   eye(m,s,H,(h*.54,.82,.14),.070,'2c8c3c',tall=1.15);o,n=s.at(H,(h*.52,.76,.52));m.loft([o+V(h*.08,-.03,.05),o+n*.014,o+V(-h*.05,.04,-.02)],[.010,.026,.012],'8a3c0c',8,SATIN)
   for i in range(4):m.leaf(H+V(h*.24,.02,-.08-.05*i),(h*1,-.25,-.35-.25*i),.22,.06,cr,'ffffff',(h*.2,1,.2),.1,.2,.95)
   # pauldron, sleeve of leaves and hip plate
-  S_=V(h*.33,.05,1.07+b);[eichenblatt(m,S_+V(h*.02,-.03,-.03),(h*(1.0-.25*i),.50-.55*i,-.35-.20*i),(h*.3,.3,1),.60,.20) for i in range(3)]
-  for i,(rr,z_) in enumerate([(.215,.0),(.175,.095)]):q=S_+V(h*(.07-.05*i),.02,z_);m.ball(q,(rr,rr*.95,rr*.55),'7a4418' if i==0 else 'a8682a',SATIN,20,(h*.65,.1,1));m.loft([q+V(h*rr*.80*cos(a)*.76-h*.03,rr*.95*sin(a),-rr*.30-h*0-.55*rr*cos(a)*.6) for a in np.linspace(-1.6,1.6,13)],[.016]*13,GO,7,METAL)
-  spirale(m,S_+V(h*.12,.10,.10),(h*.6,.6,.7),.045,GO,.010,1.4,flip=h)
-  q=V(h*.40,.10,.58+b);m.ball(q,(.17,.19,.05),br,SATIN,20,(h,.35,.35));m.loft([q+V(h*.03,.19*sin(a),.17*cos(a)) for a in np.linspace(0,2*pi,17)],[.014]*17,GO,7,METAL);spirale(m,q+V(h*.045,.02,.01),(h,.35,.35),.055,GO,.010,1.4,flip=h)
-  for i in range(3):eichenblatt(m,V(h*(.17+.07*i),.27-.08*i,.62+b),(h*(.5+.2*i),.5-.3*i,-1),(h*.5,1,.3),.34,.11)
+  S_=V(h*.33,.05,1.07+b);[eichenblatt(m,S_+V(h*.02,-.03,-.03),(h*(1.0-.25*i),.50-.55*i,-.35-.20*i),(h*.3,.3,1),.50,.17) for i in range(1,4)]
+  for i in range(3):  # three overlapping shoulder plates
+   A=unit((h*(1.05-.38*i),.42,.35+.42*i));q=S_+V(h*(.055-.055*i),.03,-.045+.075*i);rr=.225-.018*i;X=unit(np.cross(A,(0,1,0)));Y=np.cross(A,X);m.ball(q,(rr,rr,rr*.52),'8e5418' if i%2==0 else 'b4742a',SATIN,24,A);m.loft([q+(X*cos(a)+Y*sin(a))*rr*.97+A*rr*.10 for a in np.linspace(0,2*pi,25)],[.021]*25,GO,8,METAL)
+   if i==0:spirale(m,q+A*rr*.50,A,.085,GO,.016,1.5,flip=h);[m.ball(q+(X*cos(a)+Y*sin(a))*rr*.72+A*rr*.36,.018,GH,METAL,8) for a in np.arange(6)*1.047]
+  A=unit((h*.80,.62,.12));q=V(h*.33,.17,.54+b);X=unit(np.cross(A,(0,0,1)));Y=np.cross(X,A);m.ball(q,(.165,.205,.060),'8e5418',SATIN,24,A,Y);m.loft([q+X*.165*cos(a)+Y*.205*sin(a)+A*.012 for a in np.linspace(0,2*pi,25)],[.020]*25,GO,8,METAL);spirale(m,q+A*.058,A,.085,GO,.015,1.6,flip=h)
+  for x,y,d in((.10,.24,(h*.12,.45,-1)),(.42,.0,(h*.8,-.5,-1))):eichenblatt(m,V(h*x,y,.60+b),d,(h*.5,1,.3),.30,.095)
  m.loft([V(.295*sin(a),-.03+.265*cos(a),.66+b-.03*cos(a)) for a in np.linspace(0,2*pi,29)],[(.022,.045)]*29,bd,8,SATIN);m.crystal(V(0,.27,.55+b),(0,.05,1),.18,.085,GO,GH,6,METAL,.5);m.ball(V(0,.285,.635+b),(.10,.065,.035),br,SATIN,18,(0,1,0))
  for i in range(7):a=(i-3)*.34;m.leaf(V(sin(a)*.17,.06+cos(a)*.15,1.17+b),(sin(a)*.6,.45,-1),.22,.085,cr,'ffffff',(sin(a),cos(a),.3),-.05,.2,.95)
  m.ball(H+V(0,.400,-.065),(.038,.028,.028),'4a2418',SATIN,12,(0,1,.3));grin(m,s,H+V(0,.20,-.12),(0,1,-.45),.060,.070,smile=.45)
@@ -155,20 +172,24 @@ def eichelwacht(t,walk=0):
  sw=.07*sin(t);K,R=kurve([(0,-.22,.52),(sw*.2,-.56,.34),(sw*.5,-.86,.52),(sw,-.88,.98),(sw,-.80,1.42),(sw*1.1,-.98,1.74),(sw*1.2,-1.24,1.66),(sw*1.3,-1.30,1.38)],[.09,.21,.28,.27,.26,.25,.19,.06],24);Q=Skin(.05);Q.tube(list(K),list(R),c);G=lauf(K);fl=lambda p,n:G[naechst(p,K)]
  m.skin(Q,lambda v,n,cc:blend(blend(cc,np.clip((n[:,1]+.5)*.9,0,.7),'e87018'),(np.abs(v[:,0])*3.2-.42+.22*np.sin(v[:,2]*9)-.5*n[:,1])*5,cr),h=.030);q_=m.parts[-1];coat(m,2800,.19,.060,.20,fl,.22,part=q_,seed=3,jitter=.25,dark=.08,base=.9);coat(m,1300,.12,.045,.14,fl,.30,part=q_,seed=4,jitter=.25,base=.92,dark=.06)
  for i in range(9):a=i*.7;m.leaf(K[-2],unit(G[-1]+V(.35*sin(a),.35*cos(a),0)),.28,.08,cr,'ffffff',(sin(a),cos(a),.2),.1,.2,1)
- m.scale=.82;m.cy=-.08;m.view=(.80,-.28,PITCH);return m
+ metall(m,(METAL,));m.scale=.82;m.cy=-.08;m.view=(.72,-.24,PITCH);return m
 
 def waldurbaer(t,walk=0):
- S=dict(c='7a3c14',belly='8a4c1c',muzzle='f0d0a0',p='6a3410',claw='fff4e0',leg=.42,fat=.36,long=.46,neck=.30,head=.32,snout=.125,nose=.50,lw=.150,lean=.62,ears='round',ek=.85,ei='c08858',eye='8cb81c',jaw=0,fang=.09,ruff=('c89c68','f4dcae',.24),fl=1.15)
- m=quad(S)(t,walk);z0=.42+.36*.85;b=.012*sin(t);s=Skin(.05);s.tube([(0,-.48,z0),(0,0,z0+b),(0,.38,z0+.04+b)],[.36,.35,.40],'000000')
+ S=dict(c='74380f',belly='8a4c1c',muzzle='e4bc84',p='5e2c0c',claw='fff4e0',leg=.42,fat=.40,long=.46,neck=.20,head=.285,snout=.17,nose=.42,lw=.180,lean=.9,ears='round',ek=.80,ei='b07848',eye='a0c81c',es=.72,jaw=.85,fang=.13,fl=1.15)
+ m=quad(S)(t,walk);z0=.42+.40*.85;b=.012*sin(t);s=Skin(.05);s.tube([(0,-.48,z0),(0,0,z0+b),(0,.38,z0+.04+b)],[.39,.385,.435],'000000');H=V(0,.56+.20*.9,z0+.04+.06+.20+.285*.35+b)
+ K_=Skin();K_.blob(H,(.285,.262,.262),'000000')
+ for h in(-1,1):Q=[K_.at(H,d)[0] for d in((h*.98,.42,.52),(h*.62,.78,.40),(h*.22,.98,.16))];m.loft(Q,[(.030,.030),(.050,.045),(.034,.034)],'3c1a06',10,SATIN)
+ for r_ in range(5):  # chest fur in short layers
+  for i in range(8-r_):a=(i-(7-r_)/2)*.21;o,n=s.at((0,.36,z0+.02+b),(sin(a),cos(a)*.9,.34-.24*r_));m.leaf(o-n*.01,unit(n*.42+V(sin(a)*.35+.22*sin(i*2.3+r_),0,-1)),.22+.05*((i*7+r_*3)%4),.095,mix('c89458','e8c48c',.3*((i+r_)%4)),'f8e0b4',n,-.10+.05*((i*5+r_)%3),.2,.92,peak=.42)
  for i,(y,a,r) in enumerate([(y,a,.25-.03*abs(a)) for y in(.22,-.02,-.26,-.48) for a in(-1.05,-.5,0,.5,1.05)]):o,n=s.at((0,y,z0),(sin(a),0,cos(a)));moos(m,o+n*.02,n,r,16,('4c7c0c','a8c828'),i)
- o=V(0,-.10,z0+.36+b);baum(m,o,.46,t,5,None,1);baum(m,V(.16,-.46,z0+.26+b),.36,t,4,('d85c98','ffb8d4'),2)
+ o=V(0,-.12,z0+.40+b);baum(m,o,.52,t,6,None,1);baum(m,V(.16,-.50,z0+.30+b),.38,t,4,('d85c98','ffb8d4'),2)
  for h in(-1,1):
   for i,(y,z,r) in enumerate([(.34,z0+.16,.165),(.20,z0+.04,.185),(.40,z0-.06,.140),(-.02,z0+.12,.130)]):o,n=s.at((0,y,z0),(h,0,(z-z0)*2.2));pilz(m,o,n,r)
   # bark bracers
-  dy,dz=step(t,walk,0 if h<0 else pi);x=h*(.36*.62+.03);y=.46-.12+.03+dy*.7
-  for i in range(9):a=i*2*pi/9;d=V(sin(a),cos(a),0);m.leaf(V(x,y,.10+dz*.8)+d*.175,d*.30+V(0,0,1),.34+.06*(i%3),.090,'5a3c20','a88454',d,.05,.25,.7,peak=.55)
-  m.loft([V(x+.19*sin(a),y+.19*cos(a),.24+dz*.8) for a in np.linspace(0,2*pi,17)],[.022]*17,'4c7c0c',7,MATTE);moos(m,V(x+h*.12,y+.12,.38+dz*.8),(h*.6,.6,.6),.12,10,seed=3);pilz(m,V(x+h*.17,y+.06,.26+dz*.8),(h,.4,0),.085)
- m.scale=.90;m.cy=-.06;m.view=(.92,-.30,PITCH);return m
+  dy,dz=step(t,walk,0 if h<0 else pi);x=h*(.40*.62+.03);y=.46-.12+.03+dy*.7
+  for i in range(9):a=i*2*pi/9;d=V(sin(a),cos(a),0);m.leaf(V(x,y,.10+dz*.8)+d*.205,d*.34+V(0,0,1),.36+.06*(i%3),.090,'5a3c20','a88454',d,.05,.25,.7,peak=.55)
+  m.loft([V(x+.22*sin(a),y+.22*cos(a),.24+dz*.8) for a in np.linspace(0,2*pi,17)],[.022]*17,'4c7c0c',7,MATTE);moos(m,V(x+h*.12,y+.12,.38+dz*.8),(h*.6,.6,.6),.12,10,seed=3);pilz(m,V(x+h*.17,y+.06,.26+dz*.8),(h,.4,0),.085)
+ m.scale=.86;m.cy=-.04;m.view=(.92,-.30,PITCH);return m
 
 def gipfelbock(t,walk=0):
  S=dict(c='f0e4d4',belly='fbf2e6',muzzle='fdf6ee',p2='5a463c',claw='4a3a36',toe='hoof',leg=.50,fat=.27,long=.44,neck=.38,head=.255,snout=.15,nose=.42,lw=.105,ears='side',ek=1.0,ec='f0e4d4',ei='e89890',eye='d8a018',ruff=('f0e4d0','ffffff',.33),nosec='c87870',tail=None,jaw=.25,fang=.0,coat='fur',fl=1.0)
@@ -214,11 +235,11 @@ def minenmaul(t,walk=0):
  m.scale=.88;m.cy=.02;m.view=(.62,-.12,PITCH);return m
 
 def lavadrakon(t,walk=0):
- S=dict(c='2c1e2a',belly='c08850',muzzle='4a3844',p='342630',claw='fff0d8',mark='glow',mc='ff7a08',mf=4.6,mw=.017,mall=1,leg=.32,fat=.31,long=.50,neck=.06,head=.255,snout=.26,nose=.44,lean=2.6,lw=.150,eye='ffb01c',nosec=None,tail=None,jaw=0,lach=0,coat=None,kind=SATIN,
-  paint=lambda v,n,c,H,r:blend(c,(H[2]-r*.34-v[:,2])*18*(v[:,1]>.30)*(v[:,2]>.26)*(np.abs(v[:,0])<.26),'d89c5c'))
+ S=dict(c='2c1e2a',belly='c08850',muzzle='4a3844',p='342630',claw='fff0d8',leg=.32,fat=.31,long=.50,neck=.06,head=.255,snout=.26,nose=.44,lean=2.6,lw=.150,eye='ffb01c',nosec=None,tail=None,jaw=0,lach=0,coat=None,kind=SATIN,
+  paint=lambda v,n,c,H,r:blend(lava(v,c),(H[2]-r*.34-v[:,2])*18*(v[:,1]>.30)*(v[:,2]>.26)*(np.abs(v[:,0])<.26),'d89c5c'))
  m=quad(S)(t,walk);z0=.32+.31*.85;sw=.08*sin(t);b=.012*sin(t)
  K,R=kurve([(0,-.46,z0-.02),(sw*.2,-.86,z0-.10),(sw*.5,-1.20,z0+.10),(sw,-1.34,z0+.52),(sw,-1.18,z0+.92),(sw,-.88,z0+.98),(sw,-.76,z0+.78)],[.28,.25,.205,.155,.115,.075,.022],28);T=Skin(.04);T.tube(list(K),list(R),'2c1e2a')
- def paint(v,n,cc):cc=cc*(.74+.46*cracks(v,4.6,.03,0,True))[:,None];return blend(cc,cracks(v,4.6,.017),'ff7a08')
+ def paint(v,n,cc):return lava(v,cc)
  m.skin(T,paint,h=.023,kind=SATIN);G=lauf(K)
  for i,(y,l,r) in enumerate([(.34,.34,.090),(.12,.56,.140),(-.12,.44,.115),(-.34,.38,.095),(-.54,.32,.080)]):
   z=z0+.24;g=1+.03*sin(t+i);m.crystal((0,y,z),(0,-.14,1),l*g,r,'ff3c04','ffa81c',6,GLOW,.55,i);[m.crystal((h*r*1.1,y-.05,z-.04),(h*.6,-.2,1),l*.48,r*.55,'f03404','ff9a18',6,GLOW,.5,i+h) for h in(-1,1)]

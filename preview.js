@@ -285,7 +285,7 @@ function walkSheet(kind=partnerKind){
  let img=walks.get(id);
  if(img)walks.delete(id);
  else{
-  img=photo('walk-'+id,'webp?v=24');
+  img=photo('walk-'+id,'webp?v=25');
   img.onerror=()=>{setTimeout(()=>{if(walks.get(id)===img)walks.delete(id)},8000)};
  }
  // Most recently used last. The limit covers the species of two neighbouring biomes.
@@ -302,7 +302,7 @@ function restImage(id){
  let img=rests.get(id);
  if(img)rests.delete(id);
  else{
-  img=photo('mon-'+id,'webp?v=3');
+  img=photo('mon-'+id,'webp?v=4');
   img.addEventListener('error',()=>{setTimeout(()=>{if(rests.get(id)===img)rests.delete(id)},8000)});
  }
  // Most recently used last, so that a long list cannot fill the memory of a phone.
