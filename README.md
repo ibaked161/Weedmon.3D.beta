@@ -70,7 +70,9 @@ Jeder besiegte Gegner gibt doppelte EP und Taler gegenüber einem wilden Mon auf
 2. Tippe direkt auf ein wildes Mon und wähle den Kampf. Blubbi ist ein guter erster Gegner, weil Blatthieb gegen Wasser besonders stark ist. Jeder Zug zeigt dir die aktuelle Fangchance. Ein Fang zählt für deine Sammlung, ein Sieg für Rubens erste Aufgabe.
 3. Heilerin Lina neben dem roten Haus heilt alle kostenlos. Bei Mira am blauen Haus kaufst du Fangsteine, Supersteine und Heiltränke. Tippe auf die Figuren, um mit ihnen zu sprechen.
 4. Hole nach drei Siegen deine Belohnung bei Ruben ab. Für „Sammelfieber“ zählen vier verschiedene Arten einschließlich Laubfenn.
-5. Unter **Team** kannst du unter **Figur & Name ändern** deine Figur, dein Outfit und deinen Namen anpassen, deinen Fortschritt ansehen und den ersten Kämpfer wechseln. Ab dem siebten Mon landen Fänge in der Reserve. Auf der Karte folgt dir immer dein aktives Mon. Alle 32 Formen haben eigene Laufbilder von vorn, von der Seite und von hinten. Im Stehen drehen sie sich zu dir um. Auch die wilden Mons laufen mit diesen Bildern umher und bleiben zwischendurch stehen.
+5. Unter **Team** kannst du unter **Figur & Name ändern** deine Figur, dein Outfit und deinen Namen anpassen, deinen Fortschritt ansehen und den ersten Kämpfer wechseln. Ab dem siebten Mon landen Fänge in der Reserve. Auf der Karte folgt dir immer dein aktives Mon. Alle 58 Formen haben eigene Laufbilder von vorn, von der Seite und von hinten. Im Stehen drehen sie sich zu dir um. Auch die wilden Mons laufen mit diesen Bildern umher und bleiben zwischendurch stehen.
+
+Im Kampf zeigt die Typattacke an, ob sie gegen dein Gegenüber stark oder schwach ist. Über **Wechseln** siehst du die Attacken deines Teams auch bei wilden Begegnungen. Ein Wechsel kostet einen Zug. Tippe auf die Kampffläche oder auf **Weiter**, um die Animation zu überspringen. Über das Lautsprechersymbol schaltest du die Kampftöne ein und aus.
 
 Tippe auf einen Weg zum Laufen. Weitere Ziele wie die Brücke findest du unter **Handy → Karte**. Der schmale Streifen am unteren Bildschirmrand löst wie im Hauptspiel keinen Laufbefehl aus. Tag und Nacht wechseln von selbst nach der Uhr des Hauptspiels: Ein Spieltag dauert 24 Minuten, die Dämmerung jeweils drei. Grafikmodus und Zoom stellst du im Handy unter „Einstellungen“ ein. Beides wird gespeichert. Unter „Mons“ kannst du die Porträts durchblättern. Besiegte und gefangene Mons tauchen nach 45 Sekunden wieder auf.
 
@@ -171,6 +173,7 @@ Die 3D-Modelle und die Beleuchtung wurden in Blender vorberechnet. Die Darstellu
 - `quelle/` enthält die Modell-, Szenen- und Hilfsdateien.
 - `node quelle/people.art.test.cjs` prüft die Ränder der Laufbilder und der zwölf Bewohner.
 - `node quelle/check.cjs` prüft Wege, Grafikdateien und die Trennung von Darstellung und Speicherung.
+- `node quelle/battle.mobile.test.cjs` prüft die Zugfolge, Eingabesperre, Tränke, Wechsel, Fang und Neuladen mit Playwright und Chromium. Die sechs Hintergründe rendert `quelle/battle.py` in Blender.
 - `node quelle/adventure.test.cjs` prüft Kampf, Fangen, Erfahrung, Aufgaben, Handel und Speicherfehler.
 - `node quelle/mobile.test.cjs` testet die Touch-Bedienung mit Playwright und Chromium. Optional gibt `CHROMIUM` den Pfad zum Browser an.
 - `node quelle/rooms.test.cjs` testet die Charakterauswahl, alle sechs Türen, Räume und Interaktionen sowie die Übernahme eines Spielstands aus der ersten Beta.

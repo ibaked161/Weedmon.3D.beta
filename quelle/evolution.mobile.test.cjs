@@ -25,6 +25,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
   const [x,y]=await p.evaluate(()=>wild[1].hit);
   await p.touchscreen.tap(x,y);await tap('#challenge');
   await tap('.grid .main');if((await state()).battle)await tap('.grid .main');
+  await p.waitForSelector('.evolveButton');
   assert.match(await p.innerText('#content'),/Level 9/);
   await tap('.evolveButton');await tap('button:text("Später")');
   assert.equal((await state()).team[0].id,'leafenn');

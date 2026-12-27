@@ -310,7 +310,7 @@ const Adventure=(()=>{
   if(action==='run'){s.battle=null;return {result:'run'}}
   if(b.arena&&(action==='stones'||action==='super'))return null;
   if(action==='switch'){
-   if(!b.arena||!integer(swap)||!swap||!s.team[swap]?.hp)return null;
+   if(!integer(swap)||!swap||!s.team[swap]?.hp)return null;
    [s.team[0],s.team[swap]]=[s.team[swap],s.team[0]];
   }
   const a=s.team[0],e=b.enemy,entry=b.arena?null:journal(s)[e.id],r={action,result:'turn',dealt:0,taken:0};
@@ -352,7 +352,8 @@ const Adventure=(()=>{
    }else s.cooldown[b.slot]=now+45000;
    s.battle=null;
   }else{
-   r.taken=hit(e,a,random()<.6,random);
+   r.enemySpecial=random()<.6;
+   r.taken=hit(e,a,r.enemySpecial,random);
    if(!a.hp){
     const i=s.team.findIndex(m=>m.hp>0);
     if(i<0){r.result='loss';s.battle=null;heal(s)}

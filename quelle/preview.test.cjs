@@ -17,6 +17,10 @@ const context=vm.createContext({
  requestAnimationFrame(fn){frame=fn},setTimeout(){},clearTimeout(){},
  Image:function(){
   const image=new Bitmap();image.style={};
+  image.addEventListener=(event,listener)=>{
+   if(event==='load')image.decode().then(listener);
+   if(event==='error')image.decode().catch(listener);
+  };
   Object.defineProperty(image,'src',{set(value){
    const set=Object.getOwnPropertyDescriptor(Bitmap.prototype,'src').set;
    set.call(image,read(value.split("?")[0]));const ready=image.decode();image.decode=()=>ready;decoded.push(ready);
@@ -66,10 +70,14 @@ function snapshot(name){
   events.scenepointerdown({isPrimary:true,clientX,clientY});
   assert.equal(elements.dex.open,true);assert.equal(run('selected'),id);elements.close.onclick();
  }
+ // The newer forms load separate sheets. Decode each before its first draw on the native canvas.
+ await run('Promise.all(Adventure.ids.map((_,k)=>restingSheet(k)[0].decode()))');
  elements.browse.onclick();
- assert.equal(run('species.length'),32);for(let i=0;i<32;i++){
+ const count=run('Adventure.ids.length');
+ assert.equal(run('species.length'),count);
+ for(let i=0;i<count;i++){
   const p=elements.portrait.getContext('2d').getImageData(0,0,240,240).data;
-  assert(p.some(x=>x>0));elements.forward.onclick();
+  assert(p.some(x=>x>0),run('Adventure.ids[selected]+" frame "+painted'));elements.forward.onclick();
  }
  assert.equal(run('selected'),6);elements.back.onclick();assert.equal(run('selected'),5);
  elements.close.onclick();run('gameHour=()=>23;move(1);move(1);draw(1.7)');assert.equal(run('night'),1);snapshot('nacht');
@@ -79,5 +87,5 @@ function snapshot(name){
  run('go(111,126,true)');run('for(let i=0;i<400;i++)move(.05);draw(10)');
  assert.equal(run('hero.x'),111.5);
  run('minimal=true;mode=0;resize();draw(0)');
- console.log('Mobile canvas, taps, 32 portraits, night, bridge, return and reduced motion OK');
+ console.log('Mobile canvas, taps, '+count+' portraits, night, bridge, return and reduced motion OK');
 })().catch(err=>{console.error(err);process.exitCode=1});

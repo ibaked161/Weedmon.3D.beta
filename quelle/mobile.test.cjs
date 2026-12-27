@@ -32,6 +32,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
   for(const id of [3,5,2]){
    await tap('wild['+id+'].hit');await p.tap('#challenge');
    for(let j=0;j<10&&(await state()).battle;j++)await p.tap('button:text("Ansturm")');
+   await p.waitForSelector('#leave:visible');
    assert.match(await p.textContent('#heading'),/Sieg/);await p.tap('#leave');
    await tap('npcs[1].hit');await p.tap('button:text("Team heilen")');
   }
