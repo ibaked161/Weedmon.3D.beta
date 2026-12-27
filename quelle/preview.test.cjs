@@ -73,10 +73,10 @@ function snapshot(name){
  }
  assert.equal(run('selected'),6);elements.back.onclick();assert.equal(run('selected'),5);
  elements.close.onclick();run('gameHour=()=>23;move(1);move(1);draw(1.7)');assert.equal(run('night'),1);snapshot('nacht');
- run('gameHour=()=>12');elements.walk.onclick();
+ run('gameHour=()=>12');run('go(141,127,true)');
  run('for(let i=0;i<400;i++)move(.05);draw(5)');snapshot('bridge');
  assert.equal(run('hero.x'),141.5);
- elements.walk.onclick();run('for(let i=0;i<400;i++)move(.05);draw(10)');
+ run('go(111,126,true)');run('for(let i=0;i<400;i++)move(.05);draw(10)');
  assert.equal(run('hero.x'),111.5);
  run('minimal=true;mode=0;resize();draw(0)');
  console.log('Mobile canvas, taps, 32 portraits, night, bridge, return and reduced motion OK');

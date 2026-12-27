@@ -19,6 +19,16 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
   if(process.env.PREVIEW_DIR)await p.screenshot({path:process.env.PREVIEW_DIR+'/light-settings.png'});
   await p.reload();await p.waitForSelector('#load.hide');assert.equal(await p.evaluate(()=>mode),0);
   await p.tap('#phone');await p.tap('#app-settings');await p.tap('[data-mode="2"]');assert.equal(await p.evaluate(()=>mode),2);
+  // Zoom is adjusted there as well, stops at its limits and is kept.
+  await p.tap('#zoomIn');assert.equal(await p.textContent('.quality output'),'125 %');
+  for(let i=0;i<4;i++)if(await p.isEnabled('#zoomIn'))await p.tap('#zoomIn');
+  assert(await p.isDisabled('#zoomIn'));await p.tap('#zoomOut');
+  if(process.env.PREVIEW_DIR)await p.screenshot({path:process.env.PREVIEW_DIR+'/light-settings.png'});
+  const kept=await p.evaluate(()=>goalZoom);await p.reload();await p.waitForSelector('#load.hide');
+  assert.equal(await p.evaluate(()=>zoom),kept);
+  await p.tap('#phone');await p.tap('#app-map');await p.tap('.destinations button:text("Silberflussbrücke")');await p.tap('#travel');
+  await p.waitForSelector('#trip');await p.waitForTimeout(900);if(process.env.PREVIEW_DIR)await p.screenshot({path:process.env.PREVIEW_DIR+'/light-trip.png'});
+  await p.tap('#clearTrip');assert.equal(await p.evaluate(()=>tour),false);
   assert.deepEqual(errors,[]);console.log('Automatic day and night, tidy screen and stored graphics mode OK');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

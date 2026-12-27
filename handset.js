@@ -65,6 +65,7 @@ const COSMETICS=[
  const dialog=$('play'),content=$('content'),defaults=apps.map(a=>a[0]);
  const prefs=s.phone=s.phone&&typeof s.phone==='object'&&!Array.isArray(s.phone)?s.phone:{};
  if([0,1,2].includes(prefs.graphics))setGraphics(prefs.graphics);
+ if(Number.isFinite(prefs.zoom)){goalZoom=clamp(prefs.zoom,.68,1.96);zoom=goalZoom}
  const price=id=>COSMETICS.find(c=>c.id===id)?.price||0;
  prefs.owned=Array.isArray(prefs.owned)?COSMETICS.filter(c=>prefs.owned.includes(c.id)).map(c=>c.id):[];
  const owns=id=>!price(id)||prefs.owned.includes(id);
@@ -232,6 +233,17 @@ const COSMETICS=[
    },'',quality);
    b.dataset.mode=n;b.setAttribute('aria-pressed',mode===n);el('small','',hint,b);
   }
+  el('div','caption','🔍 Zoom');
+  const lens=box('grid quality');let level;
+  const step=(label,name,k)=>{
+   const b=button(label,()=>{scale(k);prefs.zoom=goalZoom;save();show()},'',lens);
+   b.setAttribute('aria-label',name);b.id=k<1?'zoomOut':'zoomIn';return b;
+  };
+  const minus=step('−','Herauszoomen',.8);level=el('output','','',lens);const plus=step('+','Heranzoomen',1.25);
+  function show(){
+   level.textContent=Math.round(goalZoom/.8*100)+' %';minus.disabled=goalZoom<=.681;plus.disabled=goalZoom>=1.959;
+  }
+  show();
   for(const [list,label] of [[THEMES,'🎨 Handy-Design'],[WALLS,'🖼️ Hintergrund']]){
    el('div','caption',label);
    const area=box('design-grid');

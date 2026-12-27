@@ -72,7 +72,7 @@ Jeder besiegte Gegner gibt doppelte EP und Taler gegenüber einem wilden Mon auf
 4. Hole nach drei Siegen deine Belohnung bei Ruben ab. Für „Sammelfieber“ zählen vier verschiedene Arten einschließlich Laubfenn.
 5. Unter **Team** kannst du unter **Figur & Name ändern** deine Figur, dein Outfit und deinen Namen anpassen, deinen Fortschritt ansehen und den ersten Kämpfer wechseln. Ab dem siebten Mon landen Fänge in der Reserve. Auf der Karte folgt dir immer dein aktives Mon. Alle 32 Formen haben eigene Laufbilder von vorn, von der Seite und von hinten. Im Stehen drehen sie sich zu dir um. Auch die wilden Mons laufen mit diesen Bildern umher und bleiben zwischendurch stehen.
 
-Tippe auf einen Weg zum Laufen oder nutze „Zur Brücke“. Tippen neben oder unter der unteren Leiste löst wie im Hauptspiel keinen Laufbefehl aus. Tag und Nacht wechseln von selbst nach der Uhr des Hauptspiels: Ein Spieltag dauert 24 Minuten, die Dämmerung jeweils drei. Den Grafikmodus stellst du im Handy unter „Einstellungen“ ein. Er wird gespeichert. Unter „Mons“ kannst du alle 32 Porträts durchblättern. Besiegte und gefangene Mons tauchen nach 45 Sekunden wieder auf.
+Tippe auf einen Weg zum Laufen. Weitere Ziele wie die Brücke findest du unter **Handy → Karte**. Der schmale Streifen am unteren Bildschirmrand löst wie im Hauptspiel keinen Laufbefehl aus. Tag und Nacht wechseln von selbst nach der Uhr des Hauptspiels: Ein Spieltag dauert 24 Minuten, die Dämmerung jeweils drei. Grafikmodus und Zoom stellst du im Handy unter „Einstellungen“ ein. Beides wird gespeichert. Unter „Mons“ kannst du alle 32 Porträts durchblättern. Besiegte und gefangene Mons tauchen nach 45 Sekunden wieder auf.
 
 ## Reiten, Schwimmen und Fliegen
 

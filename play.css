@@ -53,7 +53,7 @@
 #play .creator .grid+.grid button{flex-direction:row;gap:7px}
 .creator .grid+.grid button:before{content:"";width:13px;height:13px;border-radius:50%;background:#128263;box-shadow:0 0 0 2px #fff8}
 .creator .grid+.grid button+button:before{background:#3740a6}
-.inside #base,.inside #sun,.inside #evening,.inside .zoom,.inside nav[aria-label="Unterwegs"]{display:none}
+.inside #base,.inside #sun,.inside #evening{display:none}
 .inside{background:radial-gradient(ellipse at 50% 49%,#386456,#132e31 72%)}
 .inside #browse{top:max(env(safe-area-inset-top),18px)}
 .inside #team{left:auto;right:132px;top:max(env(safe-area-inset-top),18px)}
@@ -64,7 +64,7 @@
 @media(max-height:460px){.inside #team,.inside #browse{top:8px}.inside #indoors{left:auto;right:8px;transform:none;flex-direction:column}.inside #indoors .line{display:none}}
 #phone{position:absolute;top:calc(max(env(safe-area-inset-top),18px) + 63px);left:50%;transform:translateX(-50%);padding:0 15px;color:#ffdf92}
 .inside #trip{display:none}
-#trip{display:flex;position:absolute;left:50%;transform:translateX(-50%);bottom:calc(max(19px,env(safe-area-inset-bottom)) + 66px);align-items:center;max-width:96vw}
+#trip{display:flex;position:absolute;left:50%;transform:translateX(-50%);bottom:max(20px,calc(env(safe-area-inset-bottom) + 6px));align-items:center;max-width:96vw}
 #trip button{font-size:13px;white-space:nowrap}#resume{padding-left:12px}
 #trip #clearTrip{font-size:20px}#trip:not([hidden])~#tip{display:none}
 #play #appBack{border-radius:50%;padding:0;min-width:44px}
@@ -90,7 +90,7 @@
 #play .dose:not(:disabled){background:#aee6c7;color:#123632}
 @media(max-width:520px){#phone{top:calc(max(env(safe-area-inset-top),18px) + 57px);padding:0 12px}}
 @media(max-width:350px){#phone,#team,#browse{font-size:13px;padding:0 10px}#play .supply small{font-size:11px}#play .guideGrid button{font-size:12px}.phoneUser b{font-size:16px}#play .phoneUser canvas{width:50px;height:50px}.phoneUser{padding:9px}}
-@media(max-height:460px){#phone{top:64px}#trip{bottom:64px}}
+@media(max-height:460px){#phone{top:64px}#trip{bottom:8px}}
 .inside #phone{top:max(env(safe-area-inset-top),18px);left:auto;right:244px;transform:none}
 @media(max-width:520px){.inside #phone{top:calc(max(env(safe-area-inset-top),18px) + 51px);right:10px}}
 @media(max-height:460px) and (min-width:521px){.inside #phone{top:8px}}

@@ -9,10 +9,9 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
   // Count every route request, whether or not the target would be walkable.
   await p.evaluate(()=>{window.calls=0;const old=go;go=(...a)=>{calls++;return old(...a)}});
   const tap=async(x,y)=>{const n=await p.evaluate(()=>calls);await p.touchscreen.tap(x,y);return await p.evaluate(()=>calls)-n};
-  const bar=await p.locator('.toolbar:visible').boundingBox();
-  for(const [x,y] of [[195,840],[8,840],[8,bar.y+20],[383,bar.y+20]])assert.equal(await tap(x,y),0,x+','+y);
+  for(const [x,y] of [[195,840],[8,840],[8,804],[383,804]])assert.equal(await tap(x,y),0,x+','+y);
   assert.equal(await tap(120,560),1);
-  await p.tap('#walk');assert(await p.evaluate(()=>calls)>1||await p.evaluate(()=>!tour));
-  console.log('No walk from the bottom strip, taps above it and the bar itself still work OK');
+  for(const id of ['walk','plus','minus'])assert.equal(await p.locator('#'+id).count(),0);
+  console.log('No walk from the bottom strip, taps above it still work OK');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

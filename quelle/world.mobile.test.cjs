@@ -33,22 +33,22 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
   await tap('#travel');
   assert(await p.evaluate(()=>route.some(d=>d.x===141.5)));
   await p.evaluate(()=>{for(let i=0;i<370;i++)move(.05);draw(1)});
-  await tap('#walk');await reload();
+  await p.evaluate(()=>go(Math.floor(hero.x),Math.floor(hero.y)));await reload();
   assert((await state()).position[0]>152);
   await tap('#resume');await advance();
   assert.deepEqual((await state()).position,[297,109]);await snap('there');
   assert.match(await p.innerText('#place'),/Bärenburg/);
-  await tap('#walk');await snap('detail');
+  await tap('#phone');await tap('#app-map');await snap('detail');
   await tap('.atlasStops button:text("Laden")');await tap('#travel');await advance();
   await p.waitForFunction(()=>rooms.active);await reload();await p.waitForFunction(()=>rooms.active);
   await tap('#interact');await advance();await tap('button:text("12 Taler")');
   assert.equal((await state()).stones,11);
   await tap('#leave');await tap('#exitHouse');await advance();
   assert.deepEqual((await state()).position,[302,106]);
-  await tap('#walk');await tap('button:text("Silberbrück")');await tap('#travel');await advance();
+  await tap('#phone');await tap('#app-map');await tap('button:text("Silberbrück")');await tap('#travel');await advance();
   await reload();assert.deepEqual((await state()).position,[88,-18]);
   assert.equal(await p.evaluate(()=>hero.y),-17.5);
-  await tap('#walk');await tap('.atlasStops button:text("Sonnenruh")');await tap('#travel');await advance();
+  await tap('#phone');await tap('#app-map');await tap('.atlasStops button:text("Sonnenruh")');await tap('#travel');await advance();
   assert.deepEqual((await state()).position,[111,126]);
   console.log('Crossing, route pause, reload, Bärenburg, shop, negative coordinates, return OK');
   await locate(197,127);
@@ -69,7 +69,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
   assert(await p.evaluate(()=>MW.isCave(hero.x,hero.y)));
   await reload();await snap('insideCave');
   const floor=()=>p.evaluate(()=>MW.caveFromPoint(Math.floor(hero.x),Math.floor(hero.y)).L);
-  const walkTo=async label=>{await tap('#walk');await tap('.atlasStops button:text("'+label+'")');await tap('#travel');await advance()};
+  const walkTo=async label=>{await tap('#phone');await tap('#app-map');await tap('.atlasStops button:text("'+label+'")');await tap('#travel');await advance()};
   for(let i=1;i<=2;i++){await walkTo('Treppe nach unten');await portal('down');assert.equal(await floor(),i)}
   await walkTo('Schatz');const gold=(await state()).gold;await portal('chest');await portal('chest');
   assert.equal((await state()).gold,gold+35);

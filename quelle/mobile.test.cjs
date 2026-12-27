@@ -26,7 +26,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
   await p.tap('#leave');await p.waitForFunction(()=>npcs[1].hit&&!wild[1].hit);
   await tap('npcs[1].hit');await p.tap('button:text("Team heilen")');
   assert.equal((await state()).team[0].hp,41);
-  await p.tap('#minus');await p.waitForFunction(()=>zoom<.69);
+  await p.tap('#phone');await p.tap('#app-settings');await p.tap('#zoomOut');await p.tap('#leave');await p.waitForFunction(()=>zoom<.69);
   await tap('npcs[2].hit');await p.tap('button:text("12 Taler")');
   assert.equal((await state()).gold,18);await p.tap('#leave');
   for(const id of [3,5,2]){
@@ -37,7 +37,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
   }
   await tap('npcs[0].hit');await p.tap('button:text("Belohnung abholen")');
   assert.equal((await state()).quest,1);await p.tap('#leave');
-  await p.tap('#walk');
+  await p.evaluate(()=>go(141,127,true));
   await p.evaluate(()=>{for(let i=0;i<400;i++)move(.05);draw(5)});
   assert.deepEqual((await state()).position,[141,127]);
   await p.reload();await p.waitForFunction(()=>S&&hero.x===141.5);

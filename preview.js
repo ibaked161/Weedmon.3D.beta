@@ -127,8 +127,7 @@ function darkness(h=gameHour()){return h>=21||h<4?1:h>=18?(h-18)/3:h<7?(7-h)/3:0
 dark.onerror=()=>{setTimeout(()=>{dark.src='night.webp?retry='+Date.now()},9000)};
 function updateLight(){if(dark.complete&&dark.naturalWidth)targetNight=Math.round(darkness()*90)/90}
 function setGraphics(n){mode=n;resize()}
-function scale(k){goalZoom=clamp(goalZoom*k,.68,1.96);$('minus').disabled=goalZoom<=.681;$('plus').disabled=goalZoom>=1.959}
-$('plus').onclick=()=>scale(1.25);$('minus').onclick=()=>scale(.8);
+function scale(k){goalZoom=clamp(goalZoom*k,.68,1.96)}
 // Reihenfolge im Atlas mons.webp, anschließend der Begleiter aus actors.webp.
 const species=[
  ['Glutdrak','Feuer','Sein Rückenkamm lodert so hell, dass er nachts den Weg leuchtet.',8,'#ffb17a'],
@@ -304,15 +303,10 @@ function go(tx,ty,auto=false,after=null){
  route=p.map(m=>({x:m.x+.5,y:m.y+.5}));marker=route.at(-1)||next;tour=auto&&!!marker;return true;
 }
 function onSquare(){return hero.x>=95&&hero.x<153&&hero.y>=111&&hero.y<144}
-$('walk').onclick=()=>{
- if(tour){rooms?.cancel();gameplay?.phone.pause();route=[];marker=null;tour=false;arrival=null;return}
- if(!onSquare()){gameplay?.phone.world();return}
- if(hero.x>130)go(111,126,true);else go(141,127,true)
-};
-// As in the main game, the strip with the bottom bar and the home indicator never
-// starts a walk. The upright bar used indoors in landscape only blocks below it.
+// As in the main game, the strip at the home indicator never starts a walk,
+// and neither do taps beside the bar inside a house. The upright bar used indoors in landscape only blocks below it.
 function belowBar(y){
- for(const bar of document.querySelectorAll('.toolbar')){
+ for(const bar of document.querySelectorAll('#edge,.toolbar')){
   const r=bar.getBoundingClientRect();
   if(r.height&&y>=(r.width>r.height?r.top:r.bottom))return true;
  }
@@ -359,8 +353,7 @@ function move(dt){
  }
  follow.x+=(hero.x-follow.x)*(1-Math.exp(-dt*9));follow.y+=(hero.y-.96-follow.y)*(1-Math.exp(-dt*9));
  zoom+=(goalZoom-zoom)*Math.min(1,dt*11);updateLight();night+=clamp(targetNight-night,-dt*.8,dt*.8);
- let label=tour?'Anhalten':!onSquare()?'Weltkarte':hero.x>130?'Zum Dorf':'Zur Brücke';if($('route').textContent!==label)$('route').textContent=label;
- label=locationName();if($('place').textContent!==label)$('place').textContent=label;
+ const label=locationName();if($('place').textContent!==label)$('place').textContent=label;
 }
 function ellipse(x,y,w,h,c,a=0){ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(x,y,w,h,a,0,PI*2);ctx.fill()}
 function glow(x,y,r,c){const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,c);g.addColorStop(1,'rgba(255,176,54,0)');ctx.fillStyle=g;ctx.fillRect(x-r,y-r,2*r,2*r)}

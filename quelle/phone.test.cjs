@@ -30,7 +30,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
   await tap('.destinations button:text("Heilhaus")');await tap('#travel');await advance();
   await p.waitForFunction(()=>rooms.active);assert.equal((await state()).inside[0],0);
   await tap('#phone');await tap('#app-map');await tap('.destinations button:text("Silberflussbrücke")');await tap('#travel');
-  await p.waitForFunction(()=>!rooms.active&&tour);await tap('#walk');
+  await p.waitForFunction(()=>!rooms.active&&tour);await p.evaluate(()=>go(Math.floor(hero.x),Math.floor(hero.y)));
   await p.waitForSelector('#trip');assert.deepEqual((await state()).waypoint,[141,127]);
   await p.reload();await p.waitForSelector('#trip');await tap('#resume');await advance();
   assert.deepEqual((await state()).position,[141,127]);assert.equal((await state()).waypoint,undefined);

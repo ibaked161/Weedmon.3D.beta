@@ -62,6 +62,8 @@
 #play.handset:not(.launcher) #content :is(button.main,button[aria-pressed=true]:not(.design-tile),.dose:not(:disabled)),.photo-save{background:var(--accent);color:var(--on-accent)}
 #play.handset #content button:disabled{opacity:.66}
 #play.handset #content .localTabs button{font-size:12px;padding:3px}
+#play.handset .quality output{display:grid;place-items:center;font-size:18px;font-weight:750}
+#play.handset #content :is(#zoomIn,#zoomOut){font-size:26px;line-height:1}
 .quality{grid-template-columns:repeat(3,minmax(0,1fr))}
 #play.handset #content .quality button[aria-pressed=true] small{color:inherit;opacity:.9}
 .design-grid,.stat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
