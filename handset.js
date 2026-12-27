@@ -72,9 +72,15 @@ const COSMETICS=[
  const active=list=>list.find(t=>t.id===prefs[t.sw?'theme':'wall']&&owns(t.id))||list[0];
  function apply(){
   const [bg,accent,ink]=active(THEMES).sw;
-  for(const [key,value] of Object.entries({bg,accent,ink,wall:active(WALLS).bg}))dialog.style.setProperty('--'+key,value);
+  // As in the main game, every design except the default one also colours the
+  // buttons, menus, battles and dialogs outside the phone.
+  const root=document.documentElement;
+  for(const [key,value] of Object.entries({bg,accent,ink,wall:active(WALLS).bg}))root.style.setProperty('--'+key,value);
+  const themed=active(THEMES).id!=='hell';
+  root.classList.toggle('themed',themed);
+  document.querySelector('meta[name="theme-color"]').content=themed?bg:'#172d2c';
   const [r,g,b]=accent.match(/\w\w/g).map(x=>parseInt(x,16)/255).map(x=>x<=.04?x/12.92:((x+.055)/1.055)**2.4);
-  dialog.style.setProperty('--on-accent',.2126*r+.7152*g+.0722*b>.18?'#101416':'#fff');
+  root.style.setProperty('--on-accent',.2126*r+.7152*g+.0722*b>.18?'#101416':'#fff');
  }
  function clock(){
   const d=new Date(),time=d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});

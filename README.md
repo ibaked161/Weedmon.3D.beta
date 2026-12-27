@@ -122,7 +122,7 @@ Tippe auf das Dach oder die Tür. Deine Figur läuft zum Eingang. Im Haus bewegs
 
 Halte ein Symbol gedrückt oder wähle **Einstellungen → Apps anordnen**. Ziehe eine App an den Rand eines Symbols, um die Reihenfolge zu ändern, oder in seine Mitte für einen Ordner. Tippe auf den Ordnernamen, um ihn zu ändern. Ziehe eine App aus dem Ordner heraus, um sie wieder einzeln anzuzeigen. **Standard** setzt die Anordnung zurück.
 
-- **Einstellungen** bietet 17 Designs für die Apps und 19 Hintergründe für den Startbildschirm. Je fünf kosten Taler. Du siehst den Preis vor der Bestätigung. Käufe, Anordnung und Auswahl bleiben im lokalen Spielstand der Beta.
+- **Einstellungen** bietet 17 Designs und 19 Hintergründe für den Startbildschirm. Jedes Design außer „Hell“ färbt wie im Hauptspiel auch die Knöpfe, Menüs, Kämpfe und Gespräche außerhalb des Handys. Je fünf Designs und Hintergründe kosten Taler. Du siehst den Preis vor der Bestätigung. Käufe, Anordnung und Auswahl bleiben im lokalen Spielstand der Beta.
 - **Outfits** öffnet die Figurenauswahl mit Neon Scout und Nachtblau. **Reittiere** zeigt die Reit-, Schwimm- und Flugmöglichkeiten deines Teams.
 - **Nachrichten** zeigt Hinweise von Ruben, Lina und der Arenaliga. **Erfolge** und **Statistik** zeigen deinen Fortschritt.
 - **Radar** führt dich über die Karte zu den Fundorten von wilden Mons in der Nähe. **Kamera** speichert einen Schnappschuss deiner Spielszene ohne die Menüleisten.

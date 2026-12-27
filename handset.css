@@ -5,7 +5,7 @@
  max-height:none;max-width:none;display:flex;flex-direction:column;overflow:hidden;padding:8px;
  border:3px solid #2c3138;border-radius:34px;background:#111418;color:#f2f2f2;
  box-shadow:0 20px 50px #000a,inset 0 0 0 2px #050607;
- --sub:color-mix(in srgb,var(--ink) 80%,var(--bg));--tint:color-mix(in srgb,var(--ink) 7%,var(--bg));
+ --sub:color-mix(in srgb,var(--ink) 88%,var(--bg));--tint:color-mix(in srgb,var(--ink) 7%,var(--bg));
  --line:color-mix(in srgb,var(--ink) 15%,var(--bg));--highlight:color-mix(in srgb,var(--accent) 45%,var(--ink));
 }
 #play.handset::backdrop{background:#0b211cb0}
@@ -93,3 +93,39 @@
  .home-clock,.home-hello{display:none}
  #phoneStatus{padding:0 18px 4px}
 }
+
+/* The chosen design outside the phone: screen buttons, menus, battles and dialogs. */
+.themed{
+ --sub:color-mix(in srgb,var(--ink) 88%,var(--bg));--tint:color-mix(in srgb,var(--ink) 7%,var(--bg));
+ --line:color-mix(in srgb,var(--ink) 22%,var(--bg));--highlight:color-mix(in srgb,var(--accent) 45%,var(--ink));
+ --halo:radial-gradient(ellipse at 50% 45%,color-mix(in srgb,var(--accent) 38%,var(--bg)),var(--tint) 70%);
+}
+.themed body{background:var(--bg)}
+.themed .glass{background:color-mix(in srgb,var(--bg) 91%,transparent);color:var(--ink);border-color:color-mix(in srgb,var(--accent) 55%,transparent);box-shadow:0 4px 15px #0003}
+.themed :is(#team,#phone,#browse,#mount,#interact,.place small){color:var(--highlight)}
+.themed #mount.mounted{background:var(--accent);color:var(--on-accent)}
+.themed .line{background:var(--line)}
+.themed #trip #resume path{fill:var(--accent);stroke:var(--ink)}
+.themed body.inside{background:radial-gradient(ellipse at 50% 49%,color-mix(in srgb,var(--accent) 32%,var(--bg)),var(--bg) 72%)}
+.themed #play:not(.handset),.themed #dex{background:var(--bg);color:var(--ink);border-color:color-mix(in srgb,var(--accent) 60%,var(--bg))}
+.themed :is(#play:not(.handset),#dex)::backdrop{background:color-mix(in srgb,var(--bg) 45%,#000a)}
+.themed #play:not(.handset) :is(p,small,.mapInfo,.findSpot span,.readySkill,.supply span,.atlasLink){color:var(--sub)}
+.themed #play:not(.handset) :is(#eyebrow,.caption,.status,.evoNote,.supply b,.dexStats b,.lootGrid b,.gymRoute small){color:var(--highlight)}
+.themed #play:not(.handset) :is(.box,.supply,.dexStats>div,.lineup>div,input,button){background:var(--tint);border-color:var(--line);color:var(--ink)}
+.themed #play:not(.handset) :is(button.main,button.evolveButton,button[aria-pressed=true],.dose:not(:disabled)),.themed #dex #challenge{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.themed #play:not(.handset) :is(button.main,button.evolveButton,button[aria-pressed=true]) small{color:inherit;opacity:.9}
+.themed #play .member.active{border-color:var(--accent)}
+.themed #play .arena{border-color:var(--line)}
+.themed #play .plate{background:color-mix(in srgb,var(--bg) 95%,transparent);color:var(--ink)}
+.themed #play .plate small{color:var(--sub)}
+.themed #play .hp{background:color-mix(in srgb,var(--ink) 24%,var(--bg))}
+.themed #play :is(.heroStage,.fieldScene){background:var(--halo)}
+.themed #play :is(.prize,.prizeArt){background:radial-gradient(ellipse,color-mix(in srgb,var(--accent) 45%,var(--bg)),transparent 71%)}
+.themed #play #evoStage{box-shadow:0 0 0 1px var(--line)}
+.themed #dex .card{background:radial-gradient(ellipse at 50% 35%,color-mix(in srgb,var(--accent) 34%,var(--bg)),transparent 62%)}
+.themed #dex :is(#monName,#previewEvo){color:var(--highlight)}
+.themed #dex :is(#description,#counter){color:var(--sub)}
+.themed #dex button:not(#challenge){background:var(--tint);border-color:var(--line)}
+#play.handset :is(.heroStage,.fieldScene){background:radial-gradient(ellipse at 50% 45%,color-mix(in srgb,var(--accent) 38%,var(--bg)),var(--tint) 70%)}
+#play.handset .hp{background:color-mix(in srgb,var(--ink) 24%,var(--bg))}
+#play.handset button small,.themed #play button small{opacity:1}
