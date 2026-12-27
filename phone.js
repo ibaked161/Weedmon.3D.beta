@@ -191,19 +191,25 @@ function createPhone({s,fast,travel,customize,save,screen,close,el,box,button,ar
   const bar=box('hp');el('i','','',bar).style.width=(found()/A.ids.length*100)+'%';
   el('p','guideHint',found()===A.ids.length?'Alle Formen entdeckt!':'Kämpfe gegen wilde Mons oder entwickle dein Team, um Einträge freizuschalten.');
   const grid=box('guideGrid');
+  // Paint a card shortly before it scrolls into view.
+  const seen=new IntersectionObserver(list=>{for(const c of list)if(c.isIntersecting){seen.unobserve(c.target);c.target.paint()}},{root:$('content'),rootMargin:'320px 0px'});
   [...A.ids].sort((a,b)=>Number(known(b))-Number(known(a))).forEach(id=>{
    const m={id},b=button('',()=>detail(id),'',grid,!known(id));
    b.dataset.species=id;
    if(known(id)){
-    drawMon(art(b,160),m,0,0,0,160);
+    const picture=art(b,160);
+    b.paint=()=>drawMon(picture,m,0,0,0,160);
     el('b','',name(m),b);el('small','',s.guide[id].evolved?'Entwickelt':id==='leafenn'?'Starter':owned(id)?'Gefangen':'Entdeckt',b);
    }else{
     const silhouette=art(b,160);
+    b.paint=()=>{
     drawMon(silhouette,m,0,0,0,160);
     const hide=()=>{silhouette.globalCompositeOperation='source-in';silhouette.fillStyle='#92b6a7';silhouette.fillRect(0,0,160,160)};
     if(monReady(A.ids.indexOf(id)))hide();else silhouette.canvas.onpaint=hide;
+    };
     el('b','','???',b);el('small','','Unbekannt',b);
    }
+   seen.observe(b);
   });
  }
  function detail(id){

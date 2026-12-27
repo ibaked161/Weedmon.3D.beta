@@ -8,14 +8,14 @@ class Flat:
  def at(s,c,d):d=unit(d);c=V(c);return c+d*(np.dot(s.p-c,s.n)/max(.05,np.dot(d,s.n))),s.n
  def march(s,q,d,far=2.):q=np.array(q,float).reshape(-1,3);return q-((q-s.p)@s.n)[:,None]*s.n
  def normal(s,q):return np.broadcast_to(s.n,np.asarray(q).reshape(-1,3).shape).copy()
-def fan(m,o,A,B,a0,a1,l,c,tip,ribs=6,notch=.13,cup=.0,kind=SATIN,inner=0,line=.72):
+def fan(m,o,A,B,a0,a1,l,c,tip,ribs=6,notch=.13,cup=.0,kind=SATIN,inner=0,line=.72,hart=0):
  """Webbed fin or wing membrane: spread from a0 to a1 in the plane of A and B."""
  A,B=unit(A),V(B);B=unit(B-A*np.dot(A,B));N=np.cross(A,B);k=ribs*6+1;R=8;v=[];cc=[];L_=l if callable(l) else (lambda q:l)
  for j in range(R+1):
   s=inner+(1-inner)*j/R
   for i in range(k):
    q=i/(k-1);a=a0+(a1-a0)*q;w=abs(cos(pi*ribs*q));r=L_(q)*s*(1-notch*(1-w)*s**3)
-   v.append(V(o)+(A*cos(a)+B*sin(a))*r+N*cup*(r*r+.10*(1-w)*r));cc.append(mix(c,tip,s**1.4)*(line+(1-line)*min(1,(1-w)*3.2)))
+   v.append(V(o)+(A*cos(a)+B*sin(a))*r+N*cup*(r*r+.10*(1-w)*r));cc.append(mix(c,tip,s**1.4 if not hart else min(1,max(0,(s-.52-.20*(1-w))*9)))*(line+(1-line)*min(1,(1-w)*3.2)))
  m.mesh(v,[(j*k+i,j*k+i+1,j*k+k+i+1,j*k+k+i) for j in range(R) for i in range(k-1)],np.array(cc),kind)
 def pane(m,o,X,Y,pts,colour,dome=.05):
  """Rounded butterfly wing. pts is the outline, colour gets (x,y,edge 0..1)."""

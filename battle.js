@@ -297,7 +297,7 @@ const BattleView=(()=>{
   g.globalAlpha=1;
   for(const u of [enemy,ally]){
    const k=index(u.m),col=now?Math.floor(now*(species[k]?.[3]||8)/1000)%8:0;
-   let size=(u===ally?451:389)*({mw310:1.21,hagelhirsch:1.08,eisgeweih:1.18,donnerrabe:1.14,sonnenphoenix:1.18,nachtgalopp:1.08,mw300:1.1}[u.m.id]||1);
+   let size=(u===ally?451:389)*({mw310:1.21,hagelhirsch:1.08,eisgeweih:1.18,donnerrabe:1.14,sonnenphoenix:1.18,nachtgalopp:1.08,mw300:1.1,narwalkoenig:1.12,brandungsmanta:1.15,schaumrochen:1.08,blitzkarpfen:1.08,punktgigant:1.1,bernsteinkoenig:1.08,reaktorkaefer:1.08}[u.m.id]||1);
    let x=u.x,y=u.y,fade=1;
    if(attack&&u===m.user&&!minimal){
     const lunge=t<.18?-Math.sin(t/.18*Math.PI/2)*.24:t<.45?1.24*((t-.18)/.27)**2-.24:1-clamp(hit*1.9);

@@ -209,7 +209,39 @@ const fieldNotes={
  mw210:'Im tiefen Wald schützt es junge Triebe vor wilden Unwettern.',
  mx2086:'Kristalle haben sich um seinen gepanzerten Rücken gelegt.',
  mx0700:'In seiner Wolkenmähne knistern selbst bei Schneefall kleine Blitze.',
- sonnenphoenix:'Schwingt sich aus der Wärme eines Vulkans empor.'
+ sonnenphoenix:'Schwingt sich aus der Wärme eines Vulkans empor.',
+ laternfisch:'Lebt tief unten in Seen. Nur wer geduldig angelt, bekommt ihn je zu Gesicht.',
+ abgrundlaterne:'Seine goldene Laterne leuchtet selbst in der schwarzen Tiefe der Seen.',
+ funkenkoi:'Seine Schuppen knistern beim Schwimmen.',
+ blitzkarpfen:'Seine langen blauen Flossen blitzen bei jedem kräftigen Flossenschlag auf.',
+ mw362:'Sein Horn schimmert im Licht des Wassers und zeigt ihm den Weg.',
+ narwalkoenig:'Der prächtige spiralförmige Stoßzahn wächst über viele Winter hinweg.',
+ seifenqualle:'Steigt bei Regen an die Wasseroberfläche.',
+ perlenschimmer:'In ihrem durchscheinenden Schirm spiegeln sich sämtliche Farben des Mondlichts.',
+ mw377:'Spürt jede Strömung und nutzt sie zur Orientierung.',
+ runenoktopus:'Die goldenen Zeichen auf den langen Armen leuchten bei jeder Flut.',
+ schaumrochen:'Gleitet ruhig unter der Oberfläche großer Seen.',
+ brandungsmanta:'Über seinen Flossen ziehen weiße Wellenmuster wie auf offenem Meer.',
+ schleimschneck:'Hinterlässt eine glänzende Spur, die im Mondlicht schimmert.',
+ kristallschneck:'Sein Kristallgehäuse bündelt das Licht zu schillernden Wellen.',
+ sumpflurch:'Lächelt immer. Niemand weiß genau, warum.',
+ korallenaxol:'Die prächtigen verzweigten Kiemen lesen jede Strömung des Wassers.',
+ magnetkrabb:'Zieht kleine Metallstücke mit seinen Scheren an.',
+ polkrabbe:'Ihre magnetischen Scheren ziehen metallische Splitter aus dem Sand.',
+ bernsteinlaus:'Liebt Baumharz, das wie Bernstein glänzt.',
+ bernsteinkoenig:'Sein polierter Bernsteinpanzer schützt Erinnerungen an uralte Wälder.',
+ mw156:'Zählt jeden Abend seine Punkte. Es sind immer gleich viele.',
+ punktgigant:'Seine roten Panzerplatten reflektieren Licht wie lackierter Stein.',
+ akkuwicht:'Lädt seine Energie an warmen Steinen auf.',
+ reaktorkaefer:'Ein leuchtender grüner Energiekern versorgt die beweglichen Panzerplatten.',
+ lackameise:'Trägt kleine Samen zu ihrem Nest.',
+ panzerameise:'Führt Kolonien mit ihren mächtigen Kiefern an.',
+ glanzlibelle:'Schwebt blitzschnell zwischen duftenden Blumen.',
+ prismenlibelle:'Vier schimmernde Flügel zerlegen Sonnenlicht in helle Spektralfarben.',
+ voltmaus:'Sammelt kleine statische Ladungen in den Ohren.',
+ voltknall:'Entlädt gespeicherte Energie in hellen Funken.',
+ stromhase:'Springt bei Gewitter besonders hoch.',
+ blitzlaeufer:'Rennt im Zickzack über die Ostweiden.'
 };
 const accents=['#adf18d','#ffb17a','#94dfff','#ffdc7f','#efbd99','#87f3de','#ffe87c','#a1eeff'];
 for(const [id,[name,,,type]] of Object.entries(Adventure.extra)){
@@ -241,16 +273,20 @@ function walkSheet(kind=partnerKind){
  return img;
 }
 const formSizes=[3.2,2.5,2.25,2.1,2.75,2.35,2.5,3,3,2.6,2.6];
-const formSize=kind=>formSizes[kind]??({mx1747:2.85,mx0319:2.7,mx0975:2.95,mx1705:2.95,sturmfalke:3,gletscherrobbe:2.65,donnerigel:2.6,glutling:2.6,kaiserpingeis:2.75,glutkeiler:2.85,wellenhai:3,funkenfalter:2.7,reifpanda:2.6,hagelhirsch:3,mw271:2.7,mw201:2.9,mw205:2.7,mw196:2.7,mw289:3,mw286:2.6,mw310:3.8,kleehain:2.8,reifschweif:3,kosmowacht:3,gletscherluchs:2.8,eisgeweih:3.7,mw281:2.8,mondorakel:2.7,auroramotte:3,mw206:2.9,lavastachler:3,mw191:2.7,mw195:2.7,mw279:2.7,mw300:3.2,nachtgalopp:3.4,donnerrabe:3.3,mw210:3.3,mx2086:2.9,mx0700:3.1,sonnenphoenix:3.7}[Adventure.ids[kind]]||2.4);
+const formSize=kind=>formSizes[kind]??({mx1747:2.85,mx0319:2.7,mx0975:2.95,mx1705:2.95,sturmfalke:3,gletscherrobbe:2.65,donnerigel:2.6,glutling:2.6,kaiserpingeis:2.75,glutkeiler:2.85,wellenhai:3,funkenfalter:2.7,reifpanda:2.6,hagelhirsch:3,mw271:2.7,mw201:2.9,mw205:2.7,mw196:2.7,mw289:3,mw286:2.6,mw310:3.8,kleehain:2.8,reifschweif:3,kosmowacht:3,gletscherluchs:2.8,eisgeweih:3.7,mw281:2.8,mondorakel:2.7,auroramotte:3,mw206:2.9,lavastachler:3,mw191:2.7,mw195:2.7,mw279:2.7,mw300:3.2,nachtgalopp:3.4,donnerrabe:3.3,mw210:3.3,mx2086:2.9,mx0700:3.1,sonnenphoenix:3.7,laternfisch:2.6,abgrundlaterne:3.1,funkenkoi:2.4,blitzkarpfen:3.1,mw362:2.6,narwalkoenig:3.3,seifenqualle:2.4,perlenschimmer:2.9,mw377:2.4,runenoktopus:3,schaumrochen:2.7,brandungsmanta:3.4,schleimschneck:2.4,kristallschneck:2.9,sumpflurch:2.3,korallenaxol:2.8,magnetkrabb:2.4,polkrabbe:2.8,bernsteinlaus:2.3,bernsteinkoenig:2.8,mw156:2.2,punktgigant:2.8,akkuwicht:2.3,reaktorkaefer:2.8,lackameise:2.2,panzerameise:2.7,glanzlibelle:2.5,prismenlibelle:2.9,voltmaus:2.2,voltknall:2.8,stromhase:2.3,blitzlaeufer:2.9}[Adventure.ids[kind]]||2.4);
 // Newer forms keep their resting pose in a small file of their own. It is fetched when
 // the form first appears, so the roster can grow without a longer start.
 const rests=new Map();
 function restImage(id){
  let img=rests.get(id);
- if(!img){
-  img=photo('mon-'+id,'webp?v=1');rests.set(id,img);
+ if(img)rests.delete(id);
+ else{
+  img=photo('mon-'+id,'webp?v=1');
   img.addEventListener('error',()=>{setTimeout(()=>{if(rests.get(id)===img)rests.delete(id)},8000)});
  }
+ // Most recently used last, so that a long list cannot fill the memory of a phone.
+ rests.set(id,img);
+ if(rests.size>36)rests.delete(rests.keys().next().value);
  return img;
 }
 // The resting pose: sheet and row, also used by battles, lists and portraits.
@@ -266,7 +302,7 @@ function pose(kind,moving,dir,size){
  return {sheet,row,size,feet:.766};
 }
 const companion=()=>pose(partnerKind,(fox.rest??9)<.45,fox.dir,formSize(partnerKind));
-const flying=new Set(['honigwirr','honigfuerstin','mx0391','sturmling','sturmfalke','daemmerflaum','funkenfalter','flossling','wellenhai','schattling','mondflatter','irrlicht','mw205','polarmotte','auroramotte','mw195','donnerrabe','sonnenphoenix'].map(id=>Adventure.ids.indexOf(id)));
+const flying=new Set(['honigwirr','honigfuerstin','mx0391','sturmling','sturmfalke','daemmerflaum','funkenfalter','flossling','wellenhai','schattling','mondflatter','irrlicht','mw205','polarmotte','auroramotte','mw195','donnerrabe','sonnenphoenix','laternfisch','abgrundlaterne','funkenkoi','blitzkarpfen','mw362','narwalkoenig','seifenqualle','perlenschimmer','schaumrochen','brandungsmanta','glanzlibelle','prismenlibelle'].map(id=>Adventure.ids.indexOf(id)));
 const monReady=kind=>restingSheet(kind)[0].naturalWidth>0;
 function hover(kind,u){
  return species[kind][0]==='Sturmfalke'?.34+.09*sin(u):kind===5?.24*Math.max(0,sin(u))**2:kind===2||kind===9?.2+.07*sin(u*2):0;

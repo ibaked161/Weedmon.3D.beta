@@ -35,6 +35,10 @@ def pattern(S,v,n,c,z0):
   for q in P:c=blend(c,(.042-np.linalg.norm(v-q,axis=1)*.52)*34,col)
  if k=='stripes':c=blend(c,(np.sin(v[:,1]*13+np.abs(v[:,0])*6)-.45)*5*(n[:,2]>-.2)*(v[:,2]>z0-.25),col)
  if k=='glow':c=c*(.74+.46*cracks(v,S.get('mf',3.6),.03,0,True))[:,None];c=blend(c,cracks(v,S.get('mf',3.6),S.get('mw',.030))*(1.0 if S.get('mall') else np.clip(.2+noise(v,2.2,4)*1.6,0,1.2)),col)
+ if k=='rueck':c=blend(c,(n[:,2]-.42+.18*np.sin(v[:,1]*21)*np.cos(v[:,0]*13))*6*(v[:,2]>z0-.05)*(v[:,1]<S.get('long',.4)+.05),col)
+ if k=='blitz':
+  for y0,z1 in((-.26,z0-.02),(.10,z0+.04)):
+   q=v[:,2]-z1;x=np.abs(((q*5.2)%1)-.5)*.30-.075;c=blend(c,(.042-np.abs(v[:,1]-y0-x-q*.35))*60*(np.abs(q)<.21)*(np.abs(n[:,0])>.25),col)
  if k=='plates':c=c*(.72+.5*cracks(v,3.4,.03,2,True))[:,None];c=blend(c,cracks(v,3.4,.022,2)*.8,col)
  if k=='patch':c=blend(c,(noise(v,3.4,2)-.18)*7,col)
  return c
@@ -88,6 +92,9 @@ def tail(m,S,t,P,walk):
   A=np.array(C);m.skin(T,lambda v,n,cc:np.where((((v[:,None]-A[None])**2).sum(2).argmin(1)%4>1)[:,None],rgb(c),rgb(tp)),h=.026);G=np.gradient(A,axis=0);coat(m,1100,.17,.065,.25,lambda p,n:G[((p[:,None]-A[None])**2).sum(2).argmin(1)],.25,jitter=.2)
  if k=='puff':
   T=Skin(.03);T.blob(P+V(0,-.05,.10),(.15*z,.16*z,.17*z),c);m.skin(T,h=.026);coat(m,900,.13*z,.055*z,.45,(0,-.8,.6),.25)
+ if k=='blitz':
+  for h in((-1,1) if S.get('zwei') else (0,)):
+   K=[P,P+V(h*.10,-.20,-.02),P+V(h*.20+sw,-.32,.22*z)];m.loft(K,[.075,.065,.045],c,10,SATIN);o=K[-1]+V(h*.05,-.05,.30*z);plate(m,o,unit((.0,-1,.12)),unit((h*.25,.10,1)),sized(BOLT,.72*z),.035,tp,GLOW,mix(tp,'c87800',.45))
  if k=='lizard':pass
 def ridge(m,S,t,s,z0,L):
  """Everything that grows on a back."""
@@ -202,6 +209,25 @@ def quad(S):
    for h in(-1,1):m.ball(U+V(h*nr*.42,nr*.74,nr*.48),(.05*hr,.05*hr,.03*hr),'1c1414',0,8,(h*.4,1,.6))
   feet(m,s,F,w,S.get('claw','3a2c28'),S.get('toe',p))
   if S.get('ears'):ear(m,H,hr,S['ears'],S.get('ec',c),S.get('ei','e9a89c'),t,S.get('ek',1.))
+  if S.get('kiemen'):
+   k0,k1=S['kiemen'];kn=S.get('kn',3);kl=S.get('kl',1.)
+   for h in(-1,1):
+    for i in range(kn):
+     a=1.15-1.75*i/(kn-1);q=np.linspace(0,1,9);B=H+V(h*hr*.80,-.05,hr*(.42-.42*i/(kn-1)*2+.1));D_=unit((h*cos(a),-.38,sin(a)+.05*sin(t+i)));G=[B+D_*.42*kl*u+V(0,-.06*u,.10*u*u) for u in q];m.loft(G,[.040*(1-u*.6) for u in q],k0,8,SATIN);X=unit(np.cross(D_,(0,1,0)))
+     for j in range(1,9):
+      for e in(-1,1):m.leaf(G[j],unit(D_*.75+X*e),.15*kl**.5*(1.1-abs(j-4)*.07),.042,k0,k1,(0,1,.2),.05,.2,.95,peak=.55)
+  if S.get('saum'):
+   for i in range(16):
+    q=i/15;y=L*.7-(2*L+.75*S.get('ts',1))*q;zz=(s.march([(0,y,2.)],(0,0,-1),2.6)[0][2] if q<.97 else z0*.6);l=(.10+.30*sin(pi*q**1.5));lock(m,(0,y,zz-.03),(.10*sin(t+i),-.62,1),l,.085,*S['saum'],.08,i,0,SATIN,.22,8)
+  if S.get('dosen'):
+   z=S['dosen']
+   for h in(-1,1):
+    if S.get('dseite'):o,n=s.at((0,L-.18,z0-.02),(h,.15,.15));D_=unit((h*.15,.35,1));o=o+n*.05-D_*.16*z
+    else:o=H+V(h*hr*.52,-.03,hr*.70);D_=unit((h*.36,-.12+.03*sin(t),1))
+    q=[(0,'8a8a98',.150),(.05,'c8c8d4',.165),(.09,'c8c8d4',.165),(.10,'7ad010',.140),(.24,'b8f43c',.150),(.36,'7ad010',.140),(.37,'c8c8d4',.165),(.42,'e4e4ec',.165),(.46,'8a8a98',.145),(.48,'5a5a68',.02)];revolve(m,o,D_,[(r_*z,z_*z*1.1,rgb(c_)) for z_,c_,r_ in q],None,24,SATIN);m.ball(o+D_*.26*z+V(-.05,.13,.02)*z,(.022*z,.022*z,.07*z),'f4ffd0',GLOW,8)
+  if S.get('backe'):
+   for h in(-1,1):
+    for i in range(3):o,n=s.at(H,(h*.90,.42,-.22-.16*(i-1)));m.horn(o-n*.02,unit((h,.05,.30-.32*i)),.24,.045,S['backe'],'ffe98a',(0,-.15,0),GLOW,8,6,.4)
   if S.get('antler'):antler(m,H,hr,*S['antler'])
   if S.get('horns'):horns(m,H,hr,*S['horns'])
   if S.get('horn'):

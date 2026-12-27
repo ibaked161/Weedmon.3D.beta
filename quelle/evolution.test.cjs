@@ -4,6 +4,22 @@ for(const [id,into,level,move] of [
  ['mx1746','mx1747',14,'Kristallstoß'],['mx1704','mx1705',14,'Kristallstoß'],
  ['glutling','glutdrak',9,'Glutwelle'],['zitterigel','donnerigel',12,'Donnerrolle'],
  ['flockenrobbe','gletscherrobbe',13,'Eiszahn'],
+ ['laternfisch','abgrundlaterne',28,'Tiefenblitz'],
+ ['funkenkoi','blitzkarpfen',22,'Koi-Gewitter'],
+ ['mw362','narwalkoenig',21,'Spiraltuskschlag'],
+ ['seifenqualle','perlenschimmer',23,'Prismenflut'],
+ ['mw377','runenoktopus',20,'Runenstrudel'],
+ ['schaumrochen','brandungsmanta',23,'Schaumorkan'],
+ ['schleimschneck','kristallschneck',22,'Prismenflut'],
+ ['sumpflurch','korallenaxol',20,'Korallenbrandung'],
+ ['magnetkrabb','polkrabbe',19,'Magnetsturm'],
+ ['bernsteinlaus','bernsteinkoenig',21,'Harzbrecher'],
+ ['mw156','punktgigant',20,'Punktpanzerstoß'],
+ ['akkuwicht','reaktorkaefer',22,'Reaktorpuls'],
+ ['lackameise','panzerameise',15,'Panzerschere'],
+ ['glanzlibelle','prismenlibelle',19,'Kristallflügelschlag'],
+ ['voltmaus','voltknall',16,'Spannungswelle'],
+ ['stromhase','blitzlaeufer',12,'Blitzsprint'],
  ['kleeotter','kleehain',12,'Hainwoge'],['reifpanda','reifschweif',23,'Frostrolle'],['sternwelpe','kosmowacht',24,'Sternensturm'],
  ['frostluchs','gletscherluchs',13,'Frostpranke'],['hagelhirsch','eisgeweih',21,'Hagelkrone'],['mondkauz','mondorakel',19,'Mondsichelflug'],
  ['polarmotte','auroramotte',23,'Schneefaltersturm'],['mw271','mw281',16,'Lavaschlag'],['mw196','mw206',20,'Chitinstoß'],
@@ -42,8 +58,8 @@ const s=A.fresh();
 s.guide=Object.fromEntries(A.ids.slice(0,7).map(id=>[id,{fought:4,defeated:2,caught:1}]));
 s.reserve.push({id:'blubbi',level:20,hp:0,xp:28});
 A.prepare(s);
-assert.equal(Object.keys(s.guide).length,78);
+assert.equal(Object.keys(s.guide).length,110);
 assert.deepEqual(s.guide.blubbi,{fought:4,defeated:2,caught:1});
 assert(A.evolve(s,s.reserve[0]));assert.equal(s.reserve[0].hp,0);
 assert(!A.canEvolve({id:'glutdrak',level:250}));
-console.log('All 27 evolutions, levels, HP, EP, reserve, sales, battle guards and existing records OK');
+console.log('All 43 evolutions, levels, HP, EP, reserve, sales, battle guards and existing records OK');

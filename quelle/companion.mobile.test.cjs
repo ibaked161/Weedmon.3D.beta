@@ -30,13 +30,14 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
    let done;const ready=new Promise(r=>done=r);g.canvas.onpaint=done;
    paintMon(g,k,0,0,0,120);const inked=()=>g.getImageData(0,0,120,120).data.some(v=>v);const early=inked();
    if(!early)await ready;
-   for(const id of Adventure.ids)if(Adventure.extra[id]?.[1]===null)await restImage(id).decode();
    return [before,early,inked()];
   });
   assert.deepEqual(lazy,[false,false,true]);
-  const bad=await p.evaluate(()=>{
+  const bad=await p.evaluate(async()=>{
    const out=[];
    for(let k=0;k<species.length;k++)for(const dir of [0,1,2,-1]){
+    if(!dir&&Adventure.extra[Adventure.ids[k]]?.[1]===null)await restImage(Adventure.ids[k]).decode();
+    if(rests.size>36)out.push('memory');
     partnerKind=k;fox.dir=dir;draw(1);
     const c=companion();if(!fox.hit||c&&!c.sheet.naturalWidth)out.push(species[k][0]+dir);
    }

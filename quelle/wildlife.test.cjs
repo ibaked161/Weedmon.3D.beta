@@ -11,9 +11,9 @@ for(const area of W.BIOMES){
  }
  assert(found.size>=5);
 }
-assert.equal(kinds.size,55);
-assert.equal(A.ids.length,78);assert.equal(new Set(A.ids).size,78);
-assert.equal(Object.keys(A.lines).length,27);
+assert.equal(kinds.size,71);
+assert.equal(A.ids.length,110);assert.equal(new Set(A.ids).size,110);
+assert.equal(Object.keys(A.lines).length,43);
 for(const [kind,id] of A.ids.entries()){
  const s=A.fresh();A.prepare(s);
  assert.equal(A.start(s,102,kind,0,9),kinds.has(kind));
@@ -40,5 +40,5 @@ for(const id in A.minLevel)assert(A.areas(id).length);
 }
 const old=A.fresh();old.team.push({id:'glutdrak',level:4,hp:31,xp:4});
 A.prepare(old);assert.equal(old.guide.glutdrak.caught,1);assert.equal(old.guide.glutling.caught,0);
-assert(!A.start(old,1,-1));assert(!A.start(old,1,78));
-console.log('78 forms, 55 wild species, 11 habitats, captures and original Glutdrak saves OK');
+assert(!A.start(old,1,-1));assert(!A.start(old,1,110));
+console.log('110 forms, 71 wild species, 11 habitats, captures and original Glutdrak saves OK');

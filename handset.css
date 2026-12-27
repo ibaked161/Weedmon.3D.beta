@@ -159,3 +159,4 @@
 #play .rank-join{margin-top:10px}
 #play .cloud-hint{margin-top:12px}
 #play #openCloud{flex-direction:column;gap:3px}
+#play .guideGrid b{font-size:clamp(10.5px,3.15vw,12.5px);letter-spacing:-.2px}

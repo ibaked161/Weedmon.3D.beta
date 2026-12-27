@@ -122,7 +122,7 @@ class Model:
   m.mesh(v,f,np.array(cc),kind,smooth)
  def horn(m,p,d,l,r,c,tip=None,bend=(0,0,0),kind=0,n=12,steps=9,flat=1.,normal=(0,0,1),power=.8):
   d=unit(d)*l;b=V(bend)*l;s=np.linspace(0,1,steps)
-  pts=[V(p)+d*i+b*i*i for i in s];m.loft(pts,[max(.004,r*(1-i)**power) for i in s],[mix(c,tip or c,i) for i in s],n,kind,flat,normal)
+  pts=[V(p)+d*i+b*i*i for i in s];m.loft(pts,[max(.004,r*(1-i)**power) for i in s],[mix(c,c if tip is None else tip,i) for i in s],n,kind,flat,normal)
  def leaf(m,p,d,l,w,c,tip=None,normal=(0,0,1),curl=.25,fold=.22,vein=.74,kind=0,peak=.42,side=0,steps=12):
   """Pointed leaf, feather or fur tuft with a folded middle rib."""
   d=unit(d);N=V(normal);N=unit(N-d*np.dot(N,d));x=np.cross(d,N);v=[];cc=[]
@@ -219,7 +219,7 @@ def plate(m,p,X,Y,poly,th,c,kind=0,edge=None):
  X,Y=unit(X),unit(Y);N=np.cross(X,Y);poly=np.array(poly,float);k=len(poly);ce=poly.mean(0)
  for z in(-th,th):
   v=[V(p)+X*a+Y*b+N*z for a,b in poly];tri=ears(poly);m.mesh(v,[(a,b,q,q) for a,b,q in tri],c,kind,False)
- v=[V(p)+X*a+Y*b+N*z for z in(-th,th) for a,b in poly];m.mesh(v,[(j,(j+1)%k,k+(j+1)%k,k+j) for j in range(k)],edge or c,kind,False)
+ v=[V(p)+X*a+Y*b+N*z for z in(-th,th) for a,b in poly];m.mesh(v,[(j,(j+1)%k,k+(j+1)%k,k+j) for j in range(k)],c if edge is None else edge,kind,False)
 def ears(poly):
  i=list(range(len(poly)));P=np.array(poly);cr=lambda a,b,c:(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0])
  if sum(cr(P[0],P[j],P[j+1]) for j in range(1,len(P)-1))<0:i.reverse()
@@ -246,7 +246,7 @@ def revolve(m,p,axis,prof,c,n=36,kind=0,wob=0,fwd=(0,1,0)):
  """Surface of revolution; prof holds (radius, height, colour)."""
  d=unit(axis);a=V(fwd);a=unit(a-d*np.dot(a,d));b=np.cross(d,a);v=[];cc=[]
  for r,z,k in prof:
-  for j in range(n):g=2*pi*j/n;v.append(V(p)+d*(z+wob*r*r*sin(3*g+.6))+(a*cos(g)+b*sin(g))*r);cc.append(rgb(k or c))
+  for j in range(n):g=2*pi*j/n;v.append(V(p)+d*(z+wob*r*r*sin(3*g+.6))+(a*cos(g)+b*sin(g))*r);cc.append(rgb(c if k is None else k))
  m.mesh(v,[(i*n+j,i*n+(j+1)%n,(i+1)*n+(j+1)%n,(i+1)*n+j) for i in range(len(prof)-1) for j in range(n)],np.array(cc),kind)
 def step(t,walk,phase=0,amp=.24,lift=.15):
  """Foot offset (y,z) of a walk cycle; planted while standing."""
