@@ -13,7 +13,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
   await p.goto('https://beta.test/');
   await tap('.creator .main');
   await tap('#phone');await tap('#app-guide');
-  assert.equal(await p.locator('.guideGrid button:disabled').count(),43);
+  assert.equal(await p.locator('.guideGrid button:disabled').count(),57);
   await tap('#leave');
   const [x,y]=await p.evaluate(()=>wild[1].hit);
   await p.touchscreen.tap(x,y);await tap('#challenge');

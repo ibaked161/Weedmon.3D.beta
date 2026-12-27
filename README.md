@@ -17,13 +17,13 @@ Sonnenruh ist der Startpunkt der prozeduralen Welt aus [Weedmon](https://github.
 
 Die **Region** zeigt größere Wege und umliegende Orte. **Umgebung** zeigt einzelne Felder. Du kannst einen eigenen Wegpunkt antippen. Die Karte folgt deinem Standort, sodass weitere Orte erscheinen. Bei sehr weiten Zielen oder unpassierbarem Gelände wähle Zwischenziele. In Siedlungen kannst du Häuser betreten, Mons heilen und Vorräte kaufen. Größere Städte haben außerdem einen Ankauf.
 
-Die zehn Biome sind Wiese, Wald, Tannenwald, Schneefeld, Wüste, Vulkanland, Sumpf, Blütenwiese, Bergland und See. Die 31 wilden Arten verteilen sich je nach Umgebung und in Höhlen. Die sechs bekannten Arten in Sonnenruh und an der Brücke bleiben an ihren Plätzen. Tippe auf ein Mon, um es herauszufordern.
+Die zehn Biome sind Wiese, Wald, Tannenwald, Schneefeld, Wüste, Vulkanland, Sumpf, Blütenwiese, Bergland und See. Die 45 wilden Arten verteilen sich je nach Umgebung und in Höhlen. Die sechs bekannten Arten in Sonnenruh und an der Brücke bleiben an ihren Plätzen. Tippe auf ein Mon, um es herauszufordern.
 
 Die Weltkarte markiert einen nahen **Höhleneingang** mit einem Dreieck, wenn es in der Region einen gibt. Tippe nach der Ankunft auf den Eingang. Die Höhlenkarte zeigt die Treppen und auf der letzten Ebene die Schatztruhe. Tippe vor Ort auf die Treppe bzw. die Truhe. Jede Höhle gibt einmal 35 Taler.
 
 Je weiter du dich von Sonnenruh entfernst, desto stärker werden die wilden Mons. In Höhlen richtet sich ihre Stärke nach dem Eingang und steigt um drei Level. Auf dem Kampfknopf siehst du vor der Begegnung das Level der wilden Mons in der offenen Welt.
 
-Die Beta enthält die beiden ersten Aufgaben, 44 sammelbare Formen einschließlich der bisherigen Arena-Gegner und drei Feldfähigkeiten. Rangliste und Cloud-Speicher sind enthalten. Weitere Abenteuer des Hauptspiels und das Tauschen sind noch offen.
+Die Beta enthält die beiden ersten Aufgaben, 58 sammelbare Formen einschließlich der bisherigen Arena-Gegner und drei Feldfähigkeiten. Rangliste und Cloud-Speicher sind enthalten. Weitere Abenteuer des Hauptspiels und das Tauschen sind noch offen.
 
 ## Schnellreise zwischen Heilern
 
@@ -162,7 +162,7 @@ Die 3D-Modelle und die Beleuchtung wurden in Blender vorberechnet. Die Darstellu
 - `node quelle/field.mobile.test.cjs` prüft per Touch die Route, alle drei Hindernisse, das Neuladen und die Verwendung der Beute in Chromium.
 - `arena.js` zeichnet Orden und verwaltet die gemeinsamen Grafikdateien für wilde Mons und Arena-Teams.
 - `travel.js` wählt das Reittier, prüft die Freischaltung und lädt die Bilder für das ausgewählte Reittier sowie den aktiven Schwimmer. Die gerenderten Bilder enthalten Sattel, Figur und Mon in vier Outfits und drei Blickrichtungen mit je acht Posen. Die vierte Blickrichtung entsteht durch Spiegeln.
-- `node quelle/wildlife.test.cjs` prüft die Verteilung der Arten, alle 31 Fänge und alte Spielstände.
+- `node quelle/wildlife.test.cjs` prüft die Verteilung der Arten, alle 45 Fänge und alte Spielstände.
 - `node quelle/travel.art.test.cjs` prüft die 672 Reitbilder und 16 Bilder der Grundformen mit `@napi-rs/canvas`.
 - `node quelle/travel.mobile.test.cjs` testet mit Chromium die Freischaltung, den Fang eines wilden Sturmfalken, den Übergang aufs Wasser, das Landen und den Spielstand unterwegs.
 - `node quelle/arena.test.cjs` prüft alle acht Arena-Typen, Teams, Wechsel, Niederlagen, Belohnungen, Spielstände und Level in der Wildnis.
@@ -181,11 +181,11 @@ Die 3D-Modelle und die Beleuchtung wurden in Blender vorberechnet. Die Darstellu
 - `node quelle/world.test.cjs` prüft die vier Verbindungen ab Sonnenruh, Hin- und Rückwege, Zugänge und die Speicherung negativer Koordinaten.
 - `node quelle/world.mobile.test.cjs` prüft Reisen, Einkaufen, Kämpfe, die drei Etagen einer Höhle und die Darstellung aller zehn Biome in Chromium.
 - Optional prüft `node quelle/preview.test.cjs` mit `@napi-rs/canvas` die Zeichenfunktionen im Hochformat, das Antippen, die Porträts, die Bildränder der 56 neuen Einzelbilder und die Tour zur Brücke und zurück.
-- Alle 44 Weedmons sind in `quelle/weedmons` nach ihren Originalbildern aus dem Hauptspiel modelliert, siehe „Weedmons“ weiter unten.
+- Alle 58 Weedmons sind in `quelle/weedmons` nach ihren Originalbildern aus dem Hauptspiel modelliert, siehe „Weedmons“ weiter unten.
 
 ### Weedmons
 
-`quelle/weedmons` enthält die Modelle aller 44 Formen und einen eigenen Renderer. Blender ist dafür nicht nötig, nur Python mit NumPy, SciPy, scikit-image, OpenCV und Pillow sowie `gcc`.
+`quelle/weedmons` enthält die Modelle aller 58 Formen und einen eigenen Renderer. Blender ist dafür nicht nötig, nur Python mit NumPy, SciPy, scikit-image, OpenCV und Pillow sowie `gcc`.
 
 - `modelle_a.py`, `modelle_b.py`, `modelle_c.py` und `modelle_d.py` beschreiben Körperbau, Gesicht, Farben und Bewegung.
 - `forms.py` ist der Baukasten: weich verschmolzene Körper, Blätter, Federn, Kristalle, Flammen, Augen und Mäuler.
@@ -193,6 +193,8 @@ Die 3D-Modelle und die Beleuchtung wurden in Blender vorberechnet. Die Darstellu
 - `build.py` erzeugt `mons`, `evolutions`, `rivals0` bis `rivals2`, `young` (Ruheposen), `walk-*` (vorn, rechts, hinten) und `mount0` bis `mount6`.
 
 Seit der zweiten Gruppe (`modelle_d.py`) hat jede neue Form eine eigene Ruhepose `mon-<id>.webp`. Das Spiel lädt sie erst, wenn die Form auftaucht. In `adventure.js` steht dafür `null` statt der Blattnummer.
+
+`baukasten.py` beschreibt Weedmons in wenigen Zeilen: ein Grundkörper (Vierbeiner, Vogel, Falter, Schlange, Spinne, Golem) und steckbare Teile wie Fell, Schuppen, Mähne, Geweih, Flügel oder Kristalle. `SPIEL` nennt die Formen, die im Spiel sind. Die übrigen sind Proben. Starke Formen haben in `adventure.js` ein `minLevel` und leben nur in Gegenden ab diesem Level.
 
 ```sh
 cd quelle/weedmons

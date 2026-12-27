@@ -1,4 +1,9 @@
 'use strict';
+// The level of a wild Mon depends on its home, in caves on the cave's entrance.
+function encounterLevel(x,y){
+ const cave=MW.isCave(x,y)?MW.caveFromPoint(x,y).entrance:null;
+ return Adventure.wildLevel(cave?.x??x,cave?.y??y,MW.hash(x,y,75),!!cave);
+}
 // The same projection and units as town.py. Ground and static shadows are
 // cached in 8x8 patches. Tall objects share the moving actors' depth order.
 function createLandscape(){
@@ -90,7 +95,7 @@ function createLandscape(){
   if(!outside(x,y)||c.blocked||c.settlement||c.object&&c.object!=='flower'||c.t===4)return;
   if(hash(x,y,938)>(c.t===1?.036:.021))return;
   const area=c.biome||localZones[MW.region(x,y)]||'Wiese';
-  const kind=Adventure.wildKind(area,hash(x,y,940)),phase=hash(x,y,942)*PI*2;
+  const kind=Adventure.wildKind(area,hash(x,y,940),encounterLevel(x,y)),phase=hash(x,y,942)*PI*2;
   const step=[[1,0],[0,1],[-1,0],[0,-1]].find(([i,j])=>MW.walk(x+i,y+j)&&outside(x+i,y+j))||[0,0];
   return {kind,x:x+.5,y:y+.5,homeX:x+.5,homeY:y+.5,phase,dir:1,size:formSize(kind),
    slot:(x+12000000)*24000000+y+12000009,step};

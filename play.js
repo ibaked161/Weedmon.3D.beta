@@ -228,8 +228,7 @@ gameplay=(()=>{
   let level=null;
   if(m.slot!=null){
    const x=Math.floor(m.homeX),y=Math.floor(m.homeY);
-   const cave=MW.isCave(x,y)?MW.caveFromPoint(x,y).entrance:null;
-   level=A.wildLevel(cave?.x??x,cave?.y??y,MW.hash(x,y,75),!!cave);
+   level=encounterLevel(x,y);
   }
   button.textContent='Gegen '+species[m.kind][0]+' kämpfen'+(level?' · Lv. '+level:'');
   button.onclick=()=>{
@@ -258,7 +257,9 @@ gameplay=(()=>{
   }else g.drawImage(bg,s.battle.slot>=6?2530:770,657,816,544,0,0,720,480);
   g.fillStyle='#062e2a36';g.fillRect(0,0,720,480);
   const kick=minimal?0:Math.max(0,1-(now-impact)/300);
-  for(const [m,x,y,size,mirror] of [[e,528,168,287,false],[a,193,318,322,true]]){
+  for(const [m,x,y,base,mirror] of [[e,528,168,287,false],[a,193,318,322,true]]){
+   // Large wings and antlers leave less room for the body in the picture.
+   const size=base*({mw310:1.28,hagelhirsch:1.12}[m.id]||1);
    g.fillStyle='#18302255';g.beginPath();g.ellipse(x,y+size*.22,size*.31,size*.071,0,0,2*PI);g.fill();
    const k=index(m),col=minimal?0:Math.floor(now*(species[k]?.[3]||8)/1000)%8;
    drawMon(g,m,col,x-size/2+kick*24,y-size/2-kick*12,size,mirror);

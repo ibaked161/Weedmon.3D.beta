@@ -66,28 +66,44 @@ const Adventure=(()=>{
   kieselkatz:['Kieselkatz',null,0,'Stein',5,6,5,'Kieselkralle',13],
   raureiffuchs:['Raureiffuchs',null,0,'Eis',4,7,3,'Frostbiss',15],
   kristallis:['Kristallis',null,0,'Eis',8,5,8,'Kristallsplitter',14],
-  irrlicht:['Irrlicht',null,0,'Feuer',4,7,3,'Geisterflamme',15]
+  irrlicht:['Irrlicht',null,0,'Feuer',4,7,3,'Geisterflamme',15],
+  kleeotter:['Kleeotter',null,0,'Natur',7,5,3,'Kleeschlag',14],
+  reifpanda:['Reifpanda',null,0,'Eis',8,5,4,'Reifwurf',14],
+  sternwelpe:['Sternwelpe',null,0,'Luft',4,7,3,'Sternhieb',14],
+  frostluchs:['Frostluchs',null,0,'Eis',7,5,6,'Eiskralle',13],
+  hagelhirsch:['Hagelhirsch',null,0,'Eis',6,5,5,'Hagelstoß',12],
+  mw271:['Brandfuchs',null,0,'Feuer',7,6,4,'Glutorkan',15],
+  mw201:['Urwaldbär',null,0,'Natur',12,8,8,'Blütenklingen',17],
+  mondkauz:['Mondkauz',null,0,'Luft',3,6,3,'Mondhauch',12],
+  mw205:['Prismafalter',null,0,'Insekt',14,11,6,'Dornstich',19],
+  polarmotte:['Polarmotte',null,0,'Eis',7,6,6,'Eisstaub',13],
+  mw196:['Knospenweber',null,0,'Insekt',10,9,5,'Flügelklinge',16],
+  mw289:['Bronzewächter',null,0,'Stein',8,10,8,'Basaltwucht',18],
+  mw286:['Lavadachser',null,0,'Feuer',9,7,3,'Lavaschlag',12],
+  mw310:['Rotdrakon',null,0,'Feuer',10,10,8,'Lavaschlag',17]
  };
  ids.push(...Object.keys(extra));
  for(const [id,row] of Object.entries(extra))stats[id]=row.slice(3);
  // Keep the six original wild slots in Sonnenruh. Glutdrak can also evolve from Glutling.
  const habitats={
-  Wiese:['minzhopp','blubbi','honigwirr','wolkenschaf','zitterigel','glutferkel','glimmraupe','kieselkatz','sturmfalke'],
-  Wald:['pilzknirps','honigwirr','minzhopp','daemmerflaum','hornkaefer','zitterigel','glimmraupe','schattling'],
-  Tannenwald:['pilzknirps','daemmerflaum','hornkaefer','flockenrobbe','wolkenschaf','mx1704','raureiffuchs','kieselkatz'],
-  Schneefeld:['flockenrobbe','pingeis','wolkenschaf','sturmling','sturmfalke','raureiffuchs','kristallis'],
-  Wüste:['glutling','mx0319','mooskrabb','mx1746','mx1428','kieselkatz'],
-  Vulkanland:['glutdrak','glutferkel','glutling','mx1428','mx1746','irrlicht'],
+  Wiese:['minzhopp','blubbi','honigwirr','wolkenschaf','zitterigel','glutferkel','glimmraupe','kieselkatz','kleeotter','sternwelpe','sturmfalke'],
+  Wald:['pilzknirps','honigwirr','minzhopp','daemmerflaum','hornkaefer','zitterigel','glimmraupe','schattling','mondkauz','mw196','mw201'],
+  Tannenwald:['pilzknirps','daemmerflaum','hornkaefer','flockenrobbe','wolkenschaf','mx1704','raureiffuchs','kieselkatz','mondkauz','frostluchs','mw201'],
+  Schneefeld:['flockenrobbe','pingeis','wolkenschaf','sturmling','sturmfalke','raureiffuchs','kristallis','reifpanda','frostluchs','hagelhirsch','polarmotte'],
+  Wüste:['glutling','mx0319','mooskrabb','mx1746','mx1428','kieselkatz','mw271','mw286'],
+  Vulkanland:['glutdrak','glutferkel','glutling','mx1428','mx1746','irrlicht','mw271','mw286','mw310'],
   Sumpf:['teichkroet','pilzknirps','blubbi','mx1704','hornkaefer','flossling','irrlicht'],
-  Blütenwiese:['honigwirr','minzhopp','wolkenschaf','hornkaefer','zitterigel','teichkroet','glimmraupe'],
-  Bergland:['mx0975','mx0391','sturmfalke','sturmling','mx1746','mx0319','kieselkatz'],
-  See:['blubbi','teichkroet','flockenrobbe','pingeis','sturmling','flossling'],
-  Höhle:['mx0391','mx0975','mx1704','mx1428','mooskrabb','mx1746','daemmerflaum','mondflatter','schattling','kristallis']
+  Blütenwiese:['honigwirr','minzhopp','wolkenschaf','hornkaefer','zitterigel','teichkroet','glimmraupe','kleeotter','mw196','mw205'],
+  Bergland:['mx0975','mx0391','sturmfalke','sturmling','mx1746','mx0319','kieselkatz','sternwelpe','hagelhirsch','mw289','mw310'],
+  See:['blubbi','teichkroet','flockenrobbe','pingeis','sturmling','flossling','kleeotter','reifpanda'],
+  Höhle:['mx0391','mx0975','mx1704','mx1428','mooskrabb','mx1746','daemmerflaum','mondflatter','schattling','kristallis','mw286','mw289']
  };
  const pools=Object.fromEntries(Object.entries(habitats).map(([k,v])=>[k,v.map(id=>ids.indexOf(id))]));
  const wildKinds=new Set(Object.values(pools).flat());
- function wildKind(area,roll){
-  const pool=pools[area]||pools.Wiese;
+ // Strong forms only live where wild Mons have reached this level.
+ const minLevel={mw196:10,mw289:16,mw201:20,mw205:20,mw310:20};
+ function wildKind(area,roll,level=250){
+  const pool=(pools[area]||pools.Wiese).filter(k=>(minLevel[ids[k]]||0)<=level);
   return pool[Math.floor(roll*pool.length)];
  }
  function areas(id){return Object.keys(habitats).filter(area=>habitats[area].includes(id))}
@@ -345,6 +361,6 @@ const Adventure=(()=>{
   }
   return r;
  }
- return {extra,areas,wildKind,wildLevel,arenaFor,startArena,rivals,types,ids,stats,lines,previous,partner,canEvolve,evolve,prices,key,prepare,gift,price,sell,usePotion,potion,max,threshold,fresh,open,start,odds,factor,turn,progress,claim,buy,lead,heal,valid};
+ return {extra,areas,minLevel,wildKind,wildLevel,arenaFor,startArena,rivals,types,ids,stats,lines,previous,partner,canEvolve,evolve,prices,key,prepare,gift,price,sell,usePotion,potion,max,threshold,fresh,open,start,odds,factor,turn,progress,claim,buy,lead,heal,valid};
 })();
 if(typeof module!=='undefined')module.exports=Adventure;

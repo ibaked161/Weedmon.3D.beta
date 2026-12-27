@@ -11,8 +11,8 @@ for(const area of W.BIOMES){
  }
  assert(found.size>=5);
 }
-assert.equal(kinds.size,31);
-assert.equal(A.ids.length,44);assert.equal(new Set(A.ids).size,44);
+assert.equal(kinds.size,45);
+assert.equal(A.ids.length,58);assert.equal(new Set(A.ids).size,58);
 assert.equal(Object.keys(A.lines).length,13);
 for(const [kind,id] of A.ids.entries()){
  const s=A.fresh();A.prepare(s);
@@ -28,7 +28,10 @@ for(const [kind,id] of A.ids.entries()){
  A.prepare(b);assert.deepEqual(b.guide[id],{fought:1,caught:1,defeated:0});
  assert(!A.start(b,102,kind));
 }
+// Strong forms stay away until the area is dangerous enough.
+for(const area of W.BIOMES)for(const level of [2,9,15,19])for(let i=0;i<100;i++)assert((A.minLevel[A.ids[A.wildKind(area,i/100,level)]]||0)<=level);
+for(const id in A.minLevel)assert(A.areas(id).length);
 const old=A.fresh();old.team.push({id:'glutdrak',level:4,hp:31,xp:4});
 A.prepare(old);assert.equal(old.guide.glutdrak.caught,1);assert.equal(old.guide.glutling.caught,0);
-assert(!A.start(old,1,-1));assert(!A.start(old,1,44));
-console.log('44 forms, 31 wild species, 11 habitats, captures and original Glutdrak saves OK');
+assert(!A.start(old,1,-1));assert(!A.start(old,1,58));
+console.log('58 forms, 45 wild species, 11 habitats, captures and original Glutdrak saves OK');

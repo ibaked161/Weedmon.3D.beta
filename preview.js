@@ -175,7 +175,21 @@ const fieldNotes={
  kieselkatz:'Sammelt glatte Steine und legt sie sich als Panzer auf den Rücken.',
  raureiffuchs:'Wo er durch den Schnee läuft, bleiben glitzernde Raureif-Spuren zurück.',
  kristallis:'Wächst langsam in tiefen Höhlen. Sein Inneres glitzert wie ein Sternenhimmel.',
- irrlicht:'Ein kühles, blaues Licht, das Wanderer nachts in die Irre führt.'
+ irrlicht:'Ein kühles, blaues Licht, das Wanderer nachts in die Irre führt.',
+ kleeotter:'Bringt angeblich Glück, wenn es am Ufer spielt.',
+ reifpanda:'Schüttelt Raureif aus seinem flauschigen Schweif.',
+ sternwelpe:'Blickt in klaren Nächten gern zu den Sternen.',
+ frostluchs:'Seine Pfoten hinterlassen kleine Froststerne.',
+ hagelhirsch:'Sein Geweih trägt kleine gefrorene Hagelkörner.',
+ mw271:'Sammelt seine Kraft in den heißen Gesteinsschichten unter der Erde.',
+ mw201:'Die Blätter und Ranken an seinem Körper reagieren auf jede Bewegung.',
+ mondkauz:'Fliegt lautlos bei Mondaufgang.',
+ mw205:'Nur in Gegenden mit starken Mons zeigt er seine schillernden Flügel.',
+ polarmotte:'Fliegt sogar durch dichten Schneefall.',
+ mw196:'Seine scharfen Gliedmaßen dienen auch der Verteidigung.',
+ mw289:'Mit jedem Kampf verhärtet sich seine steinerne Rüstung.',
+ mw286:'Bei Gefahr steigen goldene Funken aus seinem Körper.',
+ mw310:'Seine Flügel glühen nach jedem Flug noch lange nach.'
 };
 const accents=['#adf18d','#ffb17a','#94dfff','#ffdc7f','#efbd99','#87f3de','#ffe87c','#a1eeff'];
 for(const [id,[name,,,type]] of Object.entries(Adventure.extra)){
@@ -207,7 +221,7 @@ function walkSheet(kind=partnerKind){
  return img;
 }
 const formSizes=[3.2,2.5,2.25,2.1,2.75,2.35,2.5,3,3,2.6,2.6];
-const formSize=kind=>formSizes[kind]??({mx1747:2.85,mx0319:2.7,mx0975:2.95,mx1705:2.95,sturmfalke:3,gletscherrobbe:2.65,donnerigel:2.6,glutling:2.6,kaiserpingeis:2.75,glutkeiler:2.85,wellenhai:3,funkenfalter:2.7}[Adventure.ids[kind]]||2.4);
+const formSize=kind=>formSizes[kind]??({mx1747:2.85,mx0319:2.7,mx0975:2.95,mx1705:2.95,sturmfalke:3,gletscherrobbe:2.65,donnerigel:2.6,glutling:2.6,kaiserpingeis:2.75,glutkeiler:2.85,wellenhai:3,funkenfalter:2.7,reifpanda:2.6,hagelhirsch:3,mw271:2.7,mw201:2.9,mw205:2.7,mw196:2.7,mw289:3,mw286:2.6,mw310:3.8}[Adventure.ids[kind]]||2.4);
 // Newer forms keep their resting pose in a small file of their own. It is fetched when
 // the form first appears, so the roster can grow without a longer start.
 const rests=new Map();
@@ -232,7 +246,7 @@ function pose(kind,moving,dir,size){
  return {sheet,row,size,feet:.766};
 }
 const companion=()=>pose(partnerKind,(fox.rest??9)<.45,fox.dir,formSize(partnerKind));
-const flying=new Set(['honigwirr','honigfuerstin','mx0391','sturmling','sturmfalke','daemmerflaum','funkenfalter','flossling','wellenhai','schattling','mondflatter','irrlicht'].map(id=>Adventure.ids.indexOf(id)));
+const flying=new Set(['honigwirr','honigfuerstin','mx0391','sturmling','sturmfalke','daemmerflaum','funkenfalter','flossling','wellenhai','schattling','mondflatter','irrlicht','mw205','polarmotte'].map(id=>Adventure.ids.indexOf(id)));
 const monReady=kind=>restingSheet(kind)[0].naturalWidth>0;
 function hover(kind,u){
  return species[kind][0]==='Sturmfalke'?.34+.09*sin(u):kind===5?.24*Math.max(0,sin(u))**2:kind===2||kind===9?.2+.07*sin(u*2):0;
